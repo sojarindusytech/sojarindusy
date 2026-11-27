@@ -1,4 +1,5 @@
 "use client";
+import { describeSkipped } from "@/lib/sku-dedupe";
 
 import { useState, useRef, useEffect } from "react";
 import { Attribute, Tag } from "@/types/database.types";
@@ -239,7 +240,9 @@ export function AppendSkuModal({ isOpen, onClose, productId, availableAttributes
     if (result.error) {
       setSubmitError(result.error);
     } else {
-      toast.success(`Successfully imported ${variantsToInsert.length} SKUs.`);
+      toast.success(`Imported ${result.inserted ?? variantsToInsert.length} SKUs.`);
+      // Duplicates (in the file or already in the catalogue) were skipped, the rest went in.
+      if (result.skipped?.length) toast(describeSkipped(result.skipped), { icon: "⚠️", duration: 12000 });
       onClose();
     }
   };

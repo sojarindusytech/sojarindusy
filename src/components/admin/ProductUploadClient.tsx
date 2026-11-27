@@ -1,4 +1,5 @@
 "use client";
+import { describeSkipped } from "@/lib/sku-dedupe";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useRef, useTransition, useEffect } from "react";
@@ -716,8 +717,10 @@ export function ProductUploadClient({
 
         if (res.error) {
           setSubmitError(res.error);
+          if (res.skipped?.length) toast(describeSkipped(res.skipped), { icon: "⚠️", duration: 12000 });
         } else {
           setSubmitSuccess("Product details and media updated successfully!");
+          if (res.skipped?.length) toast(describeSkipped(res.skipped), { icon: "⚠️", duration: 12000 });
           setTimeout(() => {
             if (onSuccessComplete) {
               onSuccessComplete();
@@ -742,7 +745,13 @@ export function ProductUploadClient({
         if (res.error) {
           setSubmitError(res.error);
         } else {
-          setSubmitSuccess("Product Family and SKU variant matrix created successfully!");
+          setSubmitSuccess(
+            res.skipped?.length
+              ? `Product created with ${res.inserted} SKUs. ${describeSkipped(res.skipped)}`
+              : "Product Family and SKU variant matrix created successfully!"
+          );
+          // Duplicates (in the file or already in the catalogue) were skipped, the rest went in.
+          if (res.skipped?.length) toast(describeSkipped(res.skipped), { icon: "⚠️", duration: 12000 });
           setTimeout(() => {
             if (onSuccessComplete) {
               onSuccessComplete();

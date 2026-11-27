@@ -1,4 +1,6 @@
 "use server";
+import { describeSkipped, splitDuplicateSkus, type SkippedSku } from "@/lib/sku-dedupe";
+import { findExistingSkus } from "@/lib/server/existing-skus";
 import { recordAudit } from "@/lib/server/audit";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -50,6 +52,9 @@ export async function createFullProduct(payload: CreateProductPayload): Promise<
   success?: boolean;
   error?: string;
   productId?: string;
+  /** SKUs inserted, and the rows left out (repeated in the file or already in the catalogue). */
+  inserted?: number;
+  skipped?: SkippedSku[];
 }> {
   await requireAdmin();
   const supabase = createAdminClient();
@@ -60,6 +65,22 @@ export async function createFullProduct(payload: CreateProductPayload): Promise<
   }
 
   const slug = payload.slug ? await generateSlug(payload.slug) : await generateSlug(title);
+
+  // Skip SKUs repeated in the file or already in the catalogue; upload the rest. Checked before the
+  // product is created, so a file of nothing but duplicates leaves no empty product behind.
+  let skipped: SkippedSku[] = [];
+  if (payload.variants?.length) {
+    let existing: Set<string>;
+    try {
+      existing = await findExistingSkus(payload.variants.map((v) => v.sku));
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : "Could not check existing SKUs." };
+    }
+    const split = splitDuplicateSkus(payload.variants, existing);
+    if (split.keep.length === 0) return { error: "Nothing was uploaded: every SKU in the file already exists or is repeated. " + describeSkipped(split.skipped), skipped: split.skipped };
+    payload = { ...payload, variants: split.keep };
+    skipped = split.skipped;
+  }
 
   try {
     // 1. Insert Parent Product
@@ -144,7 +165,8 @@ export async function createFullProduct(payload: CreateProductPayload): Promise<
         await supabase.from("products").delete().eq("id", productId);
         
         if (varErr.code === "23505") {
-          return { error: "One or more SKUs in your upload already exist in the database (or there are duplicates within the CSV). Please ensure all SKUs are unique." };
+          // Someone added one of these SKUs a moment ago; nothing was kept, a retry skips it.
+          return { error: "A SKU in this upload was added by someone else just now. Nothing was uploaded; please try again.", skipped };
         }
         return { error: `Failed to insert SKU variants: ${varErr.message}` };
       }
@@ -172,10 +194,14 @@ export async function createFullProduct(payload: CreateProductPayload): Promise<
       }
     }
 
-    await recordAudit({ action: "product.create", entity: "product", entityId: productId, summary: `Created product ${title}` });
+    await recordAudit({
+      action: "product.create", entity: "product", entityId: productId,
+      summary: `Created product ${title} with ${payload.variants?.length ?? 0} SKUs${skipped.length ? ` (${skipped.length} skipped)` : ""}`,
+      metadata: skipped.length ? { skipped: skipped.slice(0, 50) } : null,
+    });
     revalidatePath("/admin/products");
     revalidatePath("/admin/product-upload");
-    return { success: true, productId };
+    return { success: true, productId, inserted: payload.variants?.length ?? 0, skipped };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Failed to create product batch." };
   }

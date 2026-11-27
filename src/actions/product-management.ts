@@ -1,4 +1,6 @@
 "use server";
+import { describeSkipped, splitDuplicateSkus, type SkippedSku } from "@/lib/sku-dedupe";
+import { findExistingSkus } from "@/lib/server/existing-skus";
 import { recordAudit } from "@/lib/server/audit";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -61,9 +63,10 @@ export interface UpdateFullProductPayload {
 export async function updateFullProduct(
   productId: string,
   payload: UpdateFullProductPayload
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<{ success?: boolean; error?: string; skipped?: SkippedSku[] }> {
   await requireAdmin();
   const supabase = createAdminClient();
+  let skipped: SkippedSku[] = [];
 
   if (!payload.title?.trim()) {
     return { error: "Product title is required." };
@@ -126,7 +129,10 @@ export async function updateFullProduct(
 
     // 4. Optionally append new variants if provided from CSV
     if (payload.variantsToAppend && payload.variantsToAppend.length > 0) {
-      const variantRows = payload.variantsToAppend.map((v) => ({
+      // Skip SKUs repeated in the file or already in the catalogue; append the rest.
+      const split = splitDuplicateSkus(payload.variantsToAppend, await findExistingSkus(payload.variantsToAppend.map((v) => v.sku)));
+      skipped = split.skipped;
+      const variantRows = split.keep.map((v) => ({
         product_id: productId,
         sku: v.sku,
         diameter: v.diameter ?? null,
@@ -141,13 +147,12 @@ export async function updateFullProduct(
         specifications: v.specifications || {},
       }));
 
-      const { data: insertedVariantsData, error: varErr } = await supabase
-        .from("product_variants")
-        .insert(variantRows as never)
-        .select("id, sku, stock_quantity, product_id");
+      const { data: insertedVariantsData, error: varErr } = variantRows.length
+        ? await supabase.from("product_variants").insert(variantRows as never).select("id, sku, stock_quantity, product_id")
+        : { data: [], error: null };
 
       if (varErr) {
-        return { error: `Product details saved, but failed to append some variants: ${varErr.message}` };
+        return { error: `Product details saved, but the new SKUs were not added: ${varErr.message}`, skipped };
       }
 
       const insertedVariants = (insertedVariantsData || []) as any[];
@@ -173,8 +178,8 @@ export async function updateFullProduct(
 
     revalidatePath("/admin/products");
     revalidatePath("/products");
-    await recordAudit({ action: "product.update", entity: "product", entityId: productId, summary: `Edited product ${payload.title ?? ""}`.trim() });
-    return { success: true };
+    await recordAudit({ action: "product.update", entity: "product", entityId: productId, summary: `Edited product ${payload.title ?? ""}`.trim(), metadata: skipped.length ? { skipped_skus: skipped.slice(0, 50) } : null });
+    return { success: true, skipped };
   } catch (err: any) {
     return { error: dbMessage(err.message) || "Failed to update product." };
   }
@@ -332,7 +337,7 @@ export async function bulkAppendSkus(
     specifications?: Record<string, any>;
   }>,
   attributeIdOrTagId?: string
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<{ success?: boolean; error?: string; inserted?: number; skipped?: SkippedSku[] }> {
   await requireAdmin();
   const supabase = createAdminClient();
 
@@ -341,6 +346,11 @@ export async function bulkAppendSkus(
   }
 
   try {
+    // Skip SKUs repeated in the file or already in the catalogue; upload the rest.
+    const { keep, skipped } = splitDuplicateSkus(variants, await findExistingSkus(variants.map((v) => v.sku)));
+    if (keep.length === 0) return { error: "Nothing was uploaded: every SKU in the file already exists or is repeated. " + describeSkipped(skipped), skipped };
+    variants = keep;
+
     const variantRows = variants.map((v) => ({
       product_id: productId,
       sku: v.sku.trim(),
@@ -363,9 +373,10 @@ export async function bulkAppendSkus(
 
     if (error) {
       if (error.code === "23505") {
-        return { error: "One or more SKUs in your upload already exist in the database (or there are duplicates within the CSV). Please ensure all SKUs are unique." };
+        // Someone added one of these SKUs a moment ago; nothing was inserted, a retry skips it.
+        return { error: "A SKU in this upload was added by someone else just now. Nothing was uploaded; please try again.", skipped };
       }
-      return { error: dbMessage(error.message) };
+      return { error: dbMessage(error.message), skipped };
     }
 
     const insertedVariants = (insertedVariantsData || []) as any[];
@@ -423,8 +434,8 @@ export async function bulkAppendSkus(
     }
 
     revalidatePath("/admin/products");
-    await recordAudit({ action: "sku.bulk_create", entity: "sku", entityId: productId, summary: `Added ${variants.length} SKUs from a CSV import`, metadata: { skus: variants.slice(0, 50).map((v) => v.sku) } });
-    return { success: true };
+    await recordAudit({ action: "sku.bulk_create", entity: "sku", entityId: productId, summary: `Added ${variants.length} SKUs from a CSV import${skipped.length ? ` (${skipped.length} skipped)` : ""}`, metadata: { skus: variants.slice(0, 50).map((v) => v.sku), skipped: skipped.slice(0, 50) } });
+    return { success: true, inserted: variants.length, skipped };
   } catch (err: any) {
     return { error: dbMessage(err.message) };
   }
