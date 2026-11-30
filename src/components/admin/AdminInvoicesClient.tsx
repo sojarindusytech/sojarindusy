@@ -1,10 +1,10 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import { pdfViewerSrc } from "@/lib/pdf-viewer";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Download, FileDown, Eye, FilePlus2, FileUp, HandCoins, Pencil, Receipt, Search, Settings, Ban } from "lucide-react";
 import type { InvoiceListRow } from "@/actions/invoice";
@@ -17,6 +17,7 @@ import { useUrlState } from "@/lib/use-url-state";
 import { downloadCsv } from "@/lib/csv";
 import { Card } from "@/components/ui/card";
 import { IconAction } from "@/components/common/IconAction";
+import { ConfirmActionDialog } from "@/components/common/ConfirmActionDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -24,16 +25,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { InvoiceFormModal } from "./InvoiceFormModal";
 import { PaymentFormModal } from "./PaymentFormModal";
 import { DebitNoteFormModal } from "./DebitNoteFormModal";
@@ -75,7 +66,7 @@ function PdfSkeleton() {
 }
 
 export function AdminInvoicesClient({ initialInvoices, loadError = null }: { initialInvoices: InvoiceListRow[]; loadError?: string | null }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   // Filters live in the URL: they survive reload / Back and can be shared as a link.
   const [search, setSearch] = useUrlState("q");
   const [status, setStatus] = useUrlState("status", "all");
@@ -101,7 +92,6 @@ export function AdminInvoicesClient({ initialInvoices, loadError = null }: { ini
   const [cancelling, setCancelling] = useState<InvoiceListRow | null>(null);
   // "Issue debit note" from a row: the form opens with that invoice preselected.
   const [debitNoteFor, setDebitNoteFor] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -149,19 +139,14 @@ export function AdminInvoicesClient({ initialInvoices, loadError = null }: { ini
     setEditing(full);
   };
 
-  const confirmCancel = () => {
+  /** Runs inside the confirm dialog, which stays open with a spinner until it finishes. */
+  const confirmCancel = async () => {
     const target = cancelling;
     if (!target) return;
-    startTransition(async () => {
-      const res = await cancelInvoice(target.id);
-      setCancelling(null);
-      if (res.success) {
-        toast.success(`Invoice ${target.invoice_number} cancelled.`);
-        router.refresh();
-      } else {
-        toast.error(res.error || "Failed to cancel invoice.");
-      }
-    });
+    const res = await cancelInvoice(target.id);
+    if (!res.success) return { error: res.error || "Failed to cancel invoice." };
+    toast.success(`Invoice ${target.invoice_number} cancelled.`);
+    router.refresh();
   };
 
   return (
@@ -408,22 +393,15 @@ export function AdminInvoicesClient({ initialInvoices, loadError = null }: { ini
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={!!cancelling} onOpenChange={(o) => !o && setCancelling(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Cancel invoice {cancelling?.invoice_number}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The invoice stays in the register as Cancelled and its number is not reused. The customer can no longer open it.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep invoice</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmCancel} disabled={pending}>
-              {pending ? "Cancelling..." : "Cancel invoice"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmActionDialog
+        open={!!cancelling}
+        onOpenChange={(o) => !o && setCancelling(null)}
+        title={`Cancel invoice ${cancelling?.invoice_number ?? ""}?`}
+        description="The invoice stays in the register as Cancelled and its number is not reused. The customer can no longer open it."
+        confirmLabel="Cancel invoice"
+        busyLabel="Cancelling…"
+        onConfirm={confirmCancel}
+      />
     </div>
   );
 }

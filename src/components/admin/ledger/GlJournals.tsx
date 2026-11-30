@@ -1,7 +1,7 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Ban, NotebookPen, Plus } from "lucide-react";
 import { cancelJournalEntry, type JournalFormData, type JournalRow } from "@/actions/ledger";
@@ -23,7 +23,7 @@ import { JournalFormModal } from "./JournalFormModal";
 
 /** Journal vouchers and opening balances in the period, with the lines of each. */
 export function GlJournals({ rows, error, formData }: { rows: JournalRow[]; error: string | null; formData: JournalFormData }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [creating, setCreating] = useState<"journal" | "opening" | null>(null);
   const [cancelling, setCancelling] = useState<JournalRow | null>(null);
   const [reason, setReason] = useState("");

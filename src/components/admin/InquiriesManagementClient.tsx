@@ -29,16 +29,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmActionDialog } from "@/components/common/ConfirmActionDialog";
 import {
   Mail,
   Phone,
@@ -53,8 +44,7 @@ import {
   RefreshCw,
   AlertCircle,
   FileText,
-  Save,
-} from "lucide-react";
+  Save, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 interface InquiriesManagementClientProps {
@@ -79,6 +69,8 @@ export function InquiriesManagementClient({
 
   // Deletion confirm state
   const [inquiryToDelete, setInquiryToDelete] = useState<ContactSubmission | null>(null);
+  // Which status button was clicked, to put the spinner on it.
+  const [savingStatus, setSavingStatus] = useState<ContactSubmissionStatus | null>(null);
 
   // Search narrows both the list and the tab counts; the status tab narrows the list and the cards.
   const searchTermLower = searchTerm.toLowerCase().trim();
@@ -187,23 +179,15 @@ export function InquiriesManagementClient({
     }
   };
 
+  /** Runs inside the confirm dialog, which stays open with a spinner until it finishes. */
   const handleDeleteConfirm = async () => {
     if (!inquiryToDelete) return;
     const id = inquiryToDelete.id;
-
-    startTransition(async () => {
-      const res = await deleteContactSubmission(id);
-      if (res.success) {
-        setSubmissions((prev) => prev.filter((item) => item.id !== id));
-        if (selectedInquiry?.id === id) {
-          setSelectedInquiry(null);
-        }
-        toast.success("Inquiry deleted successfully.");
-      } else {
-        toast.error(res.error || "Failed to delete inquiry");
-      }
-      setInquiryToDelete(null);
-    });
+    const res = await deleteContactSubmission(id);
+    if (!res.success) return { error: res.error || "Failed to delete inquiry" };
+    setSubmissions((prev) => prev.filter((item) => item.id !== id));
+    if (selectedInquiry?.id === id) setSelectedInquiry(null);
+    toast.success("Inquiry deleted.");
   };
 
   const formatDate = (dateStr?: string) => {
@@ -646,13 +630,19 @@ export function InquiriesManagementClient({
                         <button
                           key={st}
                           type="button"
-                          onClick={() => handleStatusChange(selectedInquiry.id, st)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                          onClick={() => {
+                            setSavingStatus(st);
+                            handleStatusChange(selectedInquiry.id, st);
+                          }}
+                          disabled={isPending}
+                          aria-busy={(isPending && savingStatus === st) || undefined}
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-70 ${
                             isCurrent
                               ? "bg-slate-900 text-white shadow-xs"
                               : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                           }`}
                         >
+                          {isPending && savingStatus === st && <Loader2 className="h-3 w-3 animate-spin" />}
                           {st}
                         </button>
                       );
@@ -695,35 +685,20 @@ export function InquiriesManagementClient({
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Alert */}
-      <AlertDialog
+      {/* Delete Confirmation */}
+      <ConfirmActionDialog
         open={!!inquiryToDelete}
-        onOpenChange={(open) => {
-          if (!open) setInquiryToDelete(null);
-        }}
-      >
-        <AlertDialogContent className="bg-white rounded-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-base font-bold text-slate-900">
-              Delete Contact Inquiry?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-slate-600">
-              Are you sure you want to delete the inquiry from{" "}
-              <span className="font-semibold text-slate-900">{inquiryToDelete?.full_name}</span>?
-              This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="text-xs cursor-pointer">Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteConfirm}
-              className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onOpenChange={(open) => !open && setInquiryToDelete(null)}
+        title="Delete contact inquiry?"
+        description={
+          <>
+            The inquiry from <span className="font-semibold text-slate-900">{inquiryToDelete?.full_name}</span> will be deleted. This cannot be undone.
+          </>
+        }
+        confirmLabel="Delete"
+        busyLabel="Deleting…"
+        onConfirm={handleDeleteConfirm}
+      />
     </div>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
 import { PurchaseOrder, PurchaseOrderStatus } from "@/types/database.types";
 import { updatePurchaseOrderStatus } from "@/actions/purchase-order";
 import { Card, CardContent } from "@/components/ui/card";
@@ -75,7 +75,7 @@ export function AdminPurchaseOrdersClient({
   initialOrders,
   loadError = null,
 }: AdminPurchaseOrdersClientProps) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [creating, setCreating] = useState(false);
   const [orders, setOrders] = useState<PurchaseOrder[]>(initialOrders);
   // Re-sync after router.refresh() (e.g. a PO was just created) without an effect.

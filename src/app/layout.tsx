@@ -5,6 +5,8 @@ import "./globals.css";
 import { GlobalHeader } from "@/components/common/GlobalHeader";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Toaster } from "react-hot-toast";
+import { Suspense } from "react";
+import { TopProgressBar } from "@/components/common/TopProgressBar";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -55,6 +57,10 @@ export default function RootLayout({
           </CartProvider>
         </ThemeProvider>
         <Toaster position="top-right" />
+        {/* useSearchParams needs a Suspense boundary so static pages still render. */}
+        <Suspense fallback={null}>
+          <TopProgressBar />
+        </Suspense>
       </body>
     </html>
   );

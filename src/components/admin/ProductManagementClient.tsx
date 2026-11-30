@@ -15,6 +15,7 @@ import { SkuStockLogModal } from "@/components/admin/SkuStockLogModal";
 import toast from "react-hot-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { IconAction } from "@/components/common/IconAction";
+import { ConfirmActionDialog } from "@/components/common/ConfirmActionDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -92,43 +93,41 @@ export function ProductManagementClient({
   const [skuStockFilters, setSkuStockFilters] = useState<Record<string, "all" | "in_stock" | "out_of_stock">>({});
   const [selectedPath, setSelectedPath] = useState<string[]>([]);
   const [isPending, startTransition] = useTransition();
+  // Delete confirmation (product or SKU) and the row whose restore is running.
+  const [confirmDelete, setConfirmDelete] = useState<{ kind: "product" | "sku"; id: string; name: string } | null>(null);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
 
   const toggleExpand = (id: string) => {
     setExpandedProductIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handleDelete = (id: string) => {
-    if (
-      !confirm(
-        "Delete this product family and all its SKUs?\n\nIf it has orders, invoices, quotes or stock history it is archived instead: hidden from the store and new documents, history kept, and you can restore it later."
-      )
-    )
-      return;
-    startTransition(async () => {
-      const res = await deleteProduct(id);
-      if (res.error) {
-        toast.error(res.error);
-        return;
-      }
-      if (res.archived) {
-        toast.success("Product archived. Order and invoice history is preserved.");
-        await refreshProducts();
-      } else {
-        toast.success("Product deleted.");
-        setProducts((prev) => prev.filter((p) => p.id !== id));
-      }
-    });
+  /** Runs inside the confirm dialog: it stays open with a spinner until this finishes. */
+  const runDeleteProduct = async (id: string) => {
+    const res = await deleteProduct(id);
+    if (res.error) return { error: res.error };
+    if (res.archived) {
+      toast.success("Product archived. Order and invoice history is preserved.");
+      await refreshProducts();
+    } else {
+      toast.success("Product deleted.");
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+    }
   };
 
   const handleRestore = (id: string) => {
+    setRestoringId(id);
     startTransition(async () => {
-      const res = await restoreArchivedProduct(id);
-      if (res.error) {
-        toast.error(res.error);
-        return;
+      try {
+        const res = await restoreArchivedProduct(id);
+        if (res.error) {
+          toast.error(res.error);
+          return;
+        }
+        toast.success("Product restored.");
+        await refreshProducts();
+      } finally {
+        setRestoringId(null);
       }
-      toast.success("Product restored.");
-      await refreshProducts();
     });
   };
 
@@ -154,18 +153,11 @@ export function ProductManagementClient({
     });
   };
 
-  const handleDeleteSku = async (variantId: string) => {
-    if (!confirm("Are you sure you want to delete this SKU?")) return;
+  const runDeleteSku = async (variantId: string) => {
     const result = await deleteSku(variantId);
-    if (result.error) {
-      toast.error(result.error);
-    } else if (result.archived) {
-      toast.success("SKU archived (history and logs preserved).");
-      refreshProducts();
-    } else {
-      toast.success("SKU deleted successfully.");
-      refreshProducts();
-    }
+    if (result.error) return { error: result.error };
+    toast.success(result.archived ? "SKU archived (history and logs preserved)." : "SKU deleted.");
+    await refreshProducts();
   };
 
   const activeCategoryId = selectedPath.length > 0 ? selectedPath[selectedPath.length - 1] : "all";
@@ -396,12 +388,12 @@ export function ProductManagementClient({
                       <TableCell className="text-right py-3 pr-4" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">
                           {archived ? (
-                            <IconAction label="Restore product" tone="primary" onClick={() => handleRestore(product.id)}><RotateCcw /></IconAction>
+                            <IconAction label="Restore product" tone="primary" loading={restoringId === product.id} disabled={!!restoringId} onClick={() => handleRestore(product.id)}><RotateCcw /></IconAction>
                           ) : (
                             <>
                               <IconAction label="Import SKUs" onClick={(e) => { e.stopPropagation(); setAppendingSkuProductId({ id: product.id, attributes: activeAttributes }); }}><FileSpreadsheet /></IconAction>
                               <IconAction label="Edit product" tone="primary" onClick={(e) => { e.stopPropagation(); setEditingProduct(product); }}><Edit2 /></IconAction>
-                              <IconAction label="Delete or archive product" tone="danger" onClick={() => handleDelete(product.id)}><Trash2 /></IconAction>
+                              <IconAction label="Delete or archive product" tone="danger" onClick={() => setConfirmDelete({ kind: "product", id: product.id, name: product.title })}><Trash2 /></IconAction>
                             </>
                           )}
                         </div>
@@ -644,7 +636,7 @@ export function ProductManagementClient({
                                         <TableCell className="text-right pr-4">
                                           <IconAction label="View stock audit log" onClick={() => setViewingStockLogVariant({ variant: v, productTitle: product.title })}><History /></IconAction>
                                           <IconAction label="Edit SKU" tone="primary" onClick={() => setEditingSku({ variant: v, attributes: (product.attributes || product.tags || []) })}><Edit2 /></IconAction>
-                                          <IconAction label="Delete or archive SKU" tone="danger" onClick={() => handleDeleteSku(v.id)}><Trash2 /></IconAction>
+                                          <IconAction label="Delete or archive SKU" tone="danger" onClick={() => setConfirmDelete({ kind: "sku", id: v.id, name: v.sku })}><Trash2 /></IconAction>
                                         </TableCell>
                                       </TableRow>
                                     ))
@@ -753,6 +745,20 @@ export function ProductManagementClient({
           onStockUpdated={() => refreshProducts()}
         />
       )}
+
+      <ConfirmActionDialog
+        open={!!confirmDelete}
+        onOpenChange={(open) => !open && setConfirmDelete(null)}
+        title={confirmDelete?.kind === "sku" ? `Delete SKU ${confirmDelete.name}?` : `Delete "${confirmDelete?.name ?? ""}"?`}
+        description={
+          confirmDelete?.kind === "sku"
+            ? "If this SKU has stock history it is archived instead: hidden from the store, its logs kept."
+            : "Deletes the product family and all its SKUs. If it has orders, invoices, quotes or stock history it is archived instead: hidden from the store and new documents, history kept, and you can restore it later."
+        }
+        confirmLabel={confirmDelete?.kind === "sku" ? "Delete SKU" : "Delete or archive"}
+        busyLabel="Deleting…"
+        onConfirm={() => (confirmDelete?.kind === "sku" ? runDeleteSku(confirmDelete.id) : runDeleteProduct(confirmDelete!.id))}
+      />
     </div>
   );
 }

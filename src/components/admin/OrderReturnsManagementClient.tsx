@@ -1,4 +1,5 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useMemo, useEffect } from "react";
@@ -42,7 +43,6 @@ import {
   PackageCheck,
   ShieldAlert,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
 interface OrderReturnsManagementClientProps {
@@ -52,7 +52,7 @@ interface OrderReturnsManagementClientProps {
 export function OrderReturnsManagementClient({
   initialOrders,
 }: OrderReturnsManagementClientProps) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"ALL" | "PENDING_REQUESTS" | "RESTOCKED">("ALL");

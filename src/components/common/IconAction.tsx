@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TONES = {
@@ -17,7 +18,11 @@ type BaseProps = {
   children: React.ReactNode;
 };
 
-type ButtonProps = BaseProps & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className"> & { href?: undefined };
+type ButtonProps = BaseProps & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className"> & {
+  href?: undefined;
+  /** While true: spinner instead of the icon, button disabled (no double clicks), announced as busy. */
+  loading?: boolean;
+};
 type LinkProps = BaseProps & { href: string; target?: string; rel?: string; onClick?: React.MouseEventHandler<HTMLAnchorElement> };
 
 /**
@@ -43,11 +48,19 @@ export function IconAction(props: ButtonProps | LinkProps) {
     );
   }
 
-  const { label: _l, tone: _t, className: _c, children: _ch, href: _h, type, ...rest } = props;
+  const { label: _l, tone: _t, className: _c, children: _ch, href: _h, type, loading, disabled, ...rest } = props;
   void _l; void _t; void _c; void _ch; void _h;
   return (
-    <button type={type ?? "button"} title={label} aria-label={label} className={cls} {...rest}>
-      {children}
+    <button
+      type={type ?? "button"}
+      title={loading ? `${label}…` : label}
+      aria-label={label}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
+      className={cn(cls, loading && "disabled:opacity-100 text-[#024AE5]")}
+      {...rest}
+    >
+      {loading ? <Loader2 className="animate-spin" /> : children}
     </button>
   );
 }

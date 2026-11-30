@@ -1,8 +1,9 @@
 "use client";
+import { pressable } from "@/lib/a11y";
+import { useProgressRouter } from "@/lib/progress";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { BookMarked, ChevronRight, Factory, Plus, Search, Users } from "lucide-react";
 import type { JournalFormData, PartyLedgerData } from "@/actions/ledger";
 import { amount, inr, round2 } from "@/lib/ledger";
@@ -20,7 +21,7 @@ type Tab = "customer" | "manufacturer";
 
 /** Every customer and manufacturer with opening, debits, credits and closing balance for the period. */
 export function PartyLedgerClient({ data, formData }: { data: PartyLedgerData; formData: JournalFormData }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [tab, setTab] = useState<Tab>("customer");
   const [search, setSearch] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -134,7 +135,7 @@ export function PartyLedgerClient({ data, formData }: { data: PartyLedgerData; f
                     </TableRow>
                   ) : (
                     pager.pageItems.map((r) => (
-                      <TableRow key={r.party.id} className="cursor-pointer hover:bg-slate-50/60" onClick={() => router.push(`/admin/party-ledger/${r.party.id}?${qs}`)}>
+                      <TableRow key={r.party.id} className="cursor-pointer hover:bg-slate-50/60" onClick={() => router.push(`/admin/party-ledger/${r.party.id}?${qs}`)} {...pressable(() => router.push(`/admin/party-ledger/${r.party.id}?${qs}`), `Open statement for ${r.party.name}`)}>
                         <TableCell>
                           <div className="text-xs font-semibold text-slate-900">{r.party.name}</div>
                           {r.party.gstin && <div className="text-[11px] font-mono text-slate-500">{r.party.gstin}</div>}
@@ -155,7 +156,7 @@ export function PartyLedgerClient({ data, formData }: { data: PartyLedgerData; f
                     ))
                   )}
                   {data.unlinked && tab === "customer" && (
-                    <TableRow className="bg-amber-50/40 cursor-pointer" onClick={() => router.push(`/admin/party-ledger/unlinked?${qs}`)}>
+                    <TableRow className="bg-amber-50/40 cursor-pointer" onClick={() => router.push(`/admin/party-ledger/unlinked?${qs}`)} {...pressable(() => router.push(`/admin/party-ledger/unlinked?${qs}`), "Open documents without a customer")}>
                       <TableCell>
                         <div className="text-xs font-semibold text-amber-900">Documents without a customer</div>
                         <div className="text-[11px] text-amber-800">Invoices or receipts that are not linked to a customer account</div>

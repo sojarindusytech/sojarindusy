@@ -1,4 +1,6 @@
 import { getProductBySlug, getProductsByCategory } from "@/lib/server/catalog";
+import { subCategoryCounts } from "@/components/storefront/CategoryCard";
+import { compareCategories } from "@/lib/category-order";
 import { getStorefrontViewer, isVisibleOnStorefront, toStorefrontProduct, toStorefrontProducts } from "@/lib/server/storefront";
 import { fetchCategoriesTree, fetchCategoryBySlug } from "@/actions/category";
 import { notFound } from "next/navigation";
@@ -73,7 +75,7 @@ export default async function CatchAllProductPage({
     const { flatCategories } = await fetchCategoriesTree();
     const subCategories = flatCategories
       .filter((c) => c.parent_id === category.id && c.is_active)
-      .sort((a, b) => a.display_order - b.display_order);
+      .sort(compareCategories);
 
     // Categories with subcategories show the subcategory cards plus only products linked directly to them;
     // the full product list appears at the leaf level.
@@ -94,6 +96,7 @@ export default async function CatchAllProductPage({
       <CategoryView
         category={category}
         subCategories={subCategories}
+        subCounts={subCategoryCounts(flatCategories)}
         products={products}
         breadcrumb={breadcrumb}
       />

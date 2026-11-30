@@ -1,22 +1,22 @@
 import React from "react";
+import { CategoryCard } from "@/components/storefront/CategoryCard";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Clock, Tag, Folder, ChevronRight, Package } from "lucide-react";
+import { ChevronRight, Package, FolderOpen } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Category, Product } from "@/types/database.types";
 import { ProductCard } from "@/components/storefront/ProductCard";
-import { ImagePlaceholder } from "@/components/common/ImagePlaceholder";
 
 interface CategoryViewProps {
   category: Category;
   subCategories: Category[];
+  /** Active sub-categories per category id (card footer + loading hint). */
+  subCounts?: Record<string, number>;
   products: Product[];
   breadcrumb: Category[];
 }
 
-export function CategoryView({ category, subCategories, products, breadcrumb }: CategoryViewProps) {
+export function CategoryView({ category, subCategories, subCounts = {}, products, breadcrumb }: CategoryViewProps) {
   const fullCategoryPath = breadcrumb.map((c) => c.slug).join("/");
 
   return (
@@ -28,7 +28,7 @@ export function CategoryView({ category, subCategories, products, breadcrumb }: 
             <Image
               src={category.image_url}
               alt={category.name}
-              fill
+              fill sizes="100vw"
               className="object-cover opacity-[0.03] mix-blend-multiply"
               priority
             />
@@ -48,7 +48,7 @@ export function CategoryView({ category, subCategories, products, breadcrumb }: 
                   <span className="text-slate-800 font-semibold">{cat.name}</span>
                 ) : (
                   <>
-                    <Link href={`/products/${breadcrumb.slice(0, idx + 1).map(c => c.slug).join('/')}`} className="hover:text-[#024AE5]">{cat.name}</Link>
+                    <Link href={`/products/${breadcrumb.slice(0, idx + 1).map(c => c.slug).join('/')}`} data-skeleton="categories" className="hover:text-[#024AE5]">{cat.name}</Link>
                     <ChevronRight className="h-3.5 w-3.5" />
                   </>
                 )}
@@ -69,40 +69,24 @@ export function CategoryView({ category, subCategories, products, breadcrumb }: 
 
       <div className="container mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-10">
         
-        {/* Sub-categories Grid */}
+        {/* Sub-categories: a section of its own, so it never blends into the product grid */}
         {subCategories.length > 0 && (
-          <div>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div className="flex items-center gap-2">
+                <FolderOpen className="h-5 w-5 text-slate-600" />
+                <h2 className="text-xl font-bold text-slate-900">Categories {products.length > 0 ? `in ${category.name}` : ""}</h2>
+              </div>
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {subCategories.map((sub) => {
-                const subCategoryHref = fullCategoryPath ? `/products/${fullCategoryPath}/${sub.slug}` : `/products/${sub.slug}`;
-                return (
-                  <Link key={sub.id} href={subCategoryHref} className="block h-full">
-                    <Card className="h-full transition-all hover:border-[#024AE5]/40 bg-white shadow-sm hover:shadow-md cursor-pointer flex flex-col border border-slate-200 group overflow-hidden">
-                      {/* Image Section (1:1 Square) */}
-                      <div className="w-full aspect-square bg-slate-50 relative border-b border-slate-100 flex items-center justify-center overflow-hidden">
-                        {sub.image_url ? (
-                          <Image 
-                            src={sub.image_url} 
-                            alt={sub.name} 
-                            fill 
-                            className="object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <ImagePlaceholder icon={Folder} label="No Image" />
-                        )}
-                      </div>
-                      
-                      {/* Content Section */}
-                      <div className="p-4 flex flex-col items-center text-center flex-1">
-                        <CardTitle className="text-sm font-bold text-slate-900 group-hover:text-[#024AE5] transition-colors">{sub.name}</CardTitle>
-                        {sub.description && (
-                          <p className="text-[11px] text-slate-500 mt-2 line-clamp-2 leading-relaxed">{sub.description}</p>
-                        )}
-                      </div>
-                    </Card>
-                  </Link>
-                );
-              })}
+              {subCategories.map((sub) => (
+                <CategoryCard
+                  key={sub.id}
+                  category={sub}
+                  href={fullCategoryPath ? `/products/${fullCategoryPath}/${sub.slug}` : `/products/${sub.slug}`}
+                  subCount={subCounts[sub.id] ?? 0}
+                />
+              ))}
             </div>
           </div>
         )}

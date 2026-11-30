@@ -591,7 +591,7 @@ export function ProductDetailsClient({
               <Image
                 src={gallery[activeImageIdx]}
                 alt={product.title}
-                fill
+                fill sizes="(max-width: 1024px) 100vw, 640px"
                 className="object-contain transition-transform duration-300"
               />
               {badgeText && (
@@ -622,7 +622,7 @@ export function ProductDetailsClient({
                     <Image
                       src={url}
                       alt="Thumbnail"
-                      fill
+                      fill sizes="80px"
                       className="object-contain"
                     />
                   </div>

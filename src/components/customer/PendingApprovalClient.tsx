@@ -1,4 +1,5 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import React, { useState } from "react";
 import Image from "next/image";
@@ -22,7 +23,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { signOutUser } from "@/actions/auth";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
 interface PendingApprovalClientProps {
@@ -34,7 +34,7 @@ export function PendingApprovalClient({
   user,
   profile,
 }: PendingApprovalClientProps) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleRefresh = () => {

@@ -1,8 +1,8 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Save, Upload, Settings } from "lucide-react";
 import type { LedgerAccount, SalesSettings } from "@/types/database.types";
@@ -102,7 +102,7 @@ export function SalesSettingsClient({
   /** Bank and cash accounts (ledger). null before the ledger migration is applied. */
   moneyAccounts: LedgerAccount[] | null;
 }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [form, setForm] = useState<Form>(() => toForm(initial));
   const [copies, setCopies] = useState<InvoiceCopy[]>(() => normalizeCopies(initial.invoice_copies));
   const [errors, setErrors] = useState<Record<string, string>>({});

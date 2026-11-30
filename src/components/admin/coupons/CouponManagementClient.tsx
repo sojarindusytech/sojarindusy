@@ -18,16 +18,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmActionDialog } from "@/components/common/ConfirmActionDialog";
 import { formatInr } from "@/lib/pricing";
 import { todayIst } from "@/lib/coupons/dates";
 import { COUPON_STATUS_CONFIG, type CouponStatus } from "@/lib/coupons/status";
@@ -58,7 +49,7 @@ export function CouponManagementClient({ initialCoupons, options }: CouponManage
   const [coupons, setCoupons] = useState(initialCoupons);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("current");
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   const [formOpen, setFormOpen] = useState(false);
   const [formInitial, setFormInitial] = useState<CouponFormState | null>(null);
@@ -124,30 +115,33 @@ export function CouponManagementClient({ initialCoupons, options }: CouponManage
     });
   };
 
-  const toggleActive = (coupon: CouponListItem) =>
+  // Only the row being switched shows a spinner; the rest of the list stays usable.
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const toggleActive = (coupon: CouponListItem) => {
+    setTogglingId(coupon.id);
     startTransition(async () => {
-      const res = await setCouponActiveAction(coupon.id, !coupon.isActive);
-      if (!res.success) {
-        toast.error(res.error);
-        return;
+      try {
+        const res = await setCouponActiveAction(coupon.id, !coupon.isActive);
+        if (!res.success) {
+          toast.error(res.error);
+          return;
+        }
+        toast.success(`${coupon.code} ${coupon.isActive ? "disabled" : "enabled"}.`);
+        setCoupons(await fetchCouponsList());
+      } finally {
+        setTogglingId(null);
       }
-      toast.success(`${coupon.code} ${coupon.isActive ? "disabled" : "enabled"}.`);
-      setCoupons(await fetchCouponsList());
     });
+  };
 
-  const confirmDelete = () => {
+  /** Runs inside the confirm dialog, which stays open with a spinner until it finishes. */
+  const confirmDelete = async () => {
     const coupon = deleting;
     if (!coupon) return;
-    startTransition(async () => {
-      const res = await deleteCouponAction(coupon.id);
-      setDeleting(null);
-      if (!res.success) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success(res.message, { duration: res.outcome === "archived" ? 7000 : 4000 });
-      setCoupons(await fetchCouponsList());
-    });
+    const res = await deleteCouponAction(coupon.id);
+    if (!res.success) return { error: res.error };
+    toast.success(res.message, { duration: res.outcome === "archived" ? 7000 : 4000 });
+    setCoupons(await fetchCouponsList());
   };
 
   return (
@@ -252,19 +246,19 @@ export function CouponManagementClient({ initialCoupons, options }: CouponManage
                           <IconButton label="Usage history" onClick={() => openHistory(c)} icon={History} />
                           {!c.isArchived && (
                             <>
-                              <IconButton label="Edit" onClick={() => openEdit(c)} icon={Pencil} disabled={isPending} />
+                              <IconButton label="Edit" onClick={() => openEdit(c)} icon={Pencil} disabled={togglingId === c.id} />
                               <IconButton
                                 label={c.isActive ? "Disable" : "Enable"}
                                 onClick={() => toggleActive(c)}
                                 icon={Power}
-                                disabled={isPending}
+                                loading={togglingId === c.id}
                                 className={c.isActive ? "text-emerald-600" : "text-slate-400"}
                               />
                               <IconButton
                                 label="Delete"
                                 onClick={() => setDeleting(c)}
                                 icon={Trash2}
-                                disabled={isPending}
+                                disabled={togglingId === c.id}
                                 className="text-rose-500 hover:text-rose-700"
                               />
                             </>
@@ -295,24 +289,19 @@ export function CouponManagementClient({ initialCoupons, options }: CouponManage
         onOpenChange={(open) => !open && setHistoryCoupon(null)}
       />
 
-      <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete coupon {deleting?.code}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {deleting && deleting.activeUses + deleting.releasedUses > 0
-                ? "It has been used on orders, so it will be archived instead: customers can no longer use it, and past orders keep their discount record."
-                : "It has never been used, so it will be deleted permanently."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} disabled={isPending} className="bg-red-600 hover:bg-red-700">
-              {deleting && deleting.activeUses + deleting.releasedUses > 0 ? "Archive coupon" : "Delete coupon"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmActionDialog
+        open={!!deleting}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title={`Delete coupon ${deleting?.code ?? ""}?`}
+        description={
+          deleting && deleting.activeUses + deleting.releasedUses > 0
+            ? "It has been used on orders, so it will be archived instead: customers can no longer use it, and past orders keep their discount record."
+            : "It has never been used, so it will be deleted permanently."
+        }
+        confirmLabel={deleting && deleting.activeUses + deleting.releasedUses > 0 ? "Archive coupon" : "Delete coupon"}
+        busyLabel="Deleting…"
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }
@@ -331,16 +320,18 @@ function IconButton({
   onClick,
   icon: Icon,
   disabled,
+  loading,
   className,
 }: {
   label: string;
   onClick: () => void;
   icon: React.ComponentType<{ className?: string }>;
   disabled?: boolean;
+  loading?: boolean;
   className?: string;
 }) {
   return (
-    <IconAction label={label} onClick={onClick} disabled={disabled} className={className}>
+    <IconAction label={label} onClick={onClick} disabled={disabled} loading={loading} className={className}>
       <Icon />
     </IconAction>
   );

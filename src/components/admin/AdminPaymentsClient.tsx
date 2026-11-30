@@ -1,9 +1,9 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import { pdfViewerSrc } from "@/lib/pdf-viewer";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Ban, Download, FileDown, Eye, HandCoins, Search, Wallet } from "lucide-react";
 import { cancelPayment, getPaymentFormData, type PaymentFormData } from "@/actions/payment";
@@ -46,7 +46,7 @@ function appliedTo(p: Payment): string {
 }
 
 export function AdminPaymentsClient({ initialPayments, loadError = null }: { initialPayments: Payment[]; loadError?: string | null }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   // Filters live in the URL: they survive reload / Back and can be shared as a link.
   const [search, setSearch] = useUrlState("q");
   const [mode, setMode] = useUrlState("mode", "all");

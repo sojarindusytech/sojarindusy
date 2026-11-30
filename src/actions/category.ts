@@ -1,10 +1,11 @@
 "use server";
+import { compareCategories } from "@/lib/category-order";
 import { recordAudit } from "@/lib/server/audit";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth-guard";
 import { Category, CategoryNode } from "@/types/database.types";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, unstable_cache, updateTag } from "next/cache";
 
 // Helper to convert category name into URL-safe slug
 export async function generateSlug(name: string): Promise<string> {
@@ -17,19 +18,16 @@ export async function generateSlug(name: string): Promise<string> {
 }
 
 export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
-  const supabase = createAdminClient();
   try {
-    const { data, error } = await supabase
-      .from("categories")
-      .select("*")
-      .eq("slug", slug)
-      .single();
-    if (error || !data) {
+    // From the shared category list (no extra query per category page).
+    const { data } = await loadCategoryRows();
+    const found = data?.find((c) => c.slug === slug);
+    if (!found) {
       const fallback = SEED_CATEGORIES.find((c) => c.slug === slug);
       return fallback || null;
     }
-    return data as Category;
-  } catch (err) {
+    return found;
+  } catch {
     const fallback = SEED_CATEGORIES.find((c) => c.slug === slug);
     return fallback || null;
   }
@@ -117,25 +115,41 @@ const SEED_CATEGORIES: Category[] = [
 ];
 
 /**
+ * Category rows, shared across requests: the header on every page needs them, so they are
+ * read from the database at most every 5 minutes, and at once after any category change
+ * (updateTag(CATEGORIES_TAG) in the actions below). Uses the service client, no cookies,
+ * so the cached copy is the same for every visitor.
+ */
+const CATEGORIES_TAG = "categories";
+const loadCategoryRows = unstable_cache(
+  async () => {
+    const { data, error } = await createAdminClient()
+      .from("categories")
+      .select("*")
+      .order("display_order", { ascending: true })
+      .order("name", { ascending: true });
+    // Thrown, so a database hiccup is never cached; the caller falls back for this request only.
+    if (error) throw new Error(error.message);
+    return { data: (data as Category[] | null) ?? null, error: null };
+  },
+  ["categories-all"],
+  { tags: [CATEGORIES_TAG], revalidate: 300 }
+);
+
+/**
  * Fetch all categories from Supabase and build a recursive parent-child tree
  */
 export async function fetchCategoriesTree(): Promise<{
   flatCategories: Category[];
   treeNodes: CategoryNode[];
 }> {
-  const supabase = createAdminClient();
-
   let categoriesList: Category[] = [];
 
   try {
-    const { data, error } = await supabase
-      .from("categories")
-      .select("*")
-      .order("display_order", { ascending: true })
-      .order("name", { ascending: true });
+    const { data } = await loadCategoryRows();
 
-    if (error || !data || data.length === 0) {
-      console.warn("Categories table empty or notice fetching:", error?.message);
+    if (!data || data.length === 0) {
+      console.warn("Categories table empty; showing the starter categories.");
       categoriesList = SEED_CATEGORIES;
     } else {
       categoriesList = data as Category[];
@@ -176,7 +190,7 @@ export async function fetchCategoriesTree(): Promise<{
         children.push(node);
       }
     });
-    return children;
+    return children.sort(compareCategories);
   };
 
   categoryMap.forEach((node) => {
@@ -188,8 +202,8 @@ export async function fetchCategoriesTree(): Promise<{
   });
 
   return {
-    flatCategories: categoriesList,
-    treeNodes: rootNodes,
+    flatCategories: [...categoriesList].sort(compareCategories),
+    treeNodes: rootNodes.sort(compareCategories),
   };
 }
 
@@ -304,6 +318,7 @@ export async function createCategory(formData: FormData): Promise<{
 
     await recordAudit({ action: "category.create", entity: "category", entityId: (data as Category).id, summary: `Created category ${(data as Category).name}` });
     revalidatePath("/admin/categories");
+    updateTag(CATEGORIES_TAG);
     return { success: true, category: data as Category };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Failed to create category." };
@@ -367,6 +382,7 @@ export async function updateCategory(
 
     await recordAudit({ action: "category.update", entity: "category", entityId: id, summary: "Edited category" });
     revalidatePath("/admin/categories");
+    updateTag(CATEGORIES_TAG);
     return { success: true };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Failed to update category." };
@@ -445,6 +461,7 @@ export async function deleteCategory(id: string): Promise<{
 
     await recordAudit({ action: "category.delete", entity: "category", entityId: id, summary: "Deleted category" });
     revalidatePath("/admin/categories");
+    updateTag(CATEGORIES_TAG);
     return { success: true };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Failed to delete category." };
@@ -471,6 +488,7 @@ export async function toggleCategoryStatus(
 
     await recordAudit({ action: is_active ? "category.activate" : "category.deactivate", entity: "category", entityId: id, summary: `Category ${is_active ? "shown" : "hidden"}` });
     revalidatePath("/admin/categories");
+    updateTag(CATEGORIES_TAG);
     return { success: true };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Failed to toggle status." };
