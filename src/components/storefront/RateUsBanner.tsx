@@ -9,7 +9,7 @@ export function RateUsBanner() {
         <Image
           src="/assets/hero/hero.png"
           alt="Precision Industrial Engineering"
-          fill
+          fill sizes="100vw"
           className="object-cover object-center opacity-25 mix-blend-luminosity scale-105"
         />
         {/* Deep Industrial Gradient Overlay */}

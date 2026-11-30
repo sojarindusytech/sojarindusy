@@ -1,4 +1,5 @@
 "use server";
+import { getSessionProfile, getSessionUser } from "@/lib/server/session";
 import { recordAudit } from "@/lib/server/audit";
 
 import { createClient } from "@/lib/supabase/server";
@@ -447,24 +448,15 @@ export async function getCurrentUserProfile(): Promise<{
   user: { id: string; email: string } | null;
   profile: Profile | null;
 }> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Shared with every other lookup in this request (header, layout guard, page): one auth
+  // round trip and one profile query instead of three each.
+  const user = await getSessionUser();
 
   if (!user) {
     return { user: null, profile: null };
   }
 
-  // Fetch profile directly from database using Admin client to bypass RLS read restrictions
-  const { createAdminClient } = await import("@/lib/supabase/admin");
-  const adminDb = createAdminClient();
-
-  const { data: profile } = await adminDb
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  const profile = await getSessionProfile(user.id);
 
   if (!profile) {
     // Display-only fallback for an account whose profile row is missing.

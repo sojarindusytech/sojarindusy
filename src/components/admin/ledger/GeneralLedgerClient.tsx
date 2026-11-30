@@ -1,7 +1,7 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { BookOpen, Eye, Loader2, Pencil, Plus, Power } from "lucide-react";
 import {
@@ -63,7 +63,7 @@ export function GeneralLedgerClient({
   initialTab?: string;
   initialAccountId?: string;
 }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [tab, setTab] = useState<Tab>(TABS.some(([k]) => k === initialTab) ? (initialTab as Tab) : "accounts");
   const [accountId, setAccountId] = useState<string>(initialAccountId ?? "");
   const [editing, setEditing] = useState<LedgerAccount | null>(null);

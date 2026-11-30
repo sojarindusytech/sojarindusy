@@ -1,8 +1,9 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import {
@@ -23,9 +24,10 @@ import {
 import { cn } from "@/lib/utils";
 import { CategoryNode } from "@/types/database.types";
 import { createClient } from "@/lib/supabase/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { NotificationBell } from "@/components/common/NotificationBell";
+import { CategoryMenu } from "@/components/common/CategoryMenu";
 
 interface NavbarProps {
   categories?: CategoryNode[];
@@ -37,39 +39,6 @@ interface NavbarProps {
   userName?: string | null;
 }
 
-const CategoryMenuItem = ({ node, parentPath = "" }: { node: CategoryNode, parentPath?: string }) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const currentPath = parentPath ? `${parentPath}/${node.slug}` : node.slug;
-
-  return (
-    <li 
-      className="relative"
-      onMouseEnter={() => setIsOpen(true)}
-      onMouseLeave={() => setIsOpen(false)}
-    >
-      <Link
-        href={`/products/${currentPath}`}
-        prefetch={false}
-        className="flex items-center justify-between px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50 hover:text-[#024AE5]"
-        onClick={() => setIsOpen(false)}
-      >
-        <span>{node.name}</span>
-        {node.children && node.children.length > 0 && (
-          <ChevronRight className="h-4 w-4 text-slate-400" />
-        )}
-      </Link>
-      {node.children && node.children.length > 0 && isOpen && (
-        <ul className="absolute left-full top-0 w-48 rounded-md border border-slate-200 bg-white shadow-lg py-1 z-50">
-          {node.children.map((child) => (
-            <CategoryMenuItem key={child.id} node={child} parentPath={currentPath} />
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-};
-
 export function Navbar({
   categories = [],
   user,
@@ -79,10 +48,21 @@ export function Navbar({
   userName,
 }: NavbarProps) {
   const pathname = usePathname();
-  const router = useRouter();
+  const router = useProgressRouter();
   const { itemCount, setIsCartOpen } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileProductsOpen, setIsMobileProductsOpen] = useState(false);
+  // Products dropdown: opens on hover / keyboard focus, closes after a short delay or on navigation.
+  const [productsOpen, setProductsOpen] = useState(false);
+  const productsCloseTimer = useRef<number | null>(null);
+  const openProducts = () => {
+    if (productsCloseTimer.current) window.clearTimeout(productsCloseTimer.current);
+    setProductsOpen(true);
+  };
+  const closeProductsSoon = () => {
+    if (productsCloseTimer.current) window.clearTimeout(productsCloseTimer.current);
+    productsCloseTimer.current = window.setTimeout(() => setProductsOpen(false), 180);
+  };
   const [mounted, setMounted] = useState(false);
 
   const effectiveCompanyName =
@@ -163,9 +143,18 @@ export function Navbar({
             </Link>
 
             {/* Products Dropdown */}
-            <div className="group relative">
+            <div
+              className="relative"
+              onMouseEnter={openProducts}
+              onMouseLeave={closeProductsSoon}
+              onFocus={openProducts}
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) closeProductsSoon(); }}
+              onKeyDown={(e) => { if (e.key === "Escape") setProductsOpen(false); }}
+            >
               <Link
                 href="/products"
+                aria-haspopup="menu"
+                aria-expanded={productsOpen}
                 className={cn(
                   "rounded-md px-3.5 py-1.5 text-sm font-bold transition-colors flex items-center gap-1",
                   pathname.startsWith("/products") || pathname.startsWith("/categories")
@@ -174,16 +163,13 @@ export function Navbar({
                 )}
               >
                 Products
-                <ChevronDown className="h-3.5 w-3.5 opacity-60 stroke-[2.5] transition-transform duration-200 group-hover:rotate-180" />
+                <ChevronDown className={cn("h-3.5 w-3.5 opacity-60 stroke-[2.5] transition-transform duration-200", productsOpen && "rotate-180")} />
               </Link>
 
-              {categories.length > 0 && (
-                <div className="absolute left-0 top-full hidden pt-2 group-hover:block animate-in fade-in-0 zoom-in-95 duration-150">
-                  <ul className="w-56 rounded-md border border-slate-200 bg-white shadow-lg py-1">
-                    {categories.map((cat) => (
-                      <CategoryMenuItem key={cat.id} node={cat} />
-                    ))}
-                  </ul>
+              {productsOpen && categories.length > 0 && (
+                // pt-2 is an invisible bridge from the button to the panel.
+                <div className="absolute left-0 top-full z-50 pt-2">
+                  <CategoryMenu categories={categories} onNavigate={() => setProductsOpen(false)} />
                 </div>
               )}
             </div>
@@ -461,7 +447,7 @@ export function Navbar({
                       >
                         Browse All Catalog &rarr;
                       </Link>
-                      {categories.map((cat) => (
+                      {categories.filter((c) => c.is_active !== false).map((cat) => (
                         <Link
                           key={cat.id}
                           href={`/products/${cat.slug}`}

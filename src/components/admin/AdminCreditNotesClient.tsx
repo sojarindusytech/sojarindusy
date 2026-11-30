@@ -1,8 +1,8 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Download, Eye, FileDown, FileMinus2, Plus, Search, Settings } from "lucide-react";
 import { getCreditNoteFormData, type CreditNoteFormData } from "@/actions/credit-note";
@@ -42,7 +42,7 @@ export function AdminCreditNotesClient({
   customer?: boolean;
   loadError?: string | null;
 }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   // Filters live in the URL: they survive reload / Back and can be shared as a link.
   const [search, setSearch] = useUrlState("q");
   const [treatment, setTreatment] = useUrlState("treatment", "all");

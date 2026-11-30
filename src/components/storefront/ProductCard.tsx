@@ -13,7 +13,6 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, categoryPath }: ProductCardProps) {
-  const variantCount = product.variants?.length || 0;
 
   // 1. Clean description parser (handles JSON stringified maps or plain text)
   let displayDescription = product.short_description || "";
@@ -67,13 +66,16 @@ export function ProductCard({ product, categoryPath }: ProductCardProps) {
   }
 
   // 5. Category label
+  // Only live SKUs count (archived ones are hidden from the store).
+  const skuCount = (product.variants ?? []).filter((v) => !v.is_archived).length;
+
   const primaryCategory =
     product.categories && product.categories.length > 0
       ? product.categories[0].name
       : null;
 
   return (
-    <Link href={productHref} className="block h-full group">
+    <Link href={productHref} data-skeleton="product" className="block h-full group">
       <Card className="h-full flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/5 hover:border-[#024AE5]/50 overflow-hidden">
         {/* 1:1 Square Image Container */}
         <div className="relative aspect-square w-full bg-slate-50/70 border-b border-slate-100 overflow-hidden">
@@ -89,8 +91,9 @@ export function ProductCard({ product, categoryPath }: ProductCardProps) {
             ) : (
               <span />
             )}
-
-
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#024AE5] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shadow-2xs">
+              <Package className="h-3 w-3" /> Product
+            </span>
           </div>
 
           {/* Image */}
@@ -145,7 +148,10 @@ export function ProductCard({ product, categoryPath }: ProductCardProps) {
 
 
           {/* Card Footer with CTA */}
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-end mt-auto">
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
+            <span className="text-xs font-semibold text-slate-500">
+              {skuCount} {skuCount === 1 ? "SKU" : "SKUs"}
+            </span>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#024AE5] group-hover:bg-[#023ecc] px-3.5 py-1.5 rounded-lg transition-all shadow-xs group-hover:shadow-md">
               <span>View Details</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

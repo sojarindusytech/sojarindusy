@@ -14,6 +14,14 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  // No Supabase session cookie (guests, crawlers, most link prefetches): there is no session to
+  // refresh, so skip the network round trip to Supabase Auth that would otherwise run before
+  // every single request. Signed-in visitors still get their session refreshed below.
+  const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+  if (!hasSession) {
+    return supabaseResponse;
+  }
+
   const supabase = createServerClient<Database>(
     supabaseUrl,
     supabaseAnonKey,

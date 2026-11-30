@@ -1,4 +1,5 @@
 "use client";
+import { pressable } from "@/lib/a11y";
 
 import { useState, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -302,6 +303,7 @@ export function NotificationBell({
                 <div
                   key={n.id}
                   onClick={() => handleMarkAsRead(n)}
+                  {...pressable(() => handleMarkAsRead(n))}
                   className={cn(
                     "flex items-start gap-3 p-3.5 transition-colors cursor-pointer text-left hover:bg-slate-50",
                     !n.is_read ? "bg-blue-50/40" : "bg-white"

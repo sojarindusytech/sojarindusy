@@ -1,8 +1,8 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Ban, Download, FileDown, Eye, FileUp, HandCoins, Search, Settings } from "lucide-react";
 import { cancelDebitNote, type DebitNoteListRow } from "@/actions/debit-note";
@@ -41,7 +41,7 @@ export function AdminDebitNotesClient({
   /** Set when the list couldn't be loaded (e.g. the migration isn't applied yet). */
   loadError?: string | null;
 }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   // Filters live in the URL: they survive reload / Back and can be shared as a link.
   const [search, setSearch] = useUrlState("q");
   const [status, setStatus] = useUrlState("status", "all");

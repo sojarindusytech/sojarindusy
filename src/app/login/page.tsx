@@ -1,7 +1,8 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { signInUser } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ import { Lock, AlertCircle, CheckCircle2, ArrowRight, Eye, EyeOff } from "lucide
 import Link from "next/link";
 
 function LoginForm() {
-  const router = useRouter();
+  const router = useProgressRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered");
   const redirectTo = searchParams.get("redirect");

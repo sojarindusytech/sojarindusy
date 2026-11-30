@@ -1,11 +1,10 @@
 import { Badge } from "@/components/ui/badge";
-import { Card, CardTitle } from "@/components/ui/card";
+import { CategoryCard, subCategoryCounts } from "@/components/storefront/CategoryCard";
+import { compareCategories } from "@/lib/category-order";
 import { Folder, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
 import { fetchCategoriesTree } from "@/actions/category";
-import { ImagePlaceholder } from "@/components/common/ImagePlaceholder";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +18,10 @@ export default async function ProductsPage() {
   const { flatCategories } = await fetchCategoriesTree();
 
   // Show root categories
+  const subCounts = subCategoryCounts(flatCategories);
   const rootCategories = flatCategories
     .filter((c) => !c.parent_id && c.is_active)
-    .sort((a, b) => a.display_order - b.display_order);
+    .sort(compareCategories);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -68,35 +68,7 @@ export default async function ProductsPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
               {rootCategories.map((sub) => (
-                <Link key={sub.id} href={`/products/${sub.slug}`} className="block h-full">
-                  <Card className="h-full transition-all hover:border-[#024AE5]/40 bg-white shadow-xs hover:shadow-md cursor-pointer flex flex-col border border-slate-200 group overflow-hidden rounded-xl">
-                    {/* Image Section (1:1 Square) */}
-                    <div className="w-full aspect-square bg-slate-50 relative border-b border-slate-100 flex items-center justify-center overflow-hidden">
-                      {sub.image_url ? (
-                        <Image
-                          src={sub.image_url}
-                          alt={sub.name}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <ImagePlaceholder icon={Folder} label="No Image" />
-                      )}
-                    </div>
-
-                    {/* Content Section */}
-                    <div className="p-3.5 flex flex-col items-center text-center flex-1">
-                      <CardTitle className="text-xs font-bold text-slate-900 group-hover:text-[#024AE5] transition-colors">
-                        {sub.name}
-                      </CardTitle>
-                      {sub.description && (
-                        <p className="text-[10px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
-                          {sub.description}
-                        </p>
-                      )}
-                    </div>
-                  </Card>
-                </Link>
+                <CategoryCard key={sub.id} category={sub} href={`/products/${sub.slug}`} subCount={subCounts[sub.id] ?? 0} />
               ))}
             </div>
           </div>

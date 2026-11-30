@@ -9,7 +9,7 @@ import { Product, ProductVariant, ProductImage, ProductDocument } from "@/types/
 import { generateSlug, uploadCategoryImage } from "@/actions/category";
 import { getAllProducts } from "@/lib/server/catalog";
 import { removeProduct, restoreProduct } from "@/lib/server/rpc";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 export interface CreateProductPayload {
   title: string;
@@ -200,6 +200,7 @@ export async function createFullProduct(payload: CreateProductPayload): Promise<
       metadata: skipped.length ? { skipped: skipped.slice(0, 50) } : null,
     });
     revalidatePath("/admin/products");
+  updateTag("catalog-menu"); // header menu product lists
     revalidatePath("/admin/product-upload");
     return { success: true, productId, inserted: payload.variants?.length ?? 0, skipped };
   } catch (err) {
@@ -224,6 +225,7 @@ export async function deleteProduct(
 
   await recordAudit({ action: res.data === "archived" ? "product.archive" : "product.delete", entity: "product", entityId: productId, summary: res.data === "archived" ? "Archived product (has order / document history)" : "Deleted product (no history)", actor: { userId } });
   revalidatePath("/admin/products");
+  updateTag("catalog-menu"); // header menu product lists
   revalidatePath("/products");
   return { success: true, archived: res.data === "archived" };
 }
@@ -238,6 +240,7 @@ export async function restoreArchivedProduct(productId: string): Promise<{ succe
 
   await recordAudit({ action: "product.restore", entity: "product", entityId: productId, summary: "Restored archived product", actor: { userId } });
   revalidatePath("/admin/products");
+  updateTag("catalog-menu"); // header menu product lists
   revalidatePath("/products");
   return { success: true };
 }

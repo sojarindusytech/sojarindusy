@@ -1,8 +1,8 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Ban, BookMarked, FileDown, Factory, HandCoins, Search } from "lucide-react";
 import { cancelSupplierPaymentAction, getSupplierPaymentFormData, type SupplierPaymentFormData } from "@/actions/supplier-payment";
@@ -37,7 +37,7 @@ import { SupplierPaymentFormModal } from "./SupplierPaymentFormModal";
 
 /** Payments Made: money paid to manufacturers. Each one posts to the manufacturer's Party Ledger. */
 export function AdminSupplierPaymentsClient({ initialPayments, loadError }: { initialPayments: SupplierPayment[]; loadError: string | null }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   // Filters live in the URL: they survive reload / Back and can be shared as a link.
   const [search, setSearch] = useUrlState("q");
   const [mode, setMode] = useUrlState("mode", "all");

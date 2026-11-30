@@ -1,4 +1,5 @@
 "use client";
+import { pressable } from "@/lib/a11y";
 
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { amount, balanceSheet, fmtDate, profitAndLoss, trialBalance, type AccountTotals } from "@/lib/ledger";
@@ -33,7 +34,7 @@ export function TrialBalanceView({ totals, to, onOpenAccount }: { totals: Accoun
             {tb.rows.length === 0 ? (
               <TableRow><TableCell colSpan={4} className="py-10 text-center text-xs text-slate-500">No balances yet.</TableCell></TableRow>
             ) : tb.rows.map((r) => (
-              <TableRow key={r.account.id} className="cursor-pointer hover:bg-slate-50/60" onClick={() => onOpenAccount(r.account.id)}>
+              <TableRow key={r.account.id} className="cursor-pointer hover:bg-slate-50/60" onClick={() => onOpenAccount(r.account.id)} {...pressable(() => onOpenAccount(r.account.id), `Open ${r.account.name} ledger`)}>
                 <TableCell className="text-xs font-mono text-slate-500">{r.account.code}</TableCell>
                 <TableCell className="text-xs font-medium text-slate-900">{r.account.name}</TableCell>
                 <TableCell className="text-xs text-right tabular-nums">{r.debit ? amount(r.debit) : ""}</TableCell>

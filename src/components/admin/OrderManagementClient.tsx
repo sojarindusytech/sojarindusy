@@ -1,4 +1,5 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { safeHttpUrl } from "@/lib/url";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -41,14 +42,13 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Search, Truck, ExternalLink, Package, Clock, CheckCircle2, AlertCircle, Building2, Calendar, Eye, Edit, ArrowUpRight, TrendingUp, Boxes, RotateCcw, Pencil, ShoppingBag } from "lucide-react";
-import { useRouter } from "next/navigation";
 
 interface OrderManagementClientProps {
   initialOrders: Order[];
 }
 
 export function OrderManagementClient({ initialOrders }: OrderManagementClientProps) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");

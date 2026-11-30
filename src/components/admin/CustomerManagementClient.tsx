@@ -1,4 +1,5 @@
 "use client";
+import { pressable } from "@/lib/a11y";
 
 import { downloadCsv } from "@/lib/csv";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -86,6 +87,7 @@ import {
   Pencil,
   Trash2,
   RotateCcw,
+  Loader2,
 } from "lucide-react";
 
 /** tel: link that dials: keeps digits and a leading +, drops spaces, dashes and brackets. */
@@ -108,6 +110,8 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
   const [selectedUserType, setSelectedUserType] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [isPending, startTransition] = useTransition();
+  // The customer whose action is running: only that row is locked and shows a spinner.
+  const [busyCustomerId, setBusyCustomerId] = useState<string | null>(null);
 
   // Sorting State
   const [sortField, setSortField] = useState<SortField>("date");
@@ -396,9 +400,8 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
   const handleConfirmedStatusChange = () => {
     if (!confirmDialog) return;
     const { customer, targetStatus } = confirmDialog;
-    setConfirmDialog(null);
-
     const previousStatus = customer.approval_status || APPROVAL_STATUSES.PENDING;
+    setBusyCustomerId(customer.id);
 
     startTransition(async () => {
       setCustomers((prev) =>
@@ -419,17 +422,25 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
         if (viewingCustomer && viewingCustomer.id === customer.id) {
           setViewingCustomer((prev) => (prev ? { ...prev, approval_status: previousStatus } : null));
         }
-        setFormError(res.message);
+        toast.error(res.message);
+      } else {
+        toast.success(res.message);
       }
+      // Closed only now: the dialog shows "Updating..." while the change (and approval email) is sent.
+      setConfirmDialog(null);
+      setBusyCustomerId(null);
     });
   };
 
   const handleConfirmedDelete = () => {
     if (!deleteTarget) return;
     const customer = deleteTarget;
-    setDeleteTarget(null);
+    setBusyCustomerId(customer.id);
     startTransition(async () => {
       const res = await deleteCustomer(customer.id);
+      // Closed only now: the dialog shows "Deleting..." while it runs.
+      setDeleteTarget(null);
+      setBusyCustomerId(null);
       if (res.error) {
         toast.error(res.error);
         return;
@@ -448,8 +459,10 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
   };
 
   const handleReactivate = (customer: Profile) => {
+    setBusyCustomerId(customer.id);
     startTransition(async () => {
       const res = await reactivateCustomer(customer.id);
+      setBusyCustomerId(null);
       if (res.error) {
         toast.error(res.error);
         return;
@@ -516,6 +529,11 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Customers */}
         <Card
+          {...pressable(() => {
+            setSelectedUserType("all");
+            setSelectedStatus("all");
+            setCurrentPage(1);
+          })}
           onClick={() => {
             setSelectedUserType("all");
             setSelectedStatus("all");
@@ -543,6 +561,11 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
 
         {/* Online Customers */}
         <Card
+          {...pressable(() => {
+            setSelectedUserType("online");
+            setSelectedStatus("all");
+            setCurrentPage(1);
+          })}
           onClick={() => {
             setSelectedUserType("online");
             setSelectedStatus("all");
@@ -570,6 +593,11 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
 
         {/* Offline Clients */}
         <Card
+          {...pressable(() => {
+            setSelectedUserType("offline");
+            setSelectedStatus("all");
+            setCurrentPage(1);
+          })}
           onClick={() => {
             setSelectedUserType("offline");
             setSelectedStatus("all");
@@ -597,6 +625,11 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
 
         {/* Pending Approvals */}
         <Card
+          {...pressable(() => {
+            setSelectedStatus(APPROVAL_STATUSES.PENDING);
+            setSelectedUserType("all");
+            setCurrentPage(1);
+          })}
           onClick={() => {
             setSelectedStatus(APPROVAL_STATUSES.PENDING);
             setSelectedUserType("all");
@@ -929,7 +962,8 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                             <IconAction
                               label="Approve customer"
                               tone="success"
-                              disabled={isPending}
+                              loading={busyCustomerId === customer.id && confirmDialog?.targetStatus === APPROVAL_STATUSES.APPROVED}
+                              disabled={busyCustomerId === customer.id}
                               onClick={() =>
                                 setConfirmDialog({
                                   customer,
@@ -942,7 +976,8 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                             <IconAction
                               label="Reject customer"
                               tone="danger"
-                              disabled={isPending}
+                              loading={busyCustomerId === customer.id && confirmDialog?.targetStatus === APPROVAL_STATUSES.REJECTED}
+                              disabled={busyCustomerId === customer.id}
                               onClick={() =>
                                 setConfirmDialog({
                                   customer,
@@ -962,7 +997,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                           <IconAction
                             label="Reactivate customer"
                             tone="success"
-                            disabled={isPending}
+                            loading={busyCustomerId === customer.id}
                             onClick={() => handleReactivate(customer)}
                           >
                             <RotateCcw />
@@ -971,7 +1006,8 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                           <IconAction
                             label="Delete customer"
                             tone="danger"
-                            disabled={isPending}
+                            loading={busyCustomerId === customer.id && !!deleteTarget}
+                            disabled={busyCustomerId === customer.id}
                             onClick={() => setDeleteTarget(customer)}
                           >
                             <Trash2 />
@@ -1092,7 +1128,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
       <AlertDialog
         open={Boolean(confirmDialog)}
         onOpenChange={(open) => {
-          if (!open) setConfirmDialog(null);
+          if (!open && !isPending) setConfirmDialog(null);
         }}
       >
         <AlertDialogContent className="max-w-md bg-white border border-slate-200 shadow-2xl rounded-2xl p-6">
@@ -1166,13 +1202,16 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
           </AlertDialogHeader>
 
           <AlertDialogFooter className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
-            <AlertDialogCancel className="h-8 text-xs border-slate-200 text-slate-700 hover:bg-slate-50">
+            <AlertDialogCancel disabled={isPending} className="h-8 text-xs border-slate-200 text-slate-700 hover:bg-slate-50">
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleConfirmedStatusChange}
+              onClick={(e) => {
+                e.preventDefault(); // stay open until the change is saved
+                handleConfirmedStatusChange();
+              }}
               disabled={isPending}
-              className={`h-8 text-xs font-medium text-white shadow-none ${
+              className={`h-8 text-xs font-medium text-white shadow-none gap-1.5 ${
                 confirmDialog?.targetStatus === APPROVAL_STATUSES.APPROVED
                   ? "bg-emerald-600 hover:bg-emerald-700"
                   : confirmDialog?.targetStatus === APPROVAL_STATUSES.PENDING
@@ -1180,8 +1219,9 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                   : "bg-rose-600 hover:bg-rose-700"
               }`}
             >
+              {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {isPending
-                ? "Updating..."
+                ? "Updating…"
                 : confirmDialog?.targetStatus === APPROVAL_STATUSES.APPROVED
                 ? "Yes, Approve & Send Email"
                 : confirmDialog?.targetStatus === APPROVAL_STATUSES.PENDING
@@ -1196,7 +1236,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
       <AlertDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
+          if (!open && !isPending) setDeleteTarget(null);
         }}
       >
         <AlertDialogContent className="max-w-md bg-white border border-slate-200 shadow-2xl rounded-2xl p-6">
@@ -1220,15 +1260,19 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
-            <AlertDialogCancel className="h-8 text-xs border-slate-200 text-slate-700 hover:bg-slate-50">
+            <AlertDialogCancel disabled={isPending} className="h-8 text-xs border-slate-200 text-slate-700 hover:bg-slate-50">
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleConfirmedDelete}
+              onClick={(e) => {
+                e.preventDefault(); // stay open until it is done
+                handleConfirmedDelete();
+              }}
               disabled={isPending}
-              className="h-8 text-xs font-medium text-white shadow-none bg-rose-600 hover:bg-rose-700"
+              className="h-8 text-xs font-medium text-white shadow-none bg-rose-600 hover:bg-rose-700 gap-1.5"
             >
-              Delete or deactivate
+              {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {isPending ? "Deleting…" : "Delete or deactivate"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

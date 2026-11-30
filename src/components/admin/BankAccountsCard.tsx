@@ -1,7 +1,7 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Landmark, Pencil, Plus, Star, Wallet } from "lucide-react";
 import { makeDefaultMoneyAccount, setLedgerAccountActive } from "@/actions/ledger";
@@ -18,7 +18,7 @@ import { AccountFormModal } from "./ledger/AccountFormModal";
  * account are the defaults.
  */
 export function BankAccountsCard({ accounts }: { accounts: LedgerAccount[] }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [editing, setEditing] = useState<LedgerAccount | null>(null);
   const [adding, setAdding] = useState<"bank" | "cash" | null>(null);
   const [pending, startTransition] = useTransition();

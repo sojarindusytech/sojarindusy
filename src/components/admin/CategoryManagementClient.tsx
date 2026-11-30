@@ -1,4 +1,6 @@
 "use client";
+import { pressable } from "@/lib/a11y";
+import toast from "react-hot-toast";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useTransition, useMemo, useRef } from "react";
@@ -330,14 +332,26 @@ export function CategoryManagementClient({
   };
 
   // Toggle Category Active Status
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const handleToggleActive = (category: Category) => {
     const newStatus = !category.is_active;
+    const before = flatCategories;
+    setTogglingId(category.id);
     startTransition(async () => {
-      const updatedList = flatCategories.map((c) =>
-        c.id === category.id ? { ...c, is_active: newStatus } : c
-      );
-      refreshLocalState(updatedList);
-      await toggleCategoryStatus(category.id, newStatus);
+      // Shown right away; put back if the save fails, so the switch never shows an unsaved state.
+      refreshLocalState(flatCategories.map((c) => (c.id === category.id ? { ...c, is_active: newStatus } : c)));
+      try {
+        const res = await toggleCategoryStatus(category.id, newStatus);
+        if (res?.error) {
+          refreshLocalState(before);
+          toast.error(`Could not ${newStatus ? "show" : "hide"} "${category.name}": ${res.error}`);
+        }
+      } catch {
+        refreshLocalState(before);
+        toast.error(`Could not ${newStatus ? "show" : "hide"} "${category.name}". Please try again.`);
+      } finally {
+        setTogglingId(null);
+      }
     });
   };
 
@@ -587,6 +601,7 @@ export function CategoryManagementClient({
                 ) : (
                   <div
                     onClick={() => fileInputRef.current?.click()}
+                    {...pressable(() => fileInputRef.current?.click(), "Upload category image")}
                     className="border-2 border-dashed border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
                   >
                     {isUploadingImage ? (
@@ -910,19 +925,25 @@ export function CategoryManagementClient({
                         <button
                           type="button"
                           onClick={() => handleToggleActive(node)}
+                          disabled={togglingId === node.id}
+                          aria-busy={togglingId === node.id || undefined}
                           className={cn(
-                            "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer transition-colors border",
+                            "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer transition-colors border disabled:cursor-wait disabled:opacity-70",
                             node.is_active
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200/60 hover:bg-emerald-100"
                               : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200/60"
                           )}
                         >
-                          <span
-                            className={cn(
-                              "h-1.5 w-1.5 rounded-full",
-                              node.is_active ? "bg-emerald-500" : "bg-slate-400"
-                            )}
-                          />
+                          {togglingId === node.id ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <span
+                              className={cn(
+                                "h-1.5 w-1.5 rounded-full",
+                                node.is_active ? "bg-emerald-500" : "bg-slate-400"
+                              )}
+                            />
+                          )}
                           {node.is_active ? "Active" : "Inactive"}
                         </button>
                       </TableCell>

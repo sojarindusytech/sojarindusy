@@ -1,4 +1,5 @@
 import React from "react";
+import { compareCategories } from "@/lib/category-order";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -22,7 +23,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const { flatCategories } = await fetchCategoriesTree();
   const subCategories = flatCategories
     .filter(c => c.parent_id === category.id && c.is_active)
-    .sort((a, b) => a.display_order - b.display_order);
+    .sort(compareCategories);
 
   const products = toStorefrontProducts(await getProductsByCategory(slug), await getStorefrontViewer());
 
@@ -45,7 +46,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
             <Image
               src={category.image_url}
               alt={category.name}
-              fill
+              fill sizes="100vw"
               className="object-cover opacity-[0.03] mix-blend-multiply"
               priority
             />
@@ -101,7 +102,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                           <Image 
                             src={sub.image_url} 
                             alt={sub.name} 
-                            fill 
+                            fill sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 230px" 
                             className="object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (

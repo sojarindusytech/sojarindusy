@@ -318,3 +318,69 @@ input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* Top progress bar (TopProgressBar): a segment sliding across while something loads. */
+@keyframes top-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[top-progress"] { animation: none; width: 100%; opacity: 0.6; }
+}
+
+/*
+ * Keyboard focus: a brand ring on anything you can tab to, shown only for keyboard focus
+ * (not mouse clicks). :where() keeps it at zero specificity, so components with their own
+ * focus style (Button, Input, Select: focus-visible:ring-*, outline-none) keep theirs.
+ */
+@layer base {
+  :where(
+    button,
+    a[href],
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="checkbox"],
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+    outline: 2px solid #024ae5;
+    outline-offset: 2px;
+  }
+
+  /* Native checkboxes and radios in the brand colour, the same in every browser. */
+  :where(input:is([type="checkbox"], [type="radio"])) {
+    accent-color: #024ae5;
+  }
+}
+
+/* Table rows fade their hover background like every other control. */
+@media (prefers-reduced-motion: no-preference) {
+  @layer base {
+    :where(tr) {
+      transition: background-color 0.15s ease;
+    }
+  }
+}
+
+/*
+ * Respect "reduce motion" in the operating system: decorative animation and hover zooms stop
+ * everywhere. Spinners keep turning (slowly) because they mean "working".
+ */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1.5s !important;
+  }
+  [class*="hover:scale"]:hover,
+  [class*="group-hover:scale"] {
+    transform: none !important;
+  }
+}

@@ -1,5 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getSessionProfile, getSessionUser } from "@/lib/server/session";
 import { APPROVAL_STATUSES, UserRole } from "@/lib/constants";
 
 /**
@@ -43,21 +42,13 @@ export function isAdminRole(role: string | null | undefined): boolean {
  * Supabase client and therefore cannot be trusted for authorization.
  */
 export async function getAuthContext(): Promise<AuthContext | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  // Both lookups are shared for the rest of this request (lib/server/session.ts).
+  const user = await getSessionUser();
   if (!user) return null;
 
-  const adminDb = createAdminClient();
-  const { data } = await adminDb
-    .from("profiles")
-    // "*" rather than a column list: a column missing on a not-yet-migrated database must
-    // not make the lookup fail, which would silently demote an admin to "customer".
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  // "*" rather than a column list: a column missing on a not-yet-migrated database must
+  // not make the lookup fail, which would silently demote an admin to "customer".
+  const data = await getSessionProfile(user.id);
 
   const profile = data as { role?: UserRole; approval_status?: string; deactivated_at?: string | null } | null;
 

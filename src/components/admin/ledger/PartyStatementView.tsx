@@ -1,8 +1,9 @@
 "use client";
+import { useProgressRouter } from "@/lib/progress";
 
 import Link from "next/link";
 import { useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowLeft, Download, FileText, Plus } from "lucide-react";
 import type { JournalFormData, PartyStatement } from "@/actions/ledger";
 import { amount, documentPdfHref, fmtDate, inr } from "@/lib/ledger";
@@ -35,7 +36,7 @@ export function PartyStatementView({
   formData?: JournalFormData;
   pdfHref: string;
 }) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>("statement");

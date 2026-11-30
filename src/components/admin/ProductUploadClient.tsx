@@ -1,4 +1,5 @@
 "use client";
+import { pressable } from "@/lib/a11y";
 import { describeSkipped } from "@/lib/sku-dedupe";
 
 import { PageTitle } from "@/components/common/PageTitle";
@@ -1022,6 +1023,7 @@ export function ProductUploadClient({
                   {/* Add Image Dropzone */}
                   <div
                     onClick={() => imageFileInputRef.current?.click()}
+                    {...pressable(() => imageFileInputRef.current?.click(), "Upload product images")}
                     className="border border-dashed border-slate-300 rounded-xl p-4 flex flex-col items-center justify-center text-center bg-slate-50/40 hover:bg-slate-50 transition-colors cursor-pointer"
                   >
                     <Upload className="h-5 w-5 text-slate-400 mb-1" />
@@ -1143,6 +1145,7 @@ export function ProductUploadClient({
                   {/* Add Document Dropzone */}
                   <div
                     onClick={() => documentFileInputRef.current?.click()}
+                    {...pressable(() => documentFileInputRef.current?.click(), "Upload product documents")}
                     className="border border-dashed border-slate-300 rounded-xl p-4 flex flex-col items-center justify-center text-center bg-slate-50/40 hover:bg-slate-50 transition-colors cursor-pointer"
                   >
                     <Upload className="h-5 w-5 text-slate-400 mb-1" />
