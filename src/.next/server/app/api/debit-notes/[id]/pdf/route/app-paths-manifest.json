@@ -1,0 +1,3 @@
+{
+  "/api/debit-notes/[id]/pdf/route": "app/api/debit-notes/[id]/pdf/route.js"
+}

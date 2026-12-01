@@ -1,4 +1,5 @@
 "use server";
+import { parseSeriesNo } from "@/lib/series-order";
 import { describeSkipped, splitDuplicateSkus, type SkippedSku } from "@/lib/sku-dedupe";
 import { findExistingSkus } from "@/lib/server/existing-skus";
 import { recordAudit } from "@/lib/server/audit";
@@ -16,6 +17,8 @@ export interface CreateProductPayload {
   slug?: string;
   shortDescription?: string;
   description?: string;
+  /** Brochure series number: lowest shows first. Blank = none. */
+  seriesNo?: number | string | null;
   images: ProductImage[];
   documents?: ProductDocument[];
   categoryIds: string[];
@@ -64,6 +67,9 @@ export async function createFullProduct(payload: CreateProductPayload): Promise<
     return { error: "Product title is required." };
   }
 
+  const series = parseSeriesNo(payload.seriesNo);
+  if ("error" in series) return { error: series.error };
+
   const slug = payload.slug ? await generateSlug(payload.slug) : await generateSlug(title);
 
   // Skip SKUs repeated in the file or already in the catalogue; upload the rest. Checked before the
@@ -94,6 +100,8 @@ export async function createFullProduct(payload: CreateProductPayload): Promise<
         images: payload.images || [],
         documents: payload.documents || [],
         is_active: true,
+        // Only sent when set, so uploads keep working before the series migration is applied.
+        ...(series.value !== null ? { series_no: series.value } : {}),
       } as never)
       .select()
       .single();

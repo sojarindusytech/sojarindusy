@@ -106,6 +106,10 @@ export function ProductUploadClient({
 
   // STEP 1 STATE: Product Family & Media
   const [title, setTitle] = useState(initialProduct?.title || "");
+  // Brochure series number (lowest shows first in the shop). Kept as text so the field can be blank.
+  const [seriesNo, setSeriesNo] = useState(
+    initialProduct?.series_no !== null && initialProduct?.series_no !== undefined ? String(initialProduct.series_no) : ""
+  );
   const [fullDescription, setFullDescription] = useState(initialProduct?.description || "");
   const [allShortDescription, setAllShortDescription] = useState("");
 
@@ -133,6 +137,7 @@ export function ProductUploadClient({
   useEffect(() => {
     if (initialProduct) {
       setTitle(initialProduct.title || "");
+      setSeriesNo(initialProduct.series_no !== null && initialProduct.series_no !== undefined ? String(initialProduct.series_no) : "");
       setFullDescription(initialProduct.description || "");
 
       // Parse short_description
@@ -707,6 +712,7 @@ export function ProductUploadClient({
       if (mode === "edit" && initialProduct) {
         const res = await updateFullProduct(initialProduct.id, {
           title: title.trim(),
+          seriesNo: seriesNo.trim(),
           shortDescription: Object.keys(shortDescMap).length > 0 ? JSON.stringify(shortDescMap) : "",
           description: fullDescription,
           images: finalImages,
@@ -733,6 +739,7 @@ export function ProductUploadClient({
       } else {
         const res = await createFullProduct({
           title: title.trim(),
+          seriesNo: seriesNo.trim(),
           shortDescription: Object.keys(shortDescMap).length > 0 ? JSON.stringify(shortDescMap) : "",
           description: fullDescription,
           images: finalImages,
@@ -875,18 +882,41 @@ export function ProductUploadClient({
                   </p>
                 </CardHeader>
                 <CardContent className="p-4 space-y-4">
-                  {/* Title */}
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-800">
-                      Product Title <span className="text-rose-500">*</span>
-                    </Label>
-                    <Input
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      placeholder="e.g. 4-Flute Solid Carbide End Mill"
-                      required
-                      className="h-9 text-sm border-slate-200 font-medium placeholder:text-slate-400"
-                    />
+                  {/* Title + brochure series number */}
+                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_170px] gap-3">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-slate-800">
+                        Product Title <span className="text-rose-500">*</span>
+                      </Label>
+                      <Input
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="e.g. 4-Flute Solid Carbide End Mill"
+                        required
+                        className="h-9 text-sm border-slate-200 font-medium placeholder:text-slate-400"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="product-series-no" className="text-xs font-semibold text-slate-800">
+                        Brochure Series No.
+                      </Label>
+                      <Input
+                        id="product-series-no"
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        step="any"
+                        value={seriesNo}
+                        onChange={(e) => setSeriesNo(e.target.value)}
+                        placeholder="e.g. 12"
+                        aria-describedby="product-series-help"
+                        aria-invalid={seriesNo.trim() !== "" && (!Number.isFinite(Number(seriesNo)) || Number(seriesNo) < 0) ? true : undefined}
+                        className="h-9 text-sm border-slate-200 font-medium placeholder:text-slate-400"
+                      />
+                      <p id="product-series-help" className="text-[10px] text-slate-500 leading-snug">
+                        Shop order, like the brochure: lowest first. Blank = after numbered products.
+                      </p>
+                    </div>
                   </div>
 
                   {/* Overview Description (Shown in Overview tab on Product Page) */}

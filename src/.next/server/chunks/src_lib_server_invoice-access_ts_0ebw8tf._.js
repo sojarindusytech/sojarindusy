@@ -1,0 +1,3 @@
+module.exports=[35208,e=>{"use strict";var t=e.i(13452);async function i(e){let i=[...new Set(e.map(e=>e.order_id).filter(e=>!!e))];if(0===i.length)return e;let{data:r}=await (0,t.createAdminClient)().from("orders").select("id, status").in("id",i),s=new Set((r??[]).filter(e=>"delivered"===e.status).map(e=>e.id));return e.filter(e=>!e.order_id||s.has(e.order_id))}async function r(e){return 1===(await i([e])).length}e.s(["filterCustomerVisibleInvoices",0,i,"isInvoiceVisibleToCustomer",0,r])}];
+
+//# sourceMappingURL=src_lib_server_invoice-access_ts_0ebw8tf._.js.map

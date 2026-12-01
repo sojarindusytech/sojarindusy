@@ -1,0 +1,243 @@
+{
+  "app": {
+    "[project]/src/app/_not-found/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/about/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/attributes/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/audit-logs/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/categories/coatings/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/categories/flute-types/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/categories/material-grades/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/categories/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/categories/tool-types/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/coupons/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/credit-notes/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/customers/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/dashboard/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/debit-notes/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/eway-bills/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/expenses/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/general-ledger/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/inquiries/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/invoices/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/order-returns/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/orders/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/party-ledger/[id]/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/party-ledger/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/payments-made/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/payments-received/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/product-upload/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/products/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/purchase-orders/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/quotes/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/reports/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/rfqs/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/sales-orders/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/settings/sales/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/admin/tags/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/application-rejected/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/categories/[slug]/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/checkout/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/contact/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/dashboard/credit-notes/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/dashboard/invoices/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/dashboard/orders/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/dashboard/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/dashboard/payments/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/dashboard/profile/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/dashboard/rfqs/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/dashboard/statement/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/dashboard/support/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/faq/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/forgot-password/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/login/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/manufacturer/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/pending-approval/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/privacy-policy/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/products/(catalog)/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/products/[...slug]/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/reset-password/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ],
+    "[project]/src/app/signup/page": [
+      "static/media/5c285b27cdda1fe8-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/SkodaProLight-s.p.2mqxcp9kfw4fj.ttf"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}

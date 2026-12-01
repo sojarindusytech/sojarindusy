@@ -1,0 +1,3 @@
+module.exports=[60708,e=>{"use strict";let a=[{value:"cash",label:"Cash"},{value:"cheque",label:"Cheque"},{value:"bank_transfer",label:"Bank Transfer (NEFT / RTGS / IMPS)"},{value:"upi",label:"UPI"},{value:"card",label:"Card (POS)"},{value:"net_banking",label:"Net Banking"},{value:"demand_draft",label:"Demand Draft"},{value:"wallet",label:"Wallet"},{value:"payment_gateway",label:"Online Payment Gateway"},{value:"other",label:"Other"}];e.s(["PAYMENT_MODES",0,a,"modeLabel",0,e=>a.find(a=>a.value===e)?.label??e])}];
+
+//# sourceMappingURL=src_lib_payments_ts_11w7_ud._.js.map

@@ -1,0 +1,3 @@
+module.exports=[20859,a=>{"use strict";var b=a.i(7997),c=a.i(63707);a.i(70396);var d=a.i(73727);async function e({children:a}){let{user:f,profile:g}=await (0,c.getCurrentUserProfile)();f||(0,d.redirect)("/login?redirect=/manufacturer");let h=g?.role;return"manufacturer"!==h&&"admin"!==h&&"platform_owner"!==h&&(0,d.redirect)("/dashboard"),(0,b.jsx)("div",{className:"min-h-screen bg-slate-50/60 flex flex-col font-sans",children:(0,b.jsx)("main",{className:"flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8",children:a})})}a.s(["default",0,e,"dynamic",0,"force-dynamic"])},14449,function(a){a.n(a.i(20859))}];
+
+//# sourceMappingURL=src_app_manufacturer_layout_tsx_07n1l_j._.js.map
