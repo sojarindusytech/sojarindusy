@@ -72,12 +72,19 @@ export function LoadingAnnouncement({ label }: { label: string }) {
   );
 }
 
-/** Same shape as a product page: gallery on the left, title, price and actions on the right, then the SKU table. */
+/**
+ * Same shape as the product page with the SKU table (ProductDetailsClient): gallery and details,
+ * the Overview / SKU tabs, attribute pills, then the wide SKU table (filter row, dark header row,
+ * rows) and its pagination, so nothing jumps when the real page replaces it.
+ */
 export function ProductDetailSkeleton() {
+  const cols = ["w-24", "w-10", "w-10", "w-10", "w-10", "w-14", "w-16", "w-12", "w-28"];
   return (
     <div className="min-h-screen bg-white pb-20">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 pt-6">
-        <div className="mb-8"><BreadcrumbSkeleton parts={4} /></div>
+        <div className="mb-8"><BreadcrumbSkeleton parts={5} /></div>
+
+        {/* Hero: gallery left, title / badge / Download + Share / description right */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12 items-start">
           <div className="space-y-6">
             <Skeleton className="w-full aspect-square rounded-xl" />
@@ -85,37 +92,67 @@ export function ProductDetailSkeleton() {
               {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 w-24 rounded-lg bg-slate-100" />)}
             </div>
           </div>
-          <div className="space-y-5">
-            <div className="flex gap-2">
-              <Skeleton className="h-5 w-24 bg-blue-100/70" />
-              <Skeleton className="h-5 w-16 bg-blue-100/70" />
+          <div className="flex flex-col">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
+              <div className="flex-1 space-y-2.5">
+                <Skeleton className="h-8 w-4/5" />
+                <Skeleton className="h-5 w-28 rounded-full bg-emerald-100/70" />
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Skeleton className="h-9 w-36 rounded-lg bg-blue-100/70" />
+                <Skeleton className="h-9 w-9 rounded-lg" />
+              </div>
             </div>
-            <Skeleton className="h-9 w-4/5" />
-            <div className="space-y-2">
+            <div className="space-y-2 max-w-xl">
               <Skeleton className="h-4 w-full bg-slate-100" />
               <Skeleton className="h-4 w-11/12 bg-slate-100" />
-              <Skeleton className="h-4 w-3/4 bg-slate-100" />
-            </div>
-            <Skeleton className="h-8 w-40" />
-            <div className="grid grid-cols-2 gap-3">
-              {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-lg bg-slate-100" />)}
-            </div>
-            <div className="flex gap-3 pt-2">
-              <Skeleton className="h-11 flex-1 rounded-lg bg-blue-100/70" />
-              <Skeleton className="h-11 w-36 rounded-lg" />
+              <Skeleton className="h-4 w-4/5 bg-slate-100" />
+              <Skeleton className="h-4 w-2/3 bg-slate-100" />
             </div>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 overflow-hidden">
-          <Skeleton className="h-11 w-full rounded-none" />
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 px-4 py-3 border-t border-slate-100">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-4 flex-1 bg-slate-100" />
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-8 w-24 rounded-md bg-blue-100/70" />
+
+        {/* Tabs */}
+        <div className="flex items-center gap-8 border-b border-slate-200 mb-8 pb-3">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-4 w-32 bg-blue-100/70" />
+        </div>
+
+        {/* Attribute pills */}
+        <div className="flex flex-wrap items-center gap-2.5 mb-6">
+          {["w-14", "w-24", "w-20", "w-24", "w-16"].map((w, i) => <Skeleton key={i} className={`h-8 ${w} rounded-full`} />)}
+        </div>
+
+        {/* SKU table: filter row, dark header row, rows */}
+        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs mb-4">
+          <div className="flex items-center gap-4 px-4 py-2.5 border-b border-slate-100 bg-slate-50/60 overflow-hidden">
+            {cols.map((w, i) => <Skeleton key={i} className={`h-7 ${i === cols.length - 1 ? "w-48" : w} shrink-0 rounded-md bg-slate-100`} />)}
+          </div>
+          <div className="flex items-center gap-4 px-4 py-3.5 bg-[#0F172A] overflow-hidden">
+            {cols.map((w, i) => <div key={i} className={`h-3 ${w} shrink-0 rounded bg-white/20`} />)}
+          </div>
+          {Array.from({ length: 8 }).map((_, r) => (
+            <div key={r} className="flex items-center gap-4 px-4 py-3 border-t border-slate-100 overflow-hidden">
+              {cols.map((w, i) =>
+                i === cols.length - 1 ? (
+                  <div key={i} className="flex shrink-0 items-center gap-2">
+                    <Skeleton className="h-8 w-20 rounded-md bg-slate-100" />
+                    <Skeleton className="h-8 w-20 rounded-md bg-blue-100/70" />
+                  </div>
+                ) : (
+                  <Skeleton key={i} className={`h-4 ${w} shrink-0 ${i === 0 ? "" : "bg-slate-100"}`} />
+                )
+              )}
             </div>
           ))}
+        </div>
+
+        {/* Pagination */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-16">
+          <Skeleton className="h-4 w-40 bg-slate-100" />
+          <div className="flex gap-1.5">
+            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-8 w-8 rounded-md" />)}
+          </div>
         </div>
       </div>
     </div>

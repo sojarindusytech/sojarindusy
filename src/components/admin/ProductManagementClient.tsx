@@ -1,4 +1,5 @@
 "use client";
+import { compareProductSeries } from "@/lib/series-order";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import React, { useState, useTransition } from "react";
@@ -210,7 +211,7 @@ export function ProductManagementClient({
     const matchSku = p.variants?.some((v) => v.sku.toLowerCase().includes(query));
     
     return matchCat && (matchTitle || matchDesc || matchSku);
-  });
+  }).sort(compareProductSeries); // same brochure order as the shop
 
   // KPI cards follow the search and category filters.
   const totalFamilies = filteredProducts.filter((p) => !p.archived_at).length;
@@ -358,6 +359,14 @@ export function ProductManagementClient({
                         </Button>
                       </TableCell>
                       <TableCell className="font-bold text-slate-900 py-3">
+                        {product.series_no !== null && product.series_no !== undefined && (
+                          <span
+                            className="mr-2 inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 border border-slate-200"
+                            title="Brochure series number: the shop lists products in this order"
+                          >
+                            #{product.series_no}
+                          </span>
+                        )}
                         <span className={cn(archived && "text-slate-400")}>{product.title}</span>
                         {archived && (
                           <Badge variant="outline" className="ml-2 text-[10px] text-amber-700 bg-amber-50 border-amber-200 font-semibold shadow-none">

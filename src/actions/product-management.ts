@@ -1,4 +1,5 @@
 "use server";
+import { parseSeriesNo } from "@/lib/series-order";
 import { describeSkipped, splitDuplicateSkus, type SkippedSku } from "@/lib/sku-dedupe";
 import { findExistingSkus } from "@/lib/server/existing-skus";
 import { recordAudit } from "@/lib/server/audit";
@@ -39,6 +40,8 @@ function cleanHsn(v: string | null | undefined): string | null {
 
 export interface UpdateFullProductPayload {
   title: string;
+  /** Brochure series number: lowest shows first. Blank clears it; undefined leaves it unchanged. */
+  seriesNo?: number | string | null;
   shortDescription?: string;
   description?: string;
   images: ProductImage[];
@@ -72,19 +75,33 @@ export async function updateFullProduct(
     return { error: "Product title is required." };
   }
 
+  // undefined = not sent by this form, leave the stored number alone.
+  let seriesValue: number | null | undefined;
+  if (payload.seriesNo !== undefined) {
+    const series = parseSeriesNo(payload.seriesNo);
+    if ("error" in series) return { error: series.error };
+    seriesValue = series.value;
+  }
+
   try {
     // 1. Update Core Product Metadata, Images, Documents, Overview Description
-    const { error: prodErr } = await supabase
+    const core = {
+      title: payload.title.trim(),
+      short_description: payload.shortDescription || null,
+      description: payload.description || null,
+      images: payload.images || [],
+      documents: payload.documents || [],
+      updated_at: new Date().toISOString(),
+    };
+    let { error: prodErr } = await supabase
       .from("products")
-      .update({
-        title: payload.title.trim(),
-        short_description: payload.shortDescription || null,
-        description: payload.description || null,
-        images: payload.images || [],
-        documents: payload.documents || [],
-        updated_at: new Date().toISOString(),
-      } as never)
+      .update({ ...core, ...(seriesValue !== undefined ? { series_no: seriesValue } : {}) } as never)
       .eq("id", productId);
+    // Before the series migration the column is missing: save everything else instead of failing the edit.
+    if (prodErr && seriesValue !== undefined && (prodErr.code === "42703" || prodErr.code === "PGRST204")) {
+      if (seriesValue !== null) return { error: "Series numbers need the 20261031_product_series migration. Apply it, then save again." };
+      ({ error: prodErr } = await supabase.from("products").update(core as never).eq("id", productId));
+    }
 
     if (prodErr) {
       if (prodErr.code === "23505") {

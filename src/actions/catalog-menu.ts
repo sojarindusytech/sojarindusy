@@ -24,13 +24,11 @@ const loadMenuProducts = unstable_cache(
     const ids = [...new Set(((links ?? []) as { product_id: string }[]).map((l) => l.product_id))];
     if (ids.length === 0) return { products: [], total: 0 };
 
-    const { data, count, error: pErr } = await db
-      .from("products")
-      .select("slug, title, images", { count: "exact" })
-      .in("id", ids.slice(0, 500))
-      .eq("is_active", true)
-      .order("title")
-      .limit(LIMIT);
+    const base = () =>
+      db.from("products").select("slug, title, images", { count: "exact" }).in("id", ids.slice(0, 500)).eq("is_active", true);
+    // Brochure order (series number, then name). Before the series migration the column is missing: name only.
+    let { data, count, error: pErr } = await base().order("series_no", { ascending: true, nullsFirst: false }).order("title").limit(LIMIT);
+    if (pErr?.code === "42703" || pErr?.code === "PGRST204") ({ data, count, error: pErr } = await base().order("title").limit(LIMIT));
     if (pErr) throw new Error(pErr.message);
     return {
       products: ((data ?? []) as { slug: string; title: string; images: { url?: string }[] | null }[]).map((p) => ({

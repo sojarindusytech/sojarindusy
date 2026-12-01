@@ -730,6 +730,8 @@ export interface Product {
   documents?: ProductDocument[];
   is_active: boolean;
   /** Set when an admin "deleted" a product that has history; restoring clears it. */
+  /** Brochure order: lowest first; null = after the numbered ones (newest first). */
+  series_no?: number | null;
   archived_at?: string | null;
   created_at?: string;
   updated_at?: string;

@@ -18,8 +18,6 @@ export function TopProgressBar() {
   // The new page rendered: the navigation is over.
   useEffect(() => {
     resetProgress();
-    // The hint was for the page that just loaded; Back / Forward fall back to the default placeholder.
-    setSkeletonHint(null);
   }, [pathname, search]);
 
   // Start on clicks that will navigate within the app.
@@ -33,7 +31,8 @@ export function TopProgressBar() {
       if (url.pathname === window.location.pathname && url.search === window.location.search) return; // same page / #hash
       if (/\/api\//.test(url.pathname)) return; // file downloads
       // Tell the next page's placeholder what it is about to show (see lib/skeleton-hint.ts).
-      setSkeletonHint(a.getAttribute("data-skeleton"));
+      // Tied to this address, so it holds for the whole load (lib/skeleton-hint.ts).
+      setSkeletonHint(a.getAttribute("data-skeleton"), url.href);
       const done = startProgress();
       // Safety net: never leave the bar stuck if the navigation was cancelled.
       window.setTimeout(done, 15000);

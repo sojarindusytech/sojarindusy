@@ -1,4 +1,5 @@
 "use client";
+import { safeInternalLink } from "@/lib/notification-link";
 import { pressable } from "@/lib/a11y";
 
 import { useState, useEffect, useRef, useTransition } from "react";
@@ -15,11 +16,16 @@ import {
   ExternalLink,
   Loader2,
   CheckCircle2,
+  X,
+  Trash2,
 } from "lucide-react";
 import {
   getUserNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
+  removeNotification,
+  clearReadNotifications,
+  clearAllNotifications,
 } from "@/actions/notification";
 import { AppNotification, NotificationType } from "@/types/database.types";
 import { createClient } from "@/lib/supabase/client";
@@ -116,29 +122,36 @@ export function NotificationBell({
   useEffect(() => {
     loadNotifications();
 
-    // Setup Supabase Realtime subscription for instant alerts
+    // Live updates only for notifications sent to THIS user. (Listening to the whole table made
+    // every open tab reload whenever anyone, anywhere, got a notification.) The user id comes
+    // from the local session, no network call; row access is still enforced by the database.
     const supabase = createClient();
-    const channel = supabase
-      .channel("app_notifications_feed")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "notifications",
-        },
-        () => {
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false;
+    supabase.auth.getSession().then(({ data }) => {
+      const uid = data.session?.user.id;
+      if (!uid || cancelled) return;
+      channel = supabase
+        .channel(`notifications:${uid}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${uid}` }, () => {
           loadNotifications();
-        }
-      )
-      .subscribe();
+        })
+        .subscribe();
+    });
 
-    // Auto-polling fallback every 30s
-    const interval = setInterval(loadNotifications, 30000);
+    // Role-wide broadcasts are picked up by a light check every 60 s, only while the tab is
+    // visible, plus straight away when the user comes back to it.
+    const tick = () => {
+      if (document.visibilityState === "visible") loadNotifications();
+    };
+    const interval = window.setInterval(tick, 60000);
+    document.addEventListener("visibilitychange", tick);
 
     return () => {
-      supabase.removeChannel(channel);
-      clearInterval(interval);
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
     };
   }, []);
 
@@ -174,9 +187,11 @@ export function NotificationBell({
       await markNotificationAsRead(n.id);
     }
 
-    if (n.link) {
+    // Only in-site links are followed, whatever is stored in the row.
+    const link = safeInternalLink(n.link);
+    if (link) {
       setIsOpen(false);
-      router.push(n.link);
+      router.push(link);
     }
   };
 
@@ -191,6 +206,49 @@ export function NotificationBell({
       await markAllNotificationsAsRead();
     });
   };
+
+  // Remove one: gone from the list at once, put back if the server refuses.
+  const handleRemove = async (n: AppNotification) => {
+    const before = notifications;
+    setNotifications((prev) => prev.filter((x) => x.id !== n.id));
+    if (!n.is_read) setUnreadCount((c) => Math.max(0, c - 1));
+    const res = await removeNotification(n.id);
+    if (!res.success) {
+      setNotifications(before);
+      loadNotifications();
+    }
+  };
+
+  // "Clear all" asks once more (the button turns red for 4 s) instead of opening a dialog over the menu.
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const clearAllTimer = useRef<number | null>(null);
+  useEffect(() => () => { if (clearAllTimer.current) window.clearTimeout(clearAllTimer.current); }, []);
+
+  const handleClearRead = () => {
+    setNotifications((prev) => prev.filter((x) => !x.is_read));
+    startTransition(async () => {
+      const res = await clearReadNotifications();
+      if (!res.success) loadNotifications();
+    });
+  };
+
+  const handleClearAll = () => {
+    if (!confirmClearAll) {
+      setConfirmClearAll(true);
+      if (clearAllTimer.current) window.clearTimeout(clearAllTimer.current);
+      clearAllTimer.current = window.setTimeout(() => setConfirmClearAll(false), 4000);
+      return;
+    }
+    setConfirmClearAll(false);
+    setNotifications([]);
+    setUnreadCount(0);
+    startTransition(async () => {
+      const res = await clearAllNotifications();
+      if (!res.success) loadNotifications();
+    });
+  };
+
+  const readCount = notifications.filter((n) => n.is_read).length;
 
   const displayedNotifications =
     activeTab === "unread"
@@ -305,7 +363,7 @@ export function NotificationBell({
                   onClick={() => handleMarkAsRead(n)}
                   {...pressable(() => handleMarkAsRead(n))}
                   className={cn(
-                    "flex items-start gap-3 p-3.5 transition-colors cursor-pointer text-left hover:bg-slate-50",
+                    "group flex items-start gap-3 p-3.5 transition-colors cursor-pointer text-left hover:bg-slate-50",
                     !n.is_read ? "bg-blue-50/40" : "bg-white"
                   )}
                 >
@@ -354,6 +412,21 @@ export function NotificationBell({
                       title="Unread"
                     />
                   )}
+
+                  {/* Remove (shows on hover / keyboard focus; always visible on touch screens) */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemove(n);
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    aria-label={`Remove notification: ${n.title}`}
+                    title="Remove"
+                    className="-mr-1 -mt-0.5 shrink-0 rounded-md p-1 text-slate-400 opacity-100 transition-opacity hover:bg-slate-200/70 hover:text-slate-700 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               ))
             )}
@@ -361,10 +434,31 @@ export function NotificationBell({
 
           {/* Footer */}
           {notifications.length > 0 && (
-            <div className="p-2 border-t border-slate-100 bg-slate-50/50 text-center">
-              <span className="text-[11px] text-slate-400">
-                Live updates powered by Sojar Indusy
-              </span>
+            <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/50 px-3 py-2">
+              <button
+                type="button"
+                onClick={handleClearRead}
+                disabled={isPending || readCount === 0}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
+                title="Remove the notifications you have already read"
+              >
+                <CheckCheck className="h-3.5 w-3.5" />
+                Clear read{readCount > 0 ? ` (${readCount})` : ""}
+              </button>
+              <button
+                type="button"
+                onClick={handleClearAll}
+                disabled={isPending}
+                aria-live="polite"
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-40",
+                  confirmClearAll ? "bg-rose-600 text-white hover:bg-rose-700" : "text-rose-600 hover:bg-rose-50"
+                )}
+                title="Remove every notification from this list"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {confirmClearAll ? "Click again to clear all" : "Clear all"}
+              </button>
             </div>
           )}
         </div>

@@ -1,4 +1,5 @@
 import "server-only";
+import { compareProductSeries } from "@/lib/series-order";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Attribute, Category, Product, ProductVariant } from "@/types/database.types";
 
@@ -93,7 +94,8 @@ async function loadProducts(productIds?: string[]): Promise<Product[]> {
 
   const ids = rows.map((p) => p.id);
   const [categoryLinks, attributeLinks] = await Promise.all([loadCategoryLinks(ids), loadAttributeLinks(ids)]);
-  return assemble(rows, categoryLinks, attributeLinks);
+  // Brochure order: series number first, then newest (lib/series-order.ts).
+  return assemble(rows, categoryLinks, attributeLinks).sort(compareProductSeries);
 }
 
 export async function getAllProducts(): Promise<Product[]> {

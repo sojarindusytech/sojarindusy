@@ -13,9 +13,10 @@
 # testing
 /coverage
 
-# next.js
-/.next/
+# next.js (any folder: running next from a subfolder creates one there)
+.next/
 /out/
+/src/tsconfig.json
 
 # production
 /build

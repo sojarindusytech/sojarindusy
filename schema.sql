@@ -90,6 +90,7 @@ CREATE TABLE public.products (
   updated_at timestamp with time zone NOT NULL DEFAULT now(),
   documents jsonb DEFAULT '[]'::jsonb,
   archived_at timestamp with time zone,
+  series_no numeric CHECK (series_no IS NULL OR series_no >= 0::numeric),
   CONSTRAINT products_pkey PRIMARY KEY (id)
 );
 CREATE TABLE public.product_variants (
