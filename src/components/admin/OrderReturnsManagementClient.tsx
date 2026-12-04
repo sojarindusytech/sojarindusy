@@ -1,6 +1,7 @@
 "use client";
 import { useProgressRouter } from "@/lib/progress";
 
+import { Highlight } from "@/components/common/Highlight";
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useMemo, useEffect } from "react";
 import { Order, OrderItem } from "@/types/database.types";
@@ -570,7 +571,7 @@ export function OrderReturnsManagementClient({
                       viewOrder.items.map((it: any, idx: number) => (
                         <TableRow key={idx} className="text-xs">
                           <TableCell className="font-bold text-slate-800">
-                            {it.name} <span className="font-mono text-blue-600">({it.sku})</span>
+                            {it.name} <span className="font-mono text-blue-600">(<Highlight text={it.sku} query={searchQuery} />)</span>
                           </TableCell>
                           <TableCell className="text-center font-bold">{it.quantity}</TableCell>
                           <TableCell className="text-right font-mono font-bold">

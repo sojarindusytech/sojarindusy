@@ -1,6 +1,7 @@
 "use client";
 import { useProgressRouter } from "@/lib/progress";
 
+import { Highlight } from "@/components/common/Highlight";
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useMemo } from "react";
 import { PurchaseOrder, PurchaseOrderStatus } from "@/types/database.types";
@@ -500,7 +501,7 @@ export function AdminPurchaseOrdersClient({
                           {po.product_title}
                         </div>
                         <div className="font-mono text-[11px] text-[#024AE5] font-bold">
-                          {po.sku_code}
+                          <Highlight text={po.sku_code} query={searchQuery} />
                         </div>
                       </TableCell>
 

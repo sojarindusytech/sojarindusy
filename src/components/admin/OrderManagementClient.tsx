@@ -2,6 +2,7 @@
 import { useProgressRouter } from "@/lib/progress";
 
 import { safeHttpUrl } from "@/lib/url";
+import { Highlight } from "@/components/common/Highlight";
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useMemo, useEffect } from "react";
 import { getOrderAmounts } from "@/lib/order-amounts";
@@ -573,7 +574,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                           <TableCell className="py-2.5">
                             <div className="font-bold text-slate-800">{item.name}</div>
                             <div className="font-mono text-[11px] font-bold text-[#024AE5]">
-                              {item.sku}
+                              <Highlight text={item.sku} query={searchQuery} />
                             </div>
                           </TableCell>
                           <TableCell className="text-center font-bold text-slate-800">

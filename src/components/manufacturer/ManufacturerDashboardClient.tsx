@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { PurchaseOrder } from "@/types/database.types";
+import { Highlight } from "@/components/common/Highlight";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -330,7 +331,7 @@ export function ManufacturerDashboardClient({
                           {po.product_title}
                         </div>
                         <div className="font-mono text-[11px] text-[#024AE5] font-bold">
-                          {po.sku_code}
+                          <Highlight text={po.sku_code} query={searchQuery} />
                         </div>
                       </TableCell>
 

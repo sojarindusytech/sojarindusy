@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Product, Category } from "@/types/database.types";
+import { Highlight } from "@/components/common/Highlight";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1202,7 +1203,7 @@ export function ProductDetailsClient({
                             className="hover:bg-slate-50 transition-colors text-xs"
                           >
                             <td className="px-4 py-3 font-bold text-[#024AE5] whitespace-nowrap">
-                              {v.sku}
+                              <Highlight text={v.sku} query={searchQuery} />
                             </td>
                             {hasDiameter && (
                               <td className="px-2 py-3 text-center font-medium text-slate-800 whitespace-nowrap">

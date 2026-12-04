@@ -8,6 +8,7 @@ import { type InvoiceSkuHit } from "@/actions/invoice";
 import { computeInvoice, financialYear, formatInvoiceNumber, stateCodeOf } from "@/lib/invoice";
 import { INDIAN_STATES } from "@/lib/indian-states";
 import type { CommercialQuote } from "@/types/database.types";
+import { Highlight } from "@/components/common/Highlight";
 import { useSkuSearch } from "@/components/admin/useSkuSearch";
 import { SkuSearchStatus } from "@/components/admin/SkuSearchStatus";
 import { Button } from "@/components/ui/button";
@@ -293,7 +294,7 @@ export function QuoteFormModal({
                   {(skuLoading || visibleHits.length === 0) && <SkuSearchStatus loading={skuLoading} />}
                   {visibleHits.map((h) => (
                     <button key={h.sku} type="button" onClick={() => addSku(h)} className="w-full text-left px-3 py-2 hover:bg-blue-50 text-xs">
-                      <span className="font-bold text-slate-900">{h.sku}</span>
+                      <span className="font-bold text-slate-900"><Highlight text={h.sku} query={skuQuery} /></span>
                       <span className="text-slate-500"> · {h.title} · {inr(h.list_price)}</span>
                     </button>
                   ))}

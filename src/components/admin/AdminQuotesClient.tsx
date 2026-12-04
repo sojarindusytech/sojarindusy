@@ -1,5 +1,6 @@
 "use client";
 
+import { Highlight } from "@/components/common/Highlight";
 import { PageTitle } from "@/components/common/PageTitle";
 import { pdfViewerSrc } from "@/lib/pdf-viewer";
 import React, { useEffect, useState } from "react";
@@ -678,7 +679,7 @@ ${note}` : note;
                       <TableRow key={idx}>
                         <TableCell className="py-2.5">
                           <div className="font-semibold text-xs text-slate-900">{item.name}</div>
-                          <div className="font-mono text-[10px] text-slate-400">{item.description || item.sku}</div>
+                          <div className="font-mono text-[10px] text-slate-400"><Highlight text={item.description || item.sku} query={searchQuery} /></div>
                         </TableCell>
                         <TableCell className="text-center font-mono text-xs py-2.5">
                           {item.quantity}
