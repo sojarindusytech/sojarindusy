@@ -10,6 +10,7 @@ import {
   type DebitNoteInvoiceOption,
 } from "@/actions/debit-note";
 import { getInvoice } from "@/actions/invoice";
+import { useFormData } from "@/lib/use-form-data";
 import { computeInvoice, financialYear, formatInvoiceNumber, GST_RATE_OPTIONS, round2, stateCodeOf } from "@/lib/invoice";
 import {
   billedRate,
@@ -106,7 +107,8 @@ interface Props {
 }
 
 export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }: Props) {
-  const [data, setData] = useState<DebitNoteFormData | null>(null);
+  // Cached (prefetched by the invoices / debit notes pages), so the invoice search is ready on open.
+  const data: DebitNoteFormData | null = useFormData(getDebitNoteFormData);
   // One per form open: a double click or retry returns the note already issued.
   const [requestId] = useState(() => crypto.randomUUID());
   const [pending, startTransition] = useTransition();
@@ -123,13 +125,6 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
   const [manual, setManual] = useState(false);
   const [manualNumber, setManualNumber] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
-
-  // The parent mounts this form only while open, so state starts fresh each time.
-  useEffect(() => {
-    let cancelled = false;
-    getDebitNoteFormData().then((d) => { if (!cancelled) setData(d); });
-    return () => { cancelled = true; };
-  }, []);
 
   // Only state setters inside, so it never changes.
   const applyInvoice = useCallback((full: Invoice) => {
@@ -294,17 +289,17 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
     return (
       <td className="p-2">
         <div className="font-semibold text-slate-900">{l?.name}</div>
-        {l?.description ? <div className="text-[11px] text-slate-500">{l.description}</div> : null}
+        {l?.description ? <div className="text-[12px] text-slate-500">{l.description}</div> : null}
       </td>
     );
   };
   const gstCell = (rate: number) => <td className="p-2 text-center text-slate-600">{gstEnabled ? pct(rate) : "—"}</td>;
-  const th = "p-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500";
+  const th = "p-2 text-[12px] font-semibold uppercase tracking-wider text-slate-500";
   const rowClass = "border-t border-slate-100 align-top motion-safe:animate-soft-enter";
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl max-h-[92vh] overflow-y-auto">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
           <DialogTitle>New Debit Note</DialogTitle>
           <DialogDescription>
@@ -328,7 +323,7 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
                     <button
                       type="button"
                       onClick={() => { setInvoice(null); setRows([]); }}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-red-600"
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-slate-500 hover:text-red-600"
                     >
                       <X className="h-3 w-3" /> Change
                     </button>
@@ -384,7 +379,7 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
                             <span className="text-slate-500"> · {h.customer} · {fmtDate(h.invoice_date)} · {inr(h.total)}</span>
                           </span>
                           {loading && (
-                            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#024AE5]">
+                            <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-[#024AE5]">
                               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
                             </span>
                           )}
@@ -394,7 +389,7 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
                   </div>
                 )}
                 {invoiceQuery.trim() && data && invoiceHits.length === 0 && (
-                  <p className="text-[11px] text-slate-500 mt-1">No issued invoice matches.</p>
+                  <p className="text-[12px] text-slate-500 mt-1">No issued invoice matches.</p>
                 )}
               </div>
             )}
@@ -459,10 +454,10 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
                     className="h-9 text-xs font-mono"
                     aria-label="Debit note number"
                   />
-                  <p className="text-[11px] text-slate-500">Up to {MAX_DEBIT_NOTE_NUMBER_LENGTH} letters, digits, / and - (GST rule).</p>
+                  <p className="text-[12px] text-slate-500">Up to {MAX_DEBIT_NOTE_NUMBER_LENGTH} letters, digits, / and - (GST rule).</p>
                 </>
               ) : (
-                <p className="text-[11px] text-slate-500">Next number: <span className="font-mono font-bold text-slate-800">{autoPreview || "…"}</span></p>
+                <p className="text-[12px] text-slate-500">Next number: <span className="font-mono font-bold text-slate-800">{autoPreview || "…"}</span></p>
               )}
             </div>
           </div>
@@ -495,11 +490,11 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
             {invoice && kind === "charge" && (
               <div className="flex flex-wrap gap-1.5">
                 {DEBIT_NOTE_CHARGE_PRESETS.map((p) => (
-                  <Button key={p} type="button" variant="outline" size="sm" className="h-7 gap-1 text-[11px]" onClick={() => addCharge(p)}>
+                  <Button key={p} type="button" variant="outline" size="sm" className="h-7 gap-1 text-[12px]" onClick={() => addCharge(p)}>
                     <Plus className="h-3 w-3" /> {p}
                   </Button>
                 ))}
-                <Button type="button" variant="outline" size="sm" className="h-7 gap-1 text-[11px]" onClick={() => addCharge("")}>
+                <Button type="button" variant="outline" size="sm" className="h-7 gap-1 text-[12px]" onClick={() => addCharge("")}>
                   <Plus className="h-3 w-3" /> Other charge
                 </Button>
               </div>
@@ -512,7 +507,7 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
           </div>
 
           {reasonInfo && invoice && (
-            <p key={reasonInfo.value} className="flex items-start gap-2 rounded-lg bg-blue-50/60 border border-blue-100 px-3 py-2 text-[11px] text-slate-700 motion-safe:animate-soft-enter">
+            <p key={reasonInfo.value} className="flex items-start gap-2 rounded-lg bg-blue-50/60 border border-blue-100 px-3 py-2 text-[12px] text-slate-700 motion-safe:animate-soft-enter">
               <Info className="h-3.5 w-3.5 text-[#024AE5] shrink-0 mt-px" aria-hidden />
               <span>
                 {reasonInfo.formula}
@@ -557,7 +552,7 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
               <tbody>
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="p-5 text-center text-[11px] text-slate-500">
+                    <td colSpan={9} className="p-5 text-center text-[12px] text-slate-500">
                       {!invoice ? "Select an invoice first." : !kind ? "Select a reason to see what to enter." : EMPTY_HINT[kind]}
                     </td>
                   </tr>
@@ -650,7 +645,7 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
                       <tr key={r.key} className={rowClass}>
                         <td className="p-1.5">
                           <Input placeholder="Item name or charge" value={r.name} onChange={(e) => patchRow(r.key, { name: e.target.value })} className="h-8 text-xs" aria-label="Item name" />
-                          <Input placeholder="Description (optional)" value={r.description} onChange={(e) => patchRow(r.key, { description: e.target.value })} className="h-7 text-[11px] mt-1 text-slate-500" aria-label="Description" />
+                          <Input placeholder="Description (optional)" value={r.description} onChange={(e) => patchRow(r.key, { description: e.target.value })} className="h-7 text-[12px] mt-1 text-slate-500" aria-label="Description" />
                         </td>
                         <td className="p-1.5"><Input type="number" min={0} value={r.quantity} onChange={(e) => patchRow(r.key, { quantity: e.target.value })} className="h-8 text-xs" aria-label="Quantity" /></td>
                         <td className="p-1.5"><Input type="number" min={0} step="0.01" placeholder="0.00" value={r.unitPrice} onChange={(e) => patchRow(r.key, { unitPrice: e.target.value })} className="h-8 text-xs" aria-label="Rate" /></td>
@@ -665,7 +660,7 @@ export function DebitNoteFormModal({ onOpenChange, onIssued, initialInvoiceId }:
             </table>
           </div>
           {preview.error && (
-            <p role="alert" className="text-[11px] font-medium text-red-600">{preview.error}</p>
+            <p role="alert" className="text-[12px] font-medium text-red-600">{preview.error}</p>
           )}
         </div>
 

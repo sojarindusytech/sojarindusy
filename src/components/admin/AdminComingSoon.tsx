@@ -34,7 +34,7 @@ export function AdminComingSoon({
       <div className="border-b border-slate-200 pb-4">
         <div className="flex items-center gap-3">
           <PageTitle icon={Icon}>{title}</PageTitle>
-          <Badge variant="warning" className="gap-1 text-[11px] font-semibold">
+          <Badge variant="warning" className="gap-1 text-[12px] font-semibold">
             <Clock className="h-3 w-3" /> Coming Soon
           </Badge>
         </div>

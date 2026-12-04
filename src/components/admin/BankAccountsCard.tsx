@@ -41,7 +41,7 @@ export function BankAccountsCard({ accounts }: { accounts: LedgerAccount[] }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900">Bank &amp; Cash Accounts</h2>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-[12px] text-slate-500 mt-0.5">
             Where money is received and paid. Payments Received and Payments Made post to the account picked on each one.
           </p>
         </div>
@@ -60,10 +60,10 @@ export function BankAccountsCard({ accounts }: { accounts: LedgerAccount[] }) {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold text-slate-900">{a.name}</span>
-                {a.is_default && <Badge variant="blue" className="text-[10px]">Default {a.kind}</Badge>}
-                {!a.active && <Badge variant="outline" className="text-[10px]">Inactive</Badge>}
+                {a.is_default && <Badge variant="blue" className="text-[11px]">Default {a.kind}</Badge>}
+                {!a.active && <Badge variant="outline" className="text-[11px]">Inactive</Badge>}
               </div>
-              <p className="text-[11px] text-slate-500 truncate">
+              <p className="text-[12px] text-slate-500 truncate">
                 {a.kind === "bank"
                   ? [a.bank_name, a.account_no && `A/c ${a.account_no}`, a.ifsc && `IFSC ${a.ifsc}`, a.branch].filter(Boolean).join(" · ") || "No bank details yet"
                   : "Cash book"}
@@ -77,7 +77,7 @@ export function BankAccountsCard({ accounts }: { accounts: LedgerAccount[] }) {
               )}
               <IconAction label="Edit" onClick={() => setEditing(a)}><Pencil /></IconAction>
               {!a.is_default && !a.system_key && (
-                <Button size="sm" variant="ghost" className="h-7 px-2 text-[11px]" disabled={pending}
+                <Button size="sm" variant="ghost" className="h-7 px-2 text-[12px]" disabled={pending}
                   onClick={() => run(() => setLedgerAccountActive(a.id, !a.active), a.active ? `${a.name} turned off.` : `${a.name} turned on.`)}>
                   {a.active ? "Turn off" : "Turn on"}
                 </Button>

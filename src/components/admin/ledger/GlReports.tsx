@@ -5,7 +5,7 @@ import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { amount, balanceSheet, fmtDate, profitAndLoss, trialBalance, type AccountTotals } from "@/lib/ledger";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-const head = "text-[11px] font-bold uppercase tracking-wider";
+const head = "text-[12px] font-bold uppercase tracking-wider";
 
 /** Trial Balance: every account's closing balance on its side; the two totals always match. */
 export function TrialBalanceView({ totals, to, onOpenAccount }: { totals: AccountTotals[]; to: string; onOpenAccount: (id: string) => void }) {
@@ -56,7 +56,7 @@ export function TrialBalanceView({ totals, to, onOpenAccount }: { totals: Accoun
 function Section({ title, rows, total, onOpenAccount }: { title: string; rows: { account: { id: string; code: string; name: string }; amount: number }[]; total: number; onOpenAccount: (id: string) => void }) {
   return (
     <div className="rounded-lg border border-slate-200 overflow-hidden">
-      <div className="bg-slate-50/80 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">{title}</div>
+      <div className="bg-slate-50/80 px-3 py-2 text-[12px] font-bold uppercase tracking-wider text-slate-500">{title}</div>
       <div className="divide-y divide-slate-100">
         {rows.length === 0 && <div className="px-3 py-3 text-xs text-slate-400">Nothing yet</div>}
         {rows.map((r) => (
@@ -89,7 +89,7 @@ export function ProfitLossView({ totals, from, to, onOpenAccount }: { totals: Ac
         <span className="text-sm font-bold">{pl.net >= 0 ? "Net profit" : "Net loss"}</span>
         <span className="text-lg font-bold tabular-nums">₹{amount(Math.abs(pl.net))}</span>
       </div>
-      <p className="text-[11px] text-slate-500">
+      <p className="text-[12px] text-slate-500">
         Purchases appear here only once manufacturer bills are entered as journals; until then payments made to manufacturers sit in Trade Payables.
       </p>
     </div>
@@ -118,7 +118,7 @@ export function BalanceSheetView({ totals, to, onOpenAccount }: { totals: Accoun
         <Section title="Liabilities & equity" rows={liabilitiesRows} total={bs.totalLiabilities} onOpenAccount={(id) => id !== "pl" && onOpenAccount(id)} />
         <Section title="Assets" rows={bs.assets} total={bs.totalAssets} onOpenAccount={onOpenAccount} />
       </div>
-      <p className="text-[11px] text-slate-500">
+      <p className="text-[12px] text-slate-500">
         Trade Receivables / Payables are shown net. A negative amount (in brackets) means the balance is on the other side, e.g. advances.
       </p>
     </div>

@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Search, User, ChevronDown, LogOut } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { User, ChevronDown, LogOut } from "lucide-react";
+import { HeaderSearch } from "@/components/common/HeaderSearch";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -21,7 +20,6 @@ export function AdminHeader({
   isMobileOpen,
   onMenuClick,
 }: AdminHeaderProps) {
-  const [searchValue, setSearchValue] = useState("");
   const router = useRouter();
   
   const handleLogout = async () => {
@@ -60,16 +58,7 @@ export function AdminHeader({
           />
         </button>
 
-        <div className="relative w-full max-w-xs sm:max-w-md">
-          <Input
-            type="text"
-            placeholder="Search SKU, product, series..."
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            className="pr-8 sm:pr-10 h-9 text-xs bg-slate-50/70 border-slate-200 focus-visible:bg-white focus-visible:ring-[#024AE5]"
-          />
-          <Search className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-400 pointer-events-none" />
-        </div>
+        <HeaderSearch placeholder="Search SKU, order, invoice, customer…" className="max-w-md" />
       </div>
 
       {/* Right: Notification Bell + Sojar Solutions Super Admin Profile with Dropdown */}
@@ -90,7 +79,7 @@ export function AdminHeader({
               <span className="text-xs font-semibold text-slate-900 leading-tight">
                 {userEmail ? userEmail.split('@')[0] : "Sojar Solutions"}
               </span>
-              <span className="text-[10px] font-medium text-slate-400 leading-tight">
+              <span className="text-[11px] font-medium text-slate-400 leading-tight">
                 {userName}
               </span>
             </div>

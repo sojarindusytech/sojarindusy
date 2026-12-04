@@ -2,7 +2,9 @@
 
 import { PageTitle } from "@/components/common/PageTitle";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { prefetchFormData } from "@/lib/use-form-data";
+import { getInvoiceFormData } from "@/actions/invoice";
 import { RFQ, RFQStatus } from "@/types/database.types";
 import { updateRfqQuotation, fetchAllRfqsList } from "@/actions/rfq";
 import { Card } from "@/components/ui/card";
@@ -69,6 +71,10 @@ interface AdminRfqsClientProps {
 
 export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClientProps) {
   const [rfqs, setRfqs] = useState<RFQ[]>(initialRfqs);
+  // Warm the create forms' data so they open ready.
+  useEffect(() => {
+    prefetchFormData(getInvoiceFormData).catch(() => {});
+  }, []);
   // Filters live in the URL: they survive reload / Back and can be shared as a link.
   const [searchQuery, setSearchQuery] = useUrlState("q");
   const [statusFilter, setStatusFilter] = useUrlState("status", "ALL");
@@ -318,7 +324,8 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
 
       {/* Filter & Search Toolbar */}
       <Card className="p-4 bg-white border border-slate-200 shadow-xs space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        {/* Search row on top, status tabs below it */}
+        <div className="flex flex-col-reverse gap-3">
           {/* Status Filter Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">
             {[
@@ -342,7 +349,7 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] ${
                       active ? "bg-white/20 text-white" : "bg-white text-slate-600"
                     }`}
                   >
@@ -354,9 +361,8 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
           </div>
 
           {/* Search + date */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full md:w-auto">
-          <DateRangeFilter state={dates} />
-          <div className="relative w-full md:w-80">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <Input
               type="text"
@@ -366,6 +372,7 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
               className="pl-9 h-9 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:border-[#024AE5]"
             />
           </div>
+          <DateRangeFilter state={dates} />
           </div>
         </div>
       </Card>
@@ -424,10 +431,10 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
                           <span className="text-xs font-bold text-slate-900 truncate">
                             {rfq.company_name || "Enterprise Client"}
                           </span>
-                          <span className="text-[11px] text-slate-500 truncate">
+                          <span className="text-[12px] text-slate-500 truncate">
                             {rfq.contact_person}
                           </span>
-                          <div className="flex items-center gap-2 mt-1 text-[11px]">
+                          <div className="flex items-center gap-2 mt-1 text-[12px]">
                             {rfq.email && (
                               <a
                                 href={`mailto:${rfq.email}`}
@@ -468,7 +475,7 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
                         {rfq.item_name}
                       </div>
                       {rfq.specifications && (
-                        <p className="text-slate-500 text-[11px] line-clamp-1 mt-0.5 font-mono">
+                        <p className="text-slate-500 text-[12px] line-clamp-1 mt-0.5 font-mono">
                           {rfq.specifications}
                         </p>
                       )}
@@ -477,7 +484,7 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
                           href={rfq.drawing_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[10px] text-[#024AE5] bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 mt-1 font-medium hover:underline"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#024AE5] bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 mt-1 font-medium hover:underline"
                         >
                           <Paperclip className="w-2.5 h-2.5" />
                           <span>CAD Drawing</span>
@@ -541,7 +548,7 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
             {/* Client Strip */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider">
+                <span className="text-[11px] uppercase font-bold text-slate-500 block tracking-wider">
                   Client Details
                 </span>
                 <p className="font-bold text-slate-900 text-sm">{editingRfq.company_name || "Enterprise Client"}</p>
@@ -594,11 +601,11 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
             <div className="bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200 space-y-3 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Item Description</span>
+                  <span className="text-[11px] uppercase font-bold text-slate-400 block">Item Description</span>
                   <div className="font-bold text-slate-900 text-sm mt-0.5">{editingRfq.item_name}</div>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Requested Quantity</span>
+                  <span className="text-[11px] uppercase font-bold text-slate-400 block">Requested Quantity</span>
                   <div className="font-bold text-slate-800 text-sm mt-0.5">{editingRfq.quantity}</div>
                 </div>
               </div>
@@ -612,8 +619,8 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
 
               {editingRfq.specifications && (
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Technical Specifications</span>
-                  <p className="mt-0.5 text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200 whitespace-pre-wrap font-mono text-[11px] max-h-36 overflow-y-auto">
+                  <span className="text-[11px] uppercase font-bold text-slate-400 block">Technical Specifications</span>
+                  <p className="mt-0.5 text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200 whitespace-pre-wrap font-mono text-[12px] max-h-36 overflow-y-auto">
                     {editingRfq.specifications}
                   </p>
                 </div>
@@ -621,7 +628,7 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
 
               {editingRfq.drawing_url && (
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Technical Drawing / CAD Link</span>
+                  <span className="text-[11px] uppercase font-bold text-slate-400 block">Technical Drawing / CAD Link</span>
                   <a
                     href={editingRfq.drawing_url}
                     target="_blank"
@@ -683,7 +690,7 @@ export function AdminRfqsClient({ initialRfqs, loadError = null }: AdminRfqsClie
                 />
               </div>
 
-              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-slate-100">
+              <div className="modal-actions flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-slate-100">
                 <Button
                   type="button"
                   variant="outline"

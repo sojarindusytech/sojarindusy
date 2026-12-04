@@ -146,7 +146,7 @@ function LoginForm() {
                       size="sm"
                       onClick={handleResendVerification}
                       disabled={resendingEmail}
-                      className="h-7 text-[11px] border-red-200 text-red-700 hover:bg-red-100"
+                      className="h-7 text-[12px] border-red-200 text-red-700 hover:bg-red-100"
                     >
                       {resendingEmail ? "Resending..." : "Resend Verification Email"}
                     </Button>
@@ -171,6 +171,7 @@ function LoginForm() {
               id="email"
               type="email"
               placeholder="name@company.com"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -196,6 +197,7 @@ function LoginForm() {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
                 className="pr-10 h-10 text-xs border-slate-200"
                 required
               />
@@ -204,7 +206,6 @@ function LoginForm() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 transition-colors p-1 cursor-pointer focus:outline-none z-10"
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                tabIndex={-1}
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />

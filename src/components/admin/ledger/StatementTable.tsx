@@ -11,7 +11,7 @@ export function DrCr({ value, className = "" }: { value: number; className?: str
   return (
     <span className={`whitespace-nowrap tabular-nums ${className}`}>
       {a}
-      {side && <span className={`ml-1 text-[10px] font-semibold ${side === "Dr" ? "text-[#024AE5]" : "text-amber-700"}`}>{side}</span>}
+      {side && <span className={`ml-1 text-[11px] font-semibold ${side === "Dr" ? "text-[#024AE5]" : "text-amber-700"}`}>{side}</span>}
     </span>
   );
 }
@@ -54,12 +54,12 @@ export function StatementTable({
       <Table className="min-w-[860px]">
         <TableHeader>
           <TableRow className="bg-slate-50/80 whitespace-nowrap">
-            <TableHead className="text-[11px] font-bold uppercase tracking-wider w-[96px]">Date</TableHead>
-            <TableHead className="text-[11px] font-bold uppercase tracking-wider">Voucher</TableHead>
-            <TableHead className="text-[11px] font-bold uppercase tracking-wider">Particulars</TableHead>
-            <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Debit</TableHead>
-            <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Credit</TableHead>
-            <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Balance</TableHead>
+            <TableHead className="text-[12px] font-bold uppercase tracking-wider w-[96px]">Date</TableHead>
+            <TableHead className="text-[12px] font-bold uppercase tracking-wider">Voucher</TableHead>
+            <TableHead className="text-[12px] font-bold uppercase tracking-wider">Particulars</TableHead>
+            <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Debit</TableHead>
+            <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Credit</TableHead>
+            <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Balance</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -81,7 +81,7 @@ export function StatementTable({
                   <TableCell className="text-xs text-slate-600 whitespace-nowrap tabular-nums">{fmtDate(l.entry_date)}</TableCell>
                   <TableCell className="whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
-                      <Badge variant={VOUCHER_TONE[l.voucher_type] ?? "outline"} className="text-[10px]">{VOUCHER_LABELS[l.voucher_type]}</Badge>
+                      <Badge variant={VOUCHER_TONE[l.voucher_type] ?? "outline"} className="text-[11px]">{VOUCHER_LABELS[l.voucher_type]}</Badge>
                       {href ? (
                         // A plain link: the PDF routes are not pages, so they must not be prefetched.
                         <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-slate-900 hover:text-[#024AE5]">
@@ -92,15 +92,15 @@ export function StatementTable({
                         <span className="font-mono text-xs font-semibold text-slate-900">{l.voucher_number}</span>
                       )}
                     </div>
-                    {l.is_reversal && <span className="text-[10px] font-semibold text-red-700">Reversal</span>}
-                    {l.reversed && <span className="text-[10px] font-semibold text-slate-500">Cancelled / replaced</span>}
+                    {l.is_reversal && <span className="text-[11px] font-semibold text-red-700">Reversal</span>}
+                    {l.reversed && <span className="text-[11px] font-semibold text-slate-500">Cancelled / replaced</span>}
                   </TableCell>
                   <TableCell className="text-xs text-slate-700 max-w-[380px]">
                     {showAccount && <div className="font-semibold text-slate-900">{l.account_name}</div>}
                     {party && <div className="font-semibold text-slate-900">{party}</div>}
                     <div className="text-slate-600 line-clamp-2" title={l.narration ?? undefined}>{l.narration}</div>
                     {(l.line_narration || (l.bill_ref && l.voucher_type === "receipt")) && (
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[12px] text-slate-500">
                         {l.voucher_type === "receipt" && l.bill_ref ? `Against ${l.bill_ref}` : l.voucher_type === "receipt" && l.bill_type === "advance" ? "Advance" : ""}
                         {l.line_narration ? ` ${l.line_narration}` : ""}
                       </div>

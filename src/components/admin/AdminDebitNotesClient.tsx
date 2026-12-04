@@ -1,7 +1,10 @@
 "use client";
+import { DocumentViewer } from "@/components/common/DocumentViewer";
 import { useProgressRouter } from "@/lib/progress";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { prefetchFormData } from "@/lib/use-form-data";
+import { getDebitNoteFormData } from "@/actions/debit-note";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Ban, Download, FileDown, Eye, FileUp, HandCoins, Search, Settings } from "lucide-react";
@@ -16,7 +19,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,7 +26,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { PaginationBar, usePagination } from "@/components/common/Pagination";
 import { PageTitle } from "@/components/common/PageTitle";
 import { IconAction } from "@/components/common/IconAction";
-import { pdfViewerSrc } from "@/lib/pdf-viewer";
 import { DebitNoteFormModal } from "./DebitNoteFormModal";
 import { PaymentFormModal } from "./PaymentFormModal";
 import { getPaymentFormData, type PaymentFormData } from "@/actions/payment";
@@ -48,11 +49,13 @@ export function AdminDebitNotesClient({
   const dates = useDateRangeFilter();
   const [creating, setCreating] = useState(false);
   const [viewing, setViewing] = useState<{ id: string; number: string; customer: string } | null>(null);
-  // Id of the note whose PDF has finished loading; the skeleton shows until it matches.
-  const [loadedPdfId, setLoadedPdfId] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<DebitNoteListRow | null>(null);
   // "Record payment" from a row: the form opens with that debit note preselected. Its data is fetched ahead of the click.
   const [payingId, setPayingId] = useState<string | null>(null);
+  // Warm the create forms' data so they open ready.
+  useEffect(() => {
+    prefetchFormData(getDebitNoteFormData).catch(() => {});
+  }, []);
   const [paymentData, setPaymentData] = useState<PaymentFormData | null>(null);
   useEffect(() => {
     if (loadError) return;
@@ -144,19 +147,19 @@ export function AdminDebitNotesClient({
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Debit Notes Issued</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Debit Notes Issued</div>
           <div className="text-xl font-bold text-slate-900">{issued.length}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Total Debited</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Total Debited</div>
           <div className="text-xl font-bold text-[#024AE5]">{inr(debited)}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Outstanding</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Outstanding</div>
           <div className="text-xl font-bold text-amber-700">{inr(outstanding)}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cancelled</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cancelled</div>
           <div className="text-xl font-bold text-slate-900">{filtered.length - issued.length}</div>
         </Card>
       </div>
@@ -192,16 +195,16 @@ export function AdminDebitNotesClient({
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50/80">
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Debit Note #</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Date</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Customer</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Against Invoice</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Reason</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Amount</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Balance</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Payment</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Status</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Actions</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Debit Note #</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Date</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Customer</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Against Invoice</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Reason</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Amount</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Balance</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Payment</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Status</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -232,7 +235,7 @@ export function AdminDebitNotesClient({
                     <TableCell className="text-xs text-slate-600 max-w-[200px]">
                       <div className="truncate">{debitNoteReasonLabel(dn.reason)}</div>
                       {dn.status === "cancelled" && dn.cancel_reason ? (
-                        <div className="truncate text-[11px] text-red-600" title={dn.cancel_reason}>Cancelled: {dn.cancel_reason}</div>
+                        <div className="truncate text-[12px] text-red-600" title={dn.cancel_reason}>Cancelled: {dn.cancel_reason}</div>
                       ) : null}
                     </TableCell>
                     <TableCell className="text-xs font-bold text-slate-900 text-right whitespace-nowrap">{inr(Number(dn.total_amount))}</TableCell>
@@ -241,16 +244,16 @@ export function AdminDebitNotesClient({
                     </TableCell>
                     <TableCell>
                       {dn.payment_status && dn.status !== "cancelled" ? (
-                        <Badge variant={dn.payment_status === "paid" ? "success" : dn.payment_status === "partial" ? "warning" : "outline"} className="text-[10px] whitespace-nowrap">
+                        <Badge variant={dn.payment_status === "paid" ? "success" : dn.payment_status === "partial" ? "warning" : "outline"} className="text-[11px] whitespace-nowrap">
                           {paymentStatusLabel(dn.payment_status)}
                         </Badge>
                       ) : "—"}
                     </TableCell>
                     <TableCell>
                       {dn.status === "issued" ? (
-                        <Badge variant="success" className="text-[10px]">Issued</Badge>
+                        <Badge variant="success" className="text-[11px]">Issued</Badge>
                       ) : (
-                        <Badge variant="destructive" className="text-[10px]">Cancelled</Badge>
+                        <Badge variant="destructive" className="text-[11px]">Cancelled</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
@@ -301,42 +304,7 @@ export function AdminDebitNotesClient({
         />
       )}
 
-      <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
-          <div className="flex items-start justify-between gap-3 pr-8">
-            <DialogHeader className="min-w-0">
-              <DialogTitle className="font-mono">{viewing?.number}</DialogTitle>
-              <DialogDescription>{viewing?.customer}</DialogDescription>
-            </DialogHeader>
-            <Button asChild size="sm" variant="outline" className="gap-1.5 shrink-0">
-              <a href={`/api/debit-notes/${viewing?.id}/pdf?download=1`}>
-                <Download className="h-4 w-4" />
-                Download
-              </a>
-            </Button>
-          </div>
-          {viewing && (
-            <div className="relative flex-1 min-h-0">
-              {loadedPdfId !== viewing.id && (
-                <div className="absolute inset-0 z-10 rounded-lg border border-slate-200 bg-white p-6 space-y-5" aria-busy="true" aria-label="Loading debit note">
-                  <Skeleton className="h-14 w-28" />
-                  <Skeleton className="h-24" />
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton key={i} className="h-10 bg-slate-100" />
-                  ))}
-                </div>
-              )}
-              <iframe
-                key={viewing.id}
-                title={`Debit note ${viewing.number}`}
-                src={pdfViewerSrc(`/api/debit-notes/${viewing.id}/pdf`)}
-                onLoad={() => setLoadedPdfId(viewing.id)}
-                className="h-full w-full rounded-lg border border-slate-200 bg-slate-50"
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <DocumentViewer doc={viewing ? { key: viewing.id, title: viewing.number, subtitle: viewing.customer, src: `/api/debit-notes/${viewing.id}/pdf` } : null} onClose={() => setViewing(null)} />
 
       <Dialog
         open={!!cancelling}

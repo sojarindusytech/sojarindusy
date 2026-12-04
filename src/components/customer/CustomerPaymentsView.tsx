@@ -1,16 +1,20 @@
 "use client";
 
-import { pdfViewerSrc } from "@/lib/pdf-viewer";
-import { useState } from "react";
-import { Download, Eye, Wallet } from "lucide-react";
+import { DocumentViewer } from "@/components/common/DocumentViewer";
+import { useMemo, useState } from "react";
+import { Download, Eye, Search, Wallet } from "lucide-react";
 import type { Payment } from "@/types/database.types";
-import { allocationLabel, modeLabel } from "@/lib/payments";
-import { Button } from "@/components/ui/button";
+import { PAYMENT_MODES, allocationLabel, modeLabel } from "@/lib/payments";
+
 import { Card } from "@/components/ui/card";
 import { IconAction } from "@/components/common/IconAction";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DateRangeFilter, useDateRangeFilter } from "@/components/common/DateRangeFilter";
+import { isWithinDateRange } from "@/lib/date-range";
+import { useUrlState } from "@/lib/use-url-state";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fmtDate = (iso: string) => iso.split("-").reverse().join("-");
@@ -24,9 +28,24 @@ function appliedTo(p: Payment): string {
 /** The signed-in customer's receipts, with the same PDF the admin issues. */
 export function CustomerPaymentsView({ payments }: { payments: Payment[] }) {
   const [viewing, setViewing] = useState<Payment | null>(null);
-  // Id of the receipt whose PDF has finished loading; the skeleton shows until it matches.
-  const [loadedId, setLoadedId] = useState<string | null>(null);
-  const total = payments.reduce((s, p) => s + p.amount, 0);
+
+  const [search, setSearch] = useUrlState("q");
+  const [mode, setMode] = useUrlState("mode", "all");
+  const dates = useDateRangeFilter();
+  const q = search.trim().toLowerCase();
+  const shown = useMemo(
+    () =>
+      payments.filter(
+        (p) =>
+          (mode === "all" || p.mode === mode) &&
+          isWithinDateRange(p.payment_date, dates.range, dates.from, dates.to) &&
+          (!q || p.receipt_number.toLowerCase().includes(q) || appliedTo(p).toLowerCase().includes(q) || (p.reference ?? "").toLowerCase().includes(q))
+      ),
+    [payments, mode, dates.range, dates.from, dates.to, q]
+  );
+  const usedModes = PAYMENT_MODES.filter((m) => payments.some((p) => p.mode === m.value));
+  const total = shown.reduce((s, p) => s + p.amount, 0);
+  const filtering = !!q || mode !== "all" || dates.range !== "all";
 
   return (
     <div className="space-y-4">
@@ -37,11 +56,39 @@ export function CustomerPaymentsView({ payments }: { payments: Payment[] }) {
         </div>
         {payments.length > 0 && (
           <div className="text-right">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total received</div>
+            <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500">{filtering ? "Received (filtered)" : "Total received"}</div>
             <div className="text-lg font-bold text-[#024AE5]">{inr(total)}</div>
           </div>
         )}
       </div>
+
+        <Card className="p-3 bg-white border border-slate-200 shadow-none rounded-xl">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+              <Input
+                aria-label="Search receipts"
+                placeholder="Search receipt #, invoice or reference…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-8 h-9 text-xs bg-slate-50/50 border-slate-200 focus:bg-white"
+              />
+            </div>
+            <Select value={mode} onValueChange={setMode}>
+              <SelectTrigger className="h-9 text-xs bg-slate-50/50 border-slate-200 w-full lg:w-[170px]" aria-label="Payment mode">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-white">
+                <SelectItem value="all" className="text-xs">All modes</SelectItem>
+                {usedModes.map((m) => (
+                  <SelectItem key={m.value} value={m.value} className="text-xs">{modeLabel(m.value).replace(/ \(.*\)$/, "")}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <DateRangeFilter state={dates} />
+          </div>
+          {filtering && <p className="mt-2 text-[12px] text-slate-500">Showing {shown.length} of {payments.length} receipts</p>}
+        </Card>
 
       <Card className="border-slate-200 bg-white shadow-none rounded-xl overflow-hidden">
         <div className="overflow-x-auto [scrollbar-width:thin]">
@@ -57,18 +104,22 @@ export function CustomerPaymentsView({ payments }: { payments: Payment[] }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {payments.length === 0 ? (
+              {payments.length > 0 && shown.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-10 text-slate-500 text-xs">No receipts match these filters.</TableCell>
+                </TableRow>
+              ) : payments.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-14 text-slate-500 text-xs">
                     <div className="space-y-2">
                       <Wallet className="h-8 w-8 text-slate-300 mx-auto" />
                       <p className="font-semibold text-slate-700 text-sm">No payments yet</p>
-                      <p className="text-slate-400 max-w-sm mx-auto leading-relaxed text-[11px]">Receipts appear here when we record a payment from you.</p>
+                      <p className="text-slate-400 max-w-sm mx-auto leading-relaxed text-[12px]">Receipts appear here when we record a payment from you.</p>
                     </div>
                   </TableCell>
                 </TableRow>
               ) : (
-                payments.map((p) => (
+                shown.map((p) => (
                   <TableRow key={p.id} className="text-xs hover:bg-slate-50 whitespace-nowrap">
                     <TableCell className="font-mono font-bold text-[#024AE5]">{p.receipt_number}</TableCell>
                     <TableCell className="text-slate-500">{fmtDate(p.payment_date)}</TableCell>
@@ -87,40 +138,7 @@ export function CustomerPaymentsView({ payments }: { payments: Payment[] }) {
         </div>
       </Card>
 
-      <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
-          <div className="flex items-start justify-between gap-3 pr-8">
-            <DialogHeader className="min-w-0">
-              <DialogTitle className="font-mono">{viewing?.receipt_number}</DialogTitle>
-              <DialogDescription>{viewing && fmtDate(viewing.payment_date)}</DialogDescription>
-            </DialogHeader>
-            <Button asChild size="sm" variant="outline" className="gap-1.5 shrink-0">
-              <a href={`/api/payments/${viewing?.id}/pdf?download=1`}>
-                <Download className="h-4 w-4" />
-                Download
-              </a>
-            </Button>
-          </div>
-          {viewing && (
-            <div className="relative flex-1 min-h-0">
-              {loadedId !== viewing.id && (
-                <div className="absolute inset-0 z-10 rounded-lg border border-slate-200 bg-white p-6 space-y-5" aria-busy="true" aria-label="Loading receipt">
-                  <Skeleton className="h-14 w-28" />
-                  <Skeleton className="h-24" />
-                  {Array.from({ length: 4 }).map((_, i) => (<Skeleton key={i} className="h-10 bg-slate-100" />))}
-                </div>
-              )}
-              <iframe
-                key={viewing.id}
-                title={`Receipt ${viewing.receipt_number}`}
-                src={pdfViewerSrc(`/api/payments/${viewing.id}/pdf`)}
-                onLoad={() => setLoadedId(viewing.id)}
-                className="h-full w-full rounded-lg border border-slate-200 bg-slate-50"
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <DocumentViewer doc={viewing ? { key: viewing.id, title: viewing.receipt_number, subtitle: fmtDate(viewing.payment_date), src: `/api/payments/${viewing.id}/pdf` } : null} onClose={() => setViewing(null)} />
     </div>
   );
 }

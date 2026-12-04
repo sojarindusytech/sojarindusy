@@ -132,7 +132,7 @@ export function JournalFormModal({
 
         <div className="rounded-lg border border-slate-200 overflow-x-auto">
           <table className="w-full min-w-[760px] text-xs">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+            <thead className="bg-slate-50 text-[12px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="text-left p-2 font-bold">Account</th>
                 <th className="text-left p-2 font-bold w-[210px]">Customer / manufacturer</th>
@@ -154,7 +154,7 @@ export function JournalFormModal({
                         <SelectContent className="bg-white max-h-72">
                           {groups.map((g) => (
                             <SelectGroup key={g.type}>
-                              <SelectLabel className="text-[10px] uppercase tracking-wider text-slate-400">{ACCOUNT_TYPE_LABELS[g.type]}</SelectLabel>
+                              <SelectLabel className="text-[11px] uppercase tracking-wider text-slate-400">{ACCOUNT_TYPE_LABELS[g.type]}</SelectLabel>
                               {g.accounts.map((a) => (
                                 <SelectItem key={a.id} value={a.id} className="text-xs">{a.code} · {a.name}</SelectItem>
                               ))}
@@ -210,9 +210,9 @@ export function JournalFormModal({
               </tr>
               {kind === "opening" && difference !== 0 && (
                 <tr>
-                  <td colSpan={3} className="px-2 pb-2 text-[11px] text-slate-500">Opening Balance Adjustment (added automatically)</td>
-                  <td className="px-2 pb-2 text-right text-[11px] text-slate-500 tabular-nums">{difference < 0 ? amount(-difference) : ""}</td>
-                  <td className="px-2 pb-2 text-right text-[11px] text-slate-500 tabular-nums">{difference > 0 ? amount(difference) : ""}</td>
+                  <td colSpan={3} className="px-2 pb-2 text-[12px] text-slate-500">Opening Balance Adjustment (added automatically)</td>
+                  <td className="px-2 pb-2 text-right text-[12px] text-slate-500 tabular-nums">{difference < 0 ? amount(-difference) : ""}</td>
+                  <td className="px-2 pb-2 text-right text-[12px] text-slate-500 tabular-nums">{difference > 0 ? amount(difference) : ""}</td>
                   <td />
                 </tr>
               )}
@@ -220,13 +220,13 @@ export function JournalFormModal({
           </table>
         </div>
         {kind === "opening" && (
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[12px] text-slate-500">
             Customer owed you money: <strong>Debit</strong>. You owed a manufacturer: <strong>Credit</strong>. Add the old bill number to track it (optional).
           </p>
         )}
 
         <DialogFooter className="items-center">
-          {firstProblem && <p className="mr-auto text-[11px] text-amber-700">{firstProblem}</p>}
+          {firstProblem && <p className="mr-auto text-[12px] text-amber-700">{firstProblem}</p>}
           <Button variant="outline" onClick={onClose} disabled={pending}>Cancel</Button>
           <Button onClick={save} disabled={pending || !!firstProblem}>{pending ? "Posting..." : "Post entry"}</Button>
         </DialogFooter>

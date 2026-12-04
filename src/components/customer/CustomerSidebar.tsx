@@ -8,7 +8,7 @@ import {
   LayoutDashboard,
   Boxes,
   FileText,
-  Receipt,
+  ReceiptIndianRupee as Receipt,
   Wallet,
   Building2,
   Headphones,
@@ -271,7 +271,7 @@ export function CustomerSidebar({
               <div className="text-xs font-bold text-slate-900 truncate">
                 {companyName}
               </div>
-              <div className="text-[10px] text-slate-500 font-medium">
+              <div className="text-[11px] text-slate-500 font-medium">
                 Commercial Portal
               </div>
             </div>

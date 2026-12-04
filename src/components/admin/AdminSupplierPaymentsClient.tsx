@@ -125,15 +125,15 @@ export function AdminSupplierPaymentsClient({ initialPayments, loadError }: { in
         <>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Amount Paid</div>
+              <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Amount Paid</div>
               <div className="text-xl font-bold text-[#024AE5]">{inr(stats.total)}</div>
             </Card>
             <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Payments</div>
+              <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Payments</div>
               <div className="text-xl font-bold text-slate-900">{stats.count}</div>
             </Card>
             <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl col-span-2 lg:col-span-1">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Paid Most To</div>
+              <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Paid Most To</div>
               <div className="text-sm font-bold text-slate-900 truncate">{stats.top ? `${stats.top[0]} · ${inr(stats.top[1])}` : "—"}</div>
             </Card>
           </div>
@@ -168,16 +168,16 @@ export function AdminSupplierPaymentsClient({ initialPayments, loadError }: { in
               <Table className="min-w-[1000px]">
                 <TableHeader>
                   <TableRow className="bg-slate-50/80 whitespace-nowrap">
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider">Voucher #</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider">Date</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider">Paid To</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider">Mode</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider">Reference</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider">Paid From</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider">Against</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Amount</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider">Status</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Actions</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider">Voucher #</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider">Date</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider">Paid To</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider">Mode</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider">Reference</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider">Paid From</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider">Against</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Amount</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider">Status</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -203,7 +203,7 @@ export function AdminSupplierPaymentsClient({ initialPayments, loadError }: { in
                         <TableCell className="text-xs text-slate-500 max-w-[160px] truncate" title={p.bill_reference ?? undefined}>{p.bill_reference || "—"}</TableCell>
                         <TableCell className="text-xs font-bold text-[#024AE5] text-right">{inr(p.amount)}</TableCell>
                         <TableCell>
-                          {p.status === "paid" ? <Badge variant="success" className="text-[10px]">Paid</Badge> : <Badge variant="destructive" className="text-[10px]" title={p.cancel_reason ?? undefined}>Cancelled</Badge>}
+                          {p.status === "paid" ? <Badge variant="success" className="text-[11px]">Paid</Badge> : <Badge variant="destructive" className="text-[11px]" title={p.cancel_reason ?? undefined}>Cancelled</Badge>}
                         </TableCell>
                         <TableCell className="text-right">
                           <Link href={`/admin/party-ledger/${p.manufacturer_id}`} title="Manufacturer's ledger" aria-label="Manufacturer's ledger"

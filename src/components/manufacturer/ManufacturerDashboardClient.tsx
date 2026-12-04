@@ -1,4 +1,5 @@
 "use client";
+import { useUrlState } from "@/lib/use-url-state";
 
 import { useState, useMemo } from "react";
 import { PurchaseOrder } from "@/types/database.types";
@@ -46,7 +47,7 @@ export function ManufacturerDashboardClient({
   orders,
 }: ManufacturerDashboardClientProps) {
   const [activeTab, setActiveTab] = useState<"active" | "past">("active");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useUrlState("q");
   const [dateRange, setDateRange] = useState<DateRangeKey>("all");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -128,7 +129,7 @@ export function ManufacturerDashboardClient({
               <h3 className="text-2xl font-bold text-slate-900 mt-0.5">
                 {shownActive.length}
               </h3>
-              <p className="text-[11px] text-amber-600 font-medium mt-0.5">
+              <p className="text-[12px] text-amber-600 font-medium mt-0.5">
                 Pending Production / Transit
               </p>
             </div>
@@ -145,7 +146,7 @@ export function ManufacturerDashboardClient({
               <h3 className="text-2xl font-bold text-[#024AE5] mt-0.5">
                 {totalActiveUnits}
               </h3>
-              <p className="text-[11px] text-slate-400 font-medium mt-0.5">
+              <p className="text-[12px] text-slate-400 font-medium mt-0.5">
                 Total units ordered across active POs
               </p>
             </div>
@@ -162,7 +163,7 @@ export function ManufacturerDashboardClient({
               <h3 className="text-2xl font-bold text-emerald-700 mt-0.5">
                 {shownPast.length}
               </h3>
-              <p className="text-[11px] text-emerald-600 font-medium mt-0.5">
+              <p className="text-[12px] text-emerald-600 font-medium mt-0.5">
                 {totalPastUnits} units received by Sojar
               </p>
             </div>
@@ -175,7 +176,7 @@ export function ManufacturerDashboardClient({
 
       {/* Tab Switcher & Search Bar */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col-reverse gap-3">
           {/* Active vs Past Orders Tabs */}
           <div className="flex items-center gap-1.5 p-1 bg-slate-100/90 rounded-lg w-fit border border-slate-200/80">
             <button
@@ -189,7 +190,7 @@ export function ManufacturerDashboardClient({
             >
               <Clock className="h-3.5 w-3.5 text-amber-500" />
               <span>Active Orders</span>
-              <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-mono bg-amber-50 text-amber-700 border border-amber-200">
                 {shownActive.length}
               </span>
             </button>
@@ -205,16 +206,16 @@ export function ManufacturerDashboardClient({
             >
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
               <span>Past Orders</span>
-              <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
                 {shownPast.length}
               </span>
             </button>
           </div>
 
-          {/* Search + date filters, grouped so the tabs stay left */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+          {/* Search + filters on top; the Active/Past switch sits below */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             {/* Search Box */}
-            <div className="relative w-full sm:w-64">
+            <div className="relative flex-1 min-w-0">
               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
               <Input
                 type="text"
@@ -300,7 +301,7 @@ export function ManufacturerDashboardClient({
                           ? "No active production orders pending."
                           : "No past completed orders found."}
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[12px] text-slate-400">
                         Production orders placed by Sojar will appear here automatically.
                       </p>
                     </div>
@@ -330,7 +331,7 @@ export function ManufacturerDashboardClient({
                         <div className="font-semibold text-slate-900">
                           {po.product_title}
                         </div>
-                        <div className="font-mono text-[11px] text-[#024AE5] font-bold">
+                        <div className="font-mono text-[12px] text-[#024AE5] font-bold">
                           <Highlight text={po.sku_code} query={searchQuery} />
                         </div>
                       </TableCell>
@@ -342,20 +343,20 @@ export function ManufacturerDashboardClient({
                             {specItems.slice(0, 3).map(([k, v]) => (
                               <span
                                 key={k}
-                                className="inline-flex shrink-0 items-center gap-1 text-[10px] bg-slate-50 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap"
+                                className="inline-flex shrink-0 items-center gap-1 text-[11px] bg-slate-50 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap"
                               >
                                 <span className="font-semibold">{k}:</span>
                                 <span>{String(v)}</span>
                               </span>
                             ))}
                             {specItems.length > 3 && (
-                              <span className="text-[10px] text-slate-400">
+                              <span className="text-[11px] text-slate-400">
                                 +{specItems.length - 3} more
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span className="text-slate-400 italic text-[11px]">
+                          <span className="text-slate-400 italic text-[12px]">
                             Standard Specs
                           </span>
                         )}
@@ -373,7 +374,7 @@ export function ManufacturerDashboardClient({
                         {po.status === "Placed" && (
                           <Badge
                             variant="outline"
-                            className="bg-amber-50 text-amber-700 border-amber-200 text-[11px] font-semibold"
+                            className="bg-amber-50 text-amber-700 border-amber-200 text-[12px] font-semibold"
                           >
                             <Clock className="w-3 h-3 mr-1" />
                             Placed
@@ -382,7 +383,7 @@ export function ManufacturerDashboardClient({
                         {po.status === "Dispatched / In Transit" && (
                           <Badge
                             variant="outline"
-                            className="bg-blue-50 text-blue-700 border-blue-200 text-[11px] font-semibold"
+                            className="bg-blue-50 text-blue-700 border-blue-200 text-[12px] font-semibold"
                           >
                             <Truck className="w-3 h-3 mr-1" />
                             Dispatched / In Transit
@@ -391,7 +392,7 @@ export function ManufacturerDashboardClient({
                         {po.status === "Received" && (
                           <Badge
                             variant="outline"
-                            className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px] font-semibold"
+                            className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[12px] font-semibold"
                           >
                             <CheckCircle2 className="w-3 h-3 mr-1" />
                             Received
@@ -400,7 +401,7 @@ export function ManufacturerDashboardClient({
                       </TableCell>
 
                       {/* Date Placed */}
-                      <TableCell className="whitespace-nowrap text-slate-500 text-[11px]">
+                      <TableCell className="whitespace-nowrap text-slate-500 text-[12px]">
                         <div className="flex items-center gap-1">
                           <Calendar className="h-3 w-3 text-slate-400" />
                           <span>

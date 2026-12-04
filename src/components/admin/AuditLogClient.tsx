@@ -81,15 +81,15 @@ export function AuditLogClient({ range, rows, error }: { range: LedgerRange; row
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Events</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Events</div>
           <div className="text-xl font-bold text-slate-900">{filtered.length}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">People</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">People</div>
           <div className="text-xl font-bold text-[#024AE5]">{people}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl col-span-2 lg:col-span-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Failed Sign-ins</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Failed Sign-ins</div>
           <div className={`text-xl font-bold ${failures ? "text-rose-600" : "text-slate-900"}`}>{failures}</div>
         </Card>
       </div>
@@ -138,7 +138,7 @@ export function AuditLogClient({ range, rows, error }: { range: LedgerRange; row
             <TableHeader>
               <TableRow className="bg-slate-50/80">
                 {["When", "User", "Area", "What happened", "IP", ""].map((h) => (
-                  <TableHead key={h} className="text-[11px] font-bold uppercase tracking-wider">{h}</TableHead>
+                  <TableHead key={h} className="text-[12px] font-bold uppercase tracking-wider">{h}</TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -155,9 +155,9 @@ export function AuditLogClient({ range, rows, error }: { range: LedgerRange; row
                     <TableCell className="text-xs text-slate-600">{when(r.created_at)}</TableCell>
                     <TableCell className="text-xs">
                       <div className="font-medium text-slate-800">{r.actor_email ?? (r.actor_id ? r.actor_id.slice(0, 8) : "Anonymous")}</div>
-                      {r.actor_role && <div className="text-[10px] text-slate-400">{r.actor_role}</div>}
+                      {r.actor_role && <div className="text-[11px] text-slate-400">{r.actor_role}</div>}
                     </TableCell>
-                    <TableCell><Badge variant="outline" className="text-[10px]">{entityLabel(r.entity_type)}</Badge></TableCell>
+                    <TableCell><Badge variant="outline" className="text-[11px]">{entityLabel(r.entity_type)}</Badge></TableCell>
                     <TableCell className="text-xs max-w-[420px]">
                       <div className="flex items-center gap-1.5">
                         {r.outcome === "failure"
@@ -165,7 +165,7 @@ export function AuditLogClient({ range, rows, error }: { range: LedgerRange; row
                           : <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />}
                         <span className="truncate text-slate-800" title={r.summary}>{r.summary}</span>
                       </div>
-                      <div className="text-[10px] font-mono text-slate-400">{r.action}</div>
+                      <div className="text-[11px] font-mono text-slate-400">{r.action}</div>
                     </TableCell>
                     <TableCell className="text-xs font-mono text-slate-500">{r.ip_address ?? "—"}</TableCell>
                     <TableCell className="text-right">
@@ -219,7 +219,7 @@ export function AuditLogClient({ range, rows, error }: { range: LedgerRange; row
               {viewing.metadata && Object.keys(viewing.metadata).length > 0 && (
                 <div>
                   <p className="font-semibold text-slate-800 mb-1.5">Details</p>
-                  <pre className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 whitespace-pre-wrap break-all text-[11px]">
+                  <pre className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 whitespace-pre-wrap break-all text-[12px]">
                     {JSON.stringify(viewing.metadata, null, 2)}
                   </pre>
                 </div>

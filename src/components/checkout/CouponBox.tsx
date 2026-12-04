@@ -37,7 +37,7 @@ export function CouponBox({ applied, error, isApplying, isRefreshing, disabled, 
             ) : (
               <>
                 <p className="font-mono font-bold text-emerald-900">{applied.code}</p>
-                <p className="text-[11px] text-emerald-800">
+                <p className="text-[12px] text-emerald-800">
                   {applied.description ? `${applied.description} · ` : ""}You save {formatInr(applied.discount)}
                 </p>
               </>
@@ -49,7 +49,7 @@ export function CouponBox({ applied, error, isApplying, isRefreshing, disabled, 
               setCode("");
               onRemove();
             }}
-            className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100"
+            className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[12px] font-semibold text-emerald-900 hover:bg-emerald-100"
           >
             <X className="h-3 w-3" /> Remove
           </button>
@@ -89,7 +89,7 @@ export function CouponBox({ applied, error, isApplying, isRefreshing, disabled, 
       )}
 
       {error && (
-        <p id="coupon-error" role="alert" className="text-[11px] font-medium text-rose-600">
+        <p id="coupon-error" role="alert" className="text-[12px] font-medium text-rose-600">
           {error}
         </p>
       )}

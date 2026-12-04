@@ -59,7 +59,7 @@ export function OrderNumberModal({
             className="h-9 text-sm font-mono"
             maxLength={50}
           />
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-[12px] text-slate-500 leading-relaxed">
             Letters, numbers and / - _ . only, up to 50 characters, and it must be unique. The automatic counter doesn&apos;t move.
             The customer sees the new number everywhere; earlier stock-log entries and notifications keep the number they were written with.
           </p>

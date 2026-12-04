@@ -46,7 +46,7 @@ export function CouponRedemptionsDialog({ coupon, rows, onOpenChange }: CouponRe
               <TableHeader className="bg-slate-50/80">
                 <TableRow>
                   {["Order", "Customer", "Discount", "Use", "Date"].map((h) => (
-                    <TableHead key={h} className="px-3 py-2 text-[11px] font-semibold uppercase text-slate-600">
+                    <TableHead key={h} className="px-3 py-2 text-[12px] font-semibold uppercase text-slate-600">
                       {h}
                     </TableHead>
                   ))}
@@ -57,7 +57,7 @@ export function CouponRedemptionsDialog({ coupon, rows, onOpenChange }: CouponRe
                   <TableRow key={r.id} className="text-xs">
                     <TableCell className="px-3 py-2 font-mono font-semibold text-[#024AE5]">
                       {r.orderNumber}
-                      <span className="ml-1.5 font-sans text-[10px] font-normal capitalize text-slate-500">{r.orderStatus}</span>
+                      <span className="ml-1.5 font-sans text-[11px] font-normal capitalize text-slate-500">{r.orderStatus}</span>
                     </TableCell>
                     <TableCell className="px-3 py-2 text-slate-700">{r.companyName}</TableCell>
                     <TableCell className="px-3 py-2 font-mono">{formatInr(r.discountAmount)}</TableCell>

@@ -223,7 +223,7 @@ export function SignUpForm() {
     upper: /[A-Z]/.test(formData.password),
     lower: /[a-z]/.test(formData.password),
     number: /\d/.test(formData.password),
-    special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password),
+    special: /[^A-Za-z0-9]/.test(formData.password), // same rule as the server
   };
 
   if (verificationSentFor) {
@@ -254,7 +254,7 @@ export function SignUpForm() {
           )}
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-left space-y-2.5 text-xs text-slate-700">
-            <p className="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">
+            <p className="font-semibold text-slate-900 uppercase tracking-wider text-[12px]">
               Next Steps for Enterprise Activation:
             </p>
             <ul className="space-y-1.5 text-slate-600">
@@ -357,7 +357,7 @@ export function SignUpForm() {
                       required
                     />
                     {fieldErrors.first_name && (
-                      <p className="text-[11px] text-red-600">{fieldErrors.first_name}</p>
+                      <p className="text-[12px] text-red-600">{fieldErrors.first_name}</p>
                     )}
                   </div>
 
@@ -373,7 +373,7 @@ export function SignUpForm() {
                       required
                     />
                     {fieldErrors.last_name && (
-                      <p className="text-[11px] text-red-600">{fieldErrors.last_name}</p>
+                      <p className="text-[12px] text-red-600">{fieldErrors.last_name}</p>
                     )}
                   </div>
                 </div>
@@ -391,7 +391,7 @@ export function SignUpForm() {
                       required
                     />
                     {fieldErrors.department && (
-                      <p className="text-[11px] text-red-600">{fieldErrors.department}</p>
+                      <p className="text-[12px] text-red-600">{fieldErrors.department}</p>
                     )}
                   </div>
 
@@ -407,7 +407,7 @@ export function SignUpForm() {
                       required
                     />
                     {fieldErrors.designation && (
-                      <p className="text-[11px] text-red-600">{fieldErrors.designation}</p>
+                      <p className="text-[12px] text-red-600">{fieldErrors.designation}</p>
                     )}
                   </div>
                 </div>
@@ -426,7 +426,7 @@ export function SignUpForm() {
                       required
                     />
                     {fieldErrors.mobile && (
-                      <p className="text-[11px] text-red-600">{fieldErrors.mobile}</p>
+                      <p className="text-[12px] text-red-600">{fieldErrors.mobile}</p>
                     )}
                   </div>
 
@@ -434,7 +434,7 @@ export function SignUpForm() {
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="landline">Landline</Label>
-                      <span className="text-[10px] text-slate-400">Optional</span>
+                      <span className="text-[11px] text-slate-400">Optional</span>
                     </div>
                     <Input
                       id="landline"
@@ -460,7 +460,7 @@ export function SignUpForm() {
                     required
                   />
                   {fieldErrors.email && (
-                    <p className="text-[11px] text-red-600">{fieldErrors.email}</p>
+                    <p className="text-[12px] text-red-600">{fieldErrors.email}</p>
                   )}
                 </div>
 
@@ -483,7 +483,6 @@ export function SignUpForm() {
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 transition-colors p-1 cursor-pointer focus:outline-none z-10"
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        tabIndex={-1}
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -493,7 +492,7 @@ export function SignUpForm() {
                       </button>
                     </div>
                     {fieldErrors.password && (
-                      <p className="text-[11px] text-red-600">{fieldErrors.password}</p>
+                      <p className="text-[12px] text-red-600">{fieldErrors.password}</p>
                     )}
                   </div>
 
@@ -515,7 +514,6 @@ export function SignUpForm() {
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 transition-colors p-1 cursor-pointer focus:outline-none z-10"
                         aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                        tabIndex={-1}
                       >
                         {showConfirmPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -525,18 +523,18 @@ export function SignUpForm() {
                       </button>
                     </div>
                     {fieldErrors.confirm_password && (
-                      <p className="text-[11px] text-red-600">{fieldErrors.confirm_password}</p>
+                      <p className="text-[12px] text-red-600">{fieldErrors.confirm_password}</p>
                     )}
                   </div>
                 </div>
 
                 {/* Password Criteria Helper */}
                 {formData.password.length > 0 && (
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 space-y-1 text-[11px]">
-                    <p className="font-semibold text-slate-700 text-[11px] mb-1">
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 space-y-1 text-[12px]">
+                    <p className="font-semibold text-slate-700 text-[12px] mb-1">
                       Password Requirements:
                     </p>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
                       <span className={passwordChecks.length ? "text-[#3C8B4F] font-medium" : "text-slate-400"}>
                         {passwordChecks.length ? "✓" : "•"} Min 8 characters
                       </span>
@@ -550,7 +548,7 @@ export function SignUpForm() {
                         {passwordChecks.number ? "✓" : "•"} 1 Number (0-9)
                       </span>
                       <span className={passwordChecks.special ? "text-[#3C8B4F] font-medium" : "text-slate-400"}>
-                        {passwordChecks.special ? "✓" : "•"} 1 Special char (@#$%)
+                        {passwordChecks.special ? "✓" : "•"} 1 Special char (e.g. @#$%)
                       </span>
                     </div>
                   </div>
@@ -579,7 +577,7 @@ export function SignUpForm() {
                     required
                   />
                   {fieldErrors.company_name && (
-                    <p className="text-[11px] text-red-600">{fieldErrors.company_name}</p>
+                    <p className="text-[12px] text-red-600">{fieldErrors.company_name}</p>
                   )}
                 </div>
 
@@ -587,7 +585,7 @@ export function SignUpForm() {
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="gstin">GSTIN</Label>
-                    <span className="text-[10px] text-slate-400">Optional</span>
+                    <span className="text-[11px] text-slate-400">Optional</span>
                   </div>
                   <Input
                     id="gstin"
@@ -597,7 +595,7 @@ export function SignUpForm() {
                     className={fieldErrors.gstin ? "border-red-500 focus-visible:ring-red-500" : ""}
                   />
                   {fieldErrors.gstin && (
-                    <p className="text-[11px] text-red-600">{fieldErrors.gstin}</p>
+                    <p className="text-[12px] text-red-600">{fieldErrors.gstin}</p>
                   )}
                 </div>
 
@@ -613,7 +611,7 @@ export function SignUpForm() {
                     required
                   />
                   {fieldErrors.company_address && (
-                    <p className="text-[11px] text-red-600">{fieldErrors.company_address}</p>
+                    <p className="text-[12px] text-red-600">{fieldErrors.company_address}</p>
                   )}
                 </div>
 
@@ -621,7 +619,7 @@ export function SignUpForm() {
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="additional_address">Additional Address</Label>
-                    <span className="text-[10px] text-slate-400">Optional</span>
+                    <span className="text-[11px] text-slate-400">Optional</span>
                   </div>
                   <Input
                     id="additional_address"
@@ -644,7 +642,7 @@ export function SignUpForm() {
                       required
                     />
                     {fieldErrors.city && (
-                      <p className="text-[11px] text-red-600">{fieldErrors.city}</p>
+                      <p className="text-[12px] text-red-600">{fieldErrors.city}</p>
                     )}
                   </div>
 
@@ -680,7 +678,7 @@ export function SignUpForm() {
                       required
                     />
                     {fieldErrors.pincode && (
-                      <p className="text-[11px] text-red-600">{fieldErrors.pincode}</p>
+                      <p className="text-[12px] text-red-600">{fieldErrors.pincode}</p>
                     )}
                   </div>
                 </div>

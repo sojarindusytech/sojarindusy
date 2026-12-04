@@ -1,21 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import toast from "react-hot-toast";
-import { Plus, Trash2, Search } from "lucide-react";
-import {
-  createManualInvoice,
-  updateInvoice,
-  getInvoiceFormData,
-  type InvoiceFormCustomer,
-  type InvoiceSkuHit,
-} from "@/actions/invoice";
+import { createManualInvoice, updateInvoice, getInvoiceFormData, type InvoiceFormCustomer } from "@/actions/invoice";
 import { computeInvoice, formatInvoiceNumber, financialYear, stateCodeOf, needsEwayBill, EWAY_BILL_PORTAL_URL, EWAY_BILL_THRESHOLD } from "@/lib/invoice";
 import { INDIAN_STATES } from "@/lib/indian-states";
+import { useFormData } from "@/lib/use-form-data";
 import type { CommercialQuote, Invoice } from "@/types/database.types";
-import { Highlight } from "@/components/common/Highlight";
-import { useSkuSearch } from "@/components/admin/useSkuSearch";
-import { SkuSearchStatus } from "@/components/admin/SkuSearchStatus";
+import { DocNumberField, DocSection, DocTotals, LineItemsEditor, blankLine, filledLines, toLinePayload, type LineRow } from "@/components/admin/documents/DocParts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,31 +15,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
-type FormData = Awaited<ReturnType<typeof getInvoiceFormData>>;
-
-interface Row {
-  key: number;
-  name: string;
-  sku: string;
-  description: string;
-  hsn: string;
-  quantity: string;
-  unitPrice: string;
-  discountPct: string;
-  /** "" = use the default rate */
-  gstRate: string;
-  /** Units that can still be sold (catalogue lines picked in this session); undefined = unknown. */
-  available?: number;
-}
-
 const CUSTOM = "__custom__";
-const inr = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const today = () => new Date().toISOString().slice(0, 10);
-
-let rowKey = 0;
-const blankRow = (over: Partial<Row> = {}): Row => ({
-  key: ++rowKey, name: "", sku: "", description: "", hsn: "", quantity: "1", unitPrice: "", discountPct: "", gstRate: "", ...over,
-});
 
 interface Props {
   onOpenChange: (open: boolean) => void;
@@ -71,7 +40,8 @@ export function InvoiceFormModal({ onOpenChange, onSaved, invoice, fromQuote }: 
         items: fromQuote.items,
       }
     : undefined);
-  const [data, setData] = useState<FormData | null>(null);
+  // Cached (prefetched by the invoices page), so the form opens filled.
+  const data = useFormData(getInvoiceFormData);
   const [pending, startTransition] = useTransition();
 
   const [customerId, setCustomerId] = useState<string>(seed?.user_id ?? CUSTOM);
@@ -85,13 +55,12 @@ export function InvoiceFormModal({ onOpenChange, onSaved, invoice, fromQuote }: 
   const [date, setDate] = useState(invoice?.invoice_date ?? today());
   const [po, setPo] = useState(seed?.po_number ?? "");
   const [gstEnabled, setGstEnabled] = useState(seed?.gst_enabled ?? true);
-  // When editing, the number is always editable and prefilled.
   const [manual, setManual] = useState(editing);
   const [manualNumber, setManualNumber] = useState(invoice?.invoice_number ?? "");
-  const [rows, setRows] = useState<Row[]>(() =>
+  const [rows, setRows] = useState<LineRow[]>(() =>
     seed
       ? seed.items.map((l) =>
-          blankRow({
+          blankLine({
             name: l.name, sku: l.sku ?? "", description: l.description ?? "", hsn: l.hsn ?? "",
             quantity: String(l.quantity), unitPrice: String(l.unitPrice),
             discountPct: l.discountPct ? String(l.discountPct) : "",
@@ -99,26 +68,20 @@ export function InvoiceFormModal({ onOpenChange, onSaved, invoice, fromQuote }: 
             gstRate: seed.gst_enabled ? String(l.gstRate) : "",
           })
         )
-      : [blankRow()]
+      : [blankLine()]
   );
 
-  const [skuQuery, setSkuQuery] = useState("");
+  // A new invoice takes GST and place of supply from Sales Settings once they are here
+  // (at once when cached). Done during render so there is no empty first paint.
+  const [applied, setApplied] = useState(false);
+  if (data && !applied) {
+    setApplied(true);
+    if (!editing && !fromQuote && data.settings) {
+      setGstEnabled(data.settings.gst_billing_enabled ?? true);
+      setSupply(`${data.settings.state_code}-${data.settings.state_name}`);
+    }
+  }
 
-  // The parent mounts this form only while open, so state starts fresh each time.
-  useEffect(() => {
-    let cancelled = false;
-    getInvoiceFormData().then((d) => {
-      if (cancelled) return;
-      setData(d);
-      if (editing || fromQuote) return;
-      setGstEnabled(d.settings?.gst_billing_enabled ?? true);
-      setSupply(d.settings ? `${d.settings.state_code}-${d.settings.state_name}` : "");
-    });
-    return () => { cancelled = true; };
-  }, [editing, fromQuote]);
-
-
-  const { hits: visibleHits, loading: skuLoading } = useSkuSearch(skuQuery);
   const settings = data?.settings;
   // A new invoice takes its GST default from Sales Settings: don't let it be saved before that has loaded.
   const ready = editing || data !== null;
@@ -133,44 +96,22 @@ export function InvoiceFormModal({ onOpenChange, onSaved, invoice, fromQuote }: 
     if (c.place_of_supply) setSupply(c.place_of_supply);
   };
 
-  const addSku = (hit: InvoiceSkuHit) => {
-    setRows((rs) => {
-      const row = blankRow({
-        name: hit.sku, sku: hit.sku, description: hit.title, hsn: hit.hsn_code ?? "",
-        unitPrice: String(hit.list_price), gstRate: hit.gst_rate === null ? "" : String(hit.gst_rate),
-        available: hit.available,
-      });
-      // Replace a still-empty first row instead of leaving it dangling.
-      return rs.length === 1 && !rs[0].name && !rs[0].unitPrice ? [row] : [...rs, row];
-    });
-    setSkuQuery("");
-  };
-
-  const patchRow = (key: number, patch: Partial<Row>) =>
-    setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
-
+  const filled = filledLines(rows);
   const computed = useMemo(
     () =>
       computeInvoice({
-        items: rows.filter((r) => r.name.trim()).map((r) => ({
-          name: r.name, quantity: Number(r.quantity), unitPrice: Number(r.unitPrice),
-          discountPct: Number(r.discountPct) || 0, gstRate: r.gstRate === "" ? null : Number(r.gstRate),
-        })),
+        items: filled.map(toLinePayload),
         gstEnabled,
         defaultGstRate: defaultRate,
         sellerStateCode: settings?.state_code,
         placeOfSupplyStateCode: stateCodeOf(supply),
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [rows, gstEnabled, defaultRate, settings?.state_code, supply]
   );
 
   const autoPreview = settings
-    ? formatInvoiceNumber(
-        settings.invoice_prefix,
-        financialYear(),
-        settings.invoice_fy === financialYear() ? settings.invoice_next_number : 1,
-        settings.invoice_pad
-      )
+    ? formatInvoiceNumber(settings.invoice_prefix, financialYear(), settings.invoice_fy === financialYear() ? settings.invoice_next_number : 1, settings.invoice_pad)
     : "";
 
   const submit = () =>
@@ -184,11 +125,7 @@ export function InvoiceFormModal({ onOpenChange, onSaved, invoice, fromQuote }: 
         poNumber: po,
         gstEnabled,
         manualNumber: manual ? manualNumber : null,
-        lines: rows.filter((r) => r.name.trim()).map((r) => ({
-          name: r.name, sku: r.sku || null, description: r.description || null, hsn: r.hsn || null,
-          quantity: Number(r.quantity), unitPrice: Number(r.unitPrice), discountPct: Number(r.discountPct) || 0,
-          gstRate: r.gstRate === "" ? null : Number(r.gstRate),
-        })),
+        lines: filled.map(toLinePayload),
       };
       const res = invoice ? await updateInvoice(invoice.id, payload) : await createManualInvoice(payload);
       if (res.success) {
@@ -219,11 +156,9 @@ export function InvoiceFormModal({ onOpenChange, onSaved, invoice, fromQuote }: 
         </DialogHeader>
 
         <div className="grid md:grid-cols-2 gap-5">
-          {/* Customer */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Bill To</h3>
+          <DocSection title="Bill To">
             <Select value={customerId} onValueChange={(v) => (v === CUSTOM ? setCustomerId(CUSTOM) : pickCustomer(v))}>
-              <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Select customer" /></SelectTrigger>
+              <SelectTrigger className="h-9 text-xs"><SelectValue placeholder={data ? "Select customer" : "Loading customers…"} /></SelectTrigger>
               <SelectContent className="bg-white max-h-64">
                 <SelectItem value={CUSTOM} className="text-xs italic">Enter details manually</SelectItem>
                 {data?.customers.map((c) => (
@@ -237,11 +172,9 @@ export function InvoiceFormModal({ onOpenChange, onSaved, invoice, fromQuote }: 
               <Input placeholder="Contact no." value={contact} onChange={(e) => setContact(e.target.value)} className="h-9 text-xs" />
               <Input placeholder="GSTIN" value={gstin} onChange={(e) => setGstin(e.target.value)} className="h-9 text-xs uppercase" />
             </div>
-          </div>
+          </DocSection>
 
-          {/* Invoice details */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Invoice Details</h3>
+          <DocSection title="Invoice Details">
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1.5">
                 <Label>Date</Label>
@@ -267,110 +200,29 @@ export function InvoiceFormModal({ onOpenChange, onSaved, invoice, fromQuote }: 
               <input type="checkbox" checked={gstEnabled} disabled={!ready} onChange={(e) => setGstEnabled(e.target.checked)} className="h-4 w-4 accent-[#024AE5]" />
               Bill with GST {gstEnabled && !computed.intraState ? <span className="font-normal text-slate-500">(inter-state: IGST)</span> : null}
             </label>
-            <div className="space-y-1.5">
-              {editing ? (
-                <Label>Invoice number</Label>
-              ) : (
-                <label className="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
-                  <input type="checkbox" checked={manual} onChange={(e) => setManual(e.target.checked)} className="h-4 w-4 accent-[#024AE5]" />
-                  Enter invoice number manually
-                </label>
-              )}
-              {manual ? (
-                <Input placeholder="e.g. SI/INV/25-26/04" value={manualNumber} onChange={(e) => setManualNumber(e.target.value)} className="h-9 text-xs font-mono" />
-              ) : (
-                <p className="text-[11px] text-slate-500">Next number: <span className="font-mono font-bold text-slate-800">{autoPreview || "…"}</span></p>
-              )}
-            </div>
-          </div>
+            <DocNumberField
+              label="invoice number"
+              manual={manual}
+              onManualChange={setManual}
+              value={manualNumber}
+              onValueChange={setManualNumber}
+              preview={autoPreview}
+              placeholder="e.g. SI/INV/25-26/04"
+              alwaysManual={editing}
+            />
+          </DocSection>
         </div>
 
-        {/* Items */}
-        <div className="space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Items</h3>
-            <div className="relative sm:w-80">
-              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-              <Input placeholder="Search SKU to add..." value={skuQuery} onChange={(e) => setSkuQuery(e.target.value)} className="pl-8 h-9 text-xs" />
-              {skuQuery.trim() && (
-                <div className="absolute z-10 mt-1 w-full max-h-56 overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg">
-                  {(skuLoading || visibleHits.length === 0) && <SkuSearchStatus loading={skuLoading} />}
-                  {visibleHits.map((h) => (
-                    <button key={h.sku} type="button" onClick={() => addSku(h)} className="w-full text-left px-3 py-2 hover:bg-blue-50 text-xs">
-                      <span className="font-bold text-slate-900"><Highlight text={h.sku} query={skuQuery} /></span>
-                      <span className="text-slate-500"> · {h.title} · {inr(h.list_price)}</span>
-                      <span className={h.available > 0 ? "text-emerald-700" : "text-rose-600"}> · {h.available} available</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+        <LineItemsEditor
+          rows={rows}
+          setRows={setRows}
+          amounts={computed.lines.map((l) => l.amount)}
+          gstEnabled={gstEnabled}
+          defaultRate={defaultRate}
+          showStock={settings?.invoice_reduces_stock !== false}
+        />
 
-          <div className="overflow-x-auto rounded-lg border border-slate-200">
-            <table className="w-full text-xs min-w-[860px]">
-              <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="text-left p-2">Item</th>
-                  <th className="p-2 w-28">HSN / SAC</th>
-                  <th className="p-2 w-20">Qty</th>
-                  <th className="p-2 w-28">Price</th>
-                  <th className="p-2 w-20">Disc %</th>
-                  <th className="p-2 w-20">GST %</th>
-                  <th className="text-right p-2 w-28">Amount</th>
-                  <th className="w-8" />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const line = computed.lines[rows.filter((x) => x.name.trim()).findIndex((x) => x.key === r.key)];
-                  return (
-                    <tr key={r.key} className="border-t border-slate-100 align-top">
-                      <td className="p-1.5">
-                        <Input placeholder="Item name / SKU" value={r.name} onChange={(e) => patchRow(r.key, { name: e.target.value })} className="h-8 text-xs" />
-                        <Input placeholder="Description (optional)" value={r.description} onChange={(e) => patchRow(r.key, { description: e.target.value })} className="h-7 text-[11px] mt-1 text-slate-500" />
-                      </td>
-                      <td className="p-1.5"><Input placeholder="HSN / SAC" value={r.hsn} onChange={(e) => patchRow(r.key, { hsn: e.target.value })} className="h-8 text-xs font-mono" /></td>
-                      <td className="p-1.5">
-                        <Input type="number" min={0} value={r.quantity} onChange={(e) => patchRow(r.key, { quantity: e.target.value })} className="h-8 text-xs" />
-                        {settings?.invoice_reduces_stock !== false && r.sku && r.available !== undefined && Number(r.quantity) > r.available ? (
-                          <p className="text-[10px] text-rose-600 mt-0.5 leading-tight">Only {r.available} available</p>
-                        ) : null}
-                      </td>
-                      <td className="p-1.5"><Input type="number" min={0} step="0.01" value={r.unitPrice} onChange={(e) => patchRow(r.key, { unitPrice: e.target.value })} className="h-8 text-xs" /></td>
-                      <td className="p-1.5"><Input type="number" min={0} max={100} step="0.01" value={r.discountPct} onChange={(e) => patchRow(r.key, { discountPct: e.target.value })} className="h-8 text-xs" /></td>
-                      <td className="p-1.5"><Input type="number" min={0} max={100} step="0.01" placeholder={String(defaultRate)} disabled={!gstEnabled} value={r.gstRate} onChange={(e) => patchRow(r.key, { gstRate: e.target.value })} className="h-8 text-xs" /></td>
-                      <td className="p-1.5 text-right font-semibold text-slate-900 pt-3">{line ? inr(line.amount) : "—"}</td>
-                      <td className="p-1.5 pt-2">
-                        <button type="button" aria-label="Remove item" disabled={rows.length === 1} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} className="text-slate-400 hover:text-red-600 disabled:opacity-30">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => setRows((rs) => [...rs, blankRow()])}>
-            <Plus className="h-3.5 w-3.5" /> Add custom line
-          </Button>
-        </div>
-
-        {/* Totals */}
-        <div className="ml-auto w-full sm:w-72 space-y-1 text-xs">
-          <div className="flex justify-between"><span className="text-slate-500">Taxable amount</span><span>{inr(t.taxableTotal)}</span></div>
-          {gstEnabled && (computed.intraState ? (
-            <>
-              <div className="flex justify-between"><span className="text-slate-500">CGST</span><span>{inr(t.cgstTotal)}</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">SGST</span><span>{inr(t.sgstTotal)}</span></div>
-            </>
-          ) : (
-            <div className="flex justify-between"><span className="text-slate-500">IGST</span><span>{inr(t.igstTotal)}</span></div>
-          ))}
-          <div className="flex justify-between"><span className="text-slate-500">Round off</span><span>{inr(t.roundOff)}</span></div>
-          <div className="flex justify-between border-t border-slate-200 pt-1.5 text-sm font-bold text-slate-900"><span>Total</span><span>{inr(t.total)}</span></div>
-        </div>
+        <DocTotals totals={t} intraState={computed.intraState} gstEnabled={gstEnabled} className="ml-auto" />
 
         {needsEwayBill(t.total) && (
           <div role="alert" className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">

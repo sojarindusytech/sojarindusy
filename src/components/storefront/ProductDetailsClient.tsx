@@ -560,6 +560,7 @@ export function ProductDetailsClient({
                 <React.Fragment key={cat.id}>
                   <Link
                     href={`/products/${fullCategoryPath}`}
+                    data-skeleton={idx === breadcrumb.length - 1 ? "products" : "categories"}
                     className="hover:text-[#024AE5]"
                   >
                     {cat.name}
@@ -573,6 +574,7 @@ export function ProductDetailsClient({
               <>
                 <Link
                   href={`/products/${category.slug}`}
+                  data-skeleton="products"
                   className="hover:text-[#024AE5]"
                 >
                   {category.name}
@@ -599,7 +601,7 @@ export function ProductDetailsClient({
                 <div className="absolute top-4 left-4">
                   <Badge
                     variant="blue"
-                    className="rounded bg-[#024AE5] text-white hover:bg-[#024AE5] px-3 py-1 text-[10px] font-bold uppercase tracking-wider"
+                    className="rounded bg-[#024AE5] text-white hover:bg-[#024AE5] px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
                   >
                     {badgeText}
                   </Badge>
@@ -629,7 +631,7 @@ export function ProductDetailsClient({
                   </div>
                   <span
                     className={cn(
-                      "text-[10px] font-medium text-center",
+                      "text-[11px] font-medium text-center",
                       activeImageIdx === idx
                         ? "text-[#024AE5]"
                         : "text-slate-500"
@@ -681,7 +683,7 @@ export function ProductDetailsClient({
                     <Download className="w-4 h-4 text-[#024AE5]" />
                     <span>Download Data Sheet</span>
                     {activeAttributeId === "all" && documents.length > 1 && (
-                      <Badge className="ml-1 px-1.5 py-0 text-[10px] bg-[#024AE5]/10 text-[#024AE5] border-0">
+                      <Badge className="ml-1 px-1.5 py-0 text-[11px] bg-[#024AE5]/10 text-[#024AE5] border-0">
                         {documents.length}
                       </Badge>
                     )}
@@ -810,14 +812,14 @@ export function ProductDetailsClient({
                             variant="ghost"
                             size="sm"
                             onClick={handleResetFilters}
-                            className="h-8 px-2.5 text-[11px] text-[#024AE5] hover:text-[#024AE5] hover:bg-blue-50 font-semibold gap-1.5 cursor-pointer whitespace-nowrap"
+                            className="h-8 px-2.5 text-[12px] text-[#024AE5] hover:text-[#024AE5] hover:bg-blue-50 font-semibold gap-1.5 cursor-pointer whitespace-nowrap"
                             title="Reset all filters"
                           >
                             <RotateCcw className="h-3 w-3" />
                             <span>Reset</span>
                           </Button>
                         ) : (
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider pl-1 whitespace-nowrap">
+                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider pl-1 whitespace-nowrap">
                             Filters
                           </span>
                         )}
@@ -991,7 +993,7 @@ export function ProductDetailsClient({
                     </tr>
 
                     {/* Row 2: Main Column Headers */}
-                    <tr className="bg-[#0F172A] text-white text-[10px] uppercase font-bold tracking-wider">
+                    <tr className="bg-[#0F172A] text-white text-[11px] uppercase font-bold tracking-wider">
                       {/* CODE / SKU */}
                       <th
                         onClick={() => handleSortClick("sku")}
@@ -1245,7 +1247,7 @@ export function ProductDetailsClient({
                               </td>
                             )}
                             <td className="px-3 py-3 text-center whitespace-nowrap">
-                              <span className="inline-flex items-center justify-center px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded whitespace-nowrap">
+                              <span className="inline-flex items-center justify-center px-2.5 py-0.5 text-[12px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded whitespace-nowrap">
                                 In Stock
                               </span>
                             </td>
@@ -1270,7 +1272,7 @@ export function ProductDetailsClient({
                                 </div>
                                 {v.min_order_quantity && v.min_order_quantity > 0 ? (
                                   <span
-                                    className="text-[10px] text-slate-400 font-medium whitespace-nowrap"
+                                    className="text-[11px] text-slate-400 font-medium whitespace-nowrap"
                                     title="Minimum order quantity"
                                   >
                                     Min: {v.min_order_quantity}
@@ -1281,7 +1283,7 @@ export function ProductDetailsClient({
                                 {canViewPrices && exceedsStock ? (
                                   <span
                                     role="status"
-                                    className="block max-w-[200px] text-center text-[10px] font-medium leading-tight text-amber-700 whitespace-normal"
+                                    className="block max-w-[200px] text-center text-[11px] font-medium leading-tight text-amber-700 whitespace-normal"
                                   >
                                     Only {availableStock} units are currently in stock. Any
                                     additional quantity ordered will take approximately 1 month to
@@ -1502,7 +1504,7 @@ export function ProductDetailsClient({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-900 truncate">{doc.name}</p>
-                    <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                    <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
                       <span className="uppercase font-semibold">{doc.file_type}</span>
                       {doc.file_size && <span>&bull; {doc.file_size}</span>}
                       {doc.attribute_name && (

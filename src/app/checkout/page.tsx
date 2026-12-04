@@ -6,6 +6,7 @@ import { createCustomerOrder } from "@/actions/order";
 import { getCurrentUserProfile } from "@/actions/auth";
 import { Profile } from "@/types/database.types";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,7 +33,7 @@ import { formatInr } from "@/lib/pricing";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, gstAmount, totalAmount, clearCart, applyPriceChanges } = useCart();
+  const { items, isLoaded, subtotal, gstAmount, totalAmount, clearCart, applyPriceChanges } = useCart();
   // One id per checkout attempt. A double click, refresh-and-resubmit or
   // network retry reuses it, and the server returns the same order instead of
   // creating a second one. It is renewed only after an order is placed.
@@ -59,9 +60,12 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     async function loadUser() {
+      let redirecting = false;
       try {
         const { user, profile: userProfile } = await getCurrentUserProfile();
         if (!user) {
+          // Keep the skeleton up while leaving, instead of flashing the checkout form.
+          redirecting = true;
           router.push(`/login?redirect=${encodeURIComponent("/checkout")}`);
           return;
         }
@@ -75,7 +79,7 @@ export default function CheckoutPage() {
       } catch (err) {
         console.error("Error loading profile for checkout:", err);
       } finally {
-        setIsLoadingProfile(false);
+        if (!redirecting) setIsLoadingProfile(false);
       }
     }
     loadUser();
@@ -146,10 +150,55 @@ export default function CheckoutPage() {
     toast.error(result.error || "We couldn't place your order. Please try again.");
   };
 
-  if (isLoadingProfile) {
+  // Same layout as the page below, so nothing jumps when it fills in. Also covers the first
+  // render before the saved cart is read, which would otherwise flash "Your Cart is Empty".
+  if (isLoadingProfile || !isLoaded) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 text-[#024AE5] animate-spin" />
+      <div className="min-h-screen bg-slate-50/50 py-8 px-4 sm:px-6" role="status" aria-label="Loading checkout">
+        <div className="container mx-auto max-w-5xl" aria-hidden="true">
+          <div className="flex h-4 items-center mb-6"><Skeleton className="h-3 w-28" /></div>
+          <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
+            <div className="space-y-2">
+              <Skeleton className="h-8 sm:h-9 w-72 max-w-[70vw]" />
+              <Skeleton className="h-3 w-80 max-w-[80vw] bg-slate-100" />
+            </div>
+            <Skeleton className="hidden sm:block h-7 w-36 rounded-full bg-emerald-50" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-7 space-y-6">
+              {[4, 3].map((rows, i) => (
+                <div key={i} className="p-5 border border-slate-200 bg-white rounded-xl space-y-3">
+                  <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <Skeleton className="h-4 w-4" />
+                    <Skeleton className="h-4 w-48" />
+                  </div>
+                  {Array.from({ length: rows }).map((_, r) => (
+                    <Skeleton key={r} className={`h-9 ${r % 2 ? "w-full" : "w-5/6"} bg-slate-100`} />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="lg:col-span-5">
+              <div className="p-5 border border-slate-200 bg-white rounded-xl space-y-4">
+                <Skeleton className="h-4 w-36" />
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="flex gap-3">
+                    <Skeleton className="h-12 w-12 rounded-lg bg-slate-100" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-3 w-3/4" />
+                      <Skeleton className="h-3 w-1/3 bg-slate-100" />
+                    </div>
+                  </div>
+                ))}
+                <div className="space-y-2 border-t border-slate-100 pt-4">
+                  {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-3 w-full bg-slate-100" />)}
+                  <Skeleton className="h-5 w-full" />
+                </div>
+                <Skeleton className="h-10 w-full rounded-lg bg-blue-100/70" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -225,7 +274,7 @@ export default function CheckoutPage() {
                   </h3>
                 </div>
                 {profile?.gstin && (
-                  <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
+                  <span className="text-[11px] font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
                     GSTIN: {profile.gstin}
                   </span>
                 )}
@@ -233,13 +282,13 @@ export default function CheckoutPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Company Name</span>
+                  <span className="text-slate-400 block text-[12px]">Company Name</span>
                   <span className="font-semibold text-slate-800">
                     {profile?.company_name || "Industrial Client"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Authorized Contact</span>
+                  <span className="text-slate-400 block text-[12px]">Authorized Contact</span>
                   <span className="font-semibold text-slate-800">
                     {profile ? `${profile.title} ${profile.first_name} ${profile.last_name}` : "Purchasing Agent"}
                   </span>
@@ -322,10 +371,10 @@ export default function CheckoutPage() {
                   <div key={item.variantId} className="pt-3 first:pt-0 flex justify-between gap-3 text-xs">
                     <div className="min-w-0">
                       <p className="font-bold text-slate-900 truncate">{item.title}</p>
-                      <p className="font-mono text-[11px] font-semibold text-[#024AE5] mt-0.5">
+                      <p className="font-mono text-[12px] font-semibold text-[#024AE5] mt-0.5">
                         {item.sku}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-[12px] text-slate-500 mt-0.5">
                         Qty: <span className="font-bold text-slate-700">{item.quantity} units</span> × ₹{item.unitPrice.toFixed(2)}
                       </p>
                     </div>
@@ -364,14 +413,14 @@ export default function CheckoutPage() {
                   <div className="flex items-center justify-between text-slate-600">
                     <span>
                       {isEstimate ? "GST (estimated at 18%)" : gstLabel(serverTotals.gstMode)}
-                      {totals.discount > 0 && <span className="block text-[10px] text-slate-400">on {formatInr(totals.taxable)}</span>}
+                      {totals.discount > 0 && <span className="block text-[11px] text-slate-400">on {formatInr(totals.taxable)}</span>}
                     </span>
                     <span className="font-mono font-medium">{formatInr(totals.gst)}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between text-slate-600">
                   <span>Shipping & Factory Handling</span>
-                  <span className="font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[10px]">
+                  <span className="font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[11px]">
                     To Be Billed / Freight Collect
                   </span>
                 </div>
@@ -405,7 +454,7 @@ export default function CheckoutPage() {
                 )}
               </Button>
 
-              <p className="text-[10px] text-slate-400 text-center leading-relaxed">
+              <p className="text-[11px] text-slate-400 text-center leading-relaxed">
                 By placing this order, you authorize Sojar Solutions to process and allocate inventory as per B2B procurement terms.
               </p>
             </Card>

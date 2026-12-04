@@ -134,7 +134,7 @@ export function AdjustStockModal({
               </DialogDescription>
             </div>
             <div className="text-right">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block leading-tight">Current Stock</span>
+              <span className="text-[11px] uppercase font-semibold text-slate-400 block leading-tight">Current Stock</span>
               <span className="text-base font-bold text-slate-800 leading-tight">{currentStock} Units</span>
             </div>
           </div>
@@ -210,7 +210,7 @@ export function AdjustStockModal({
             {/* Live Preview Box */}
             <div className="bg-slate-50 border border-slate-200/80 rounded-lg h-9 px-3 flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-slate-400">Result:</span>
+                <span className="text-[12px] text-slate-400">Result:</span>
                 <div className="font-mono font-bold text-slate-800 flex items-center gap-1.5">
                   <span className="text-slate-500">{currentStock}</span>
                   <span className="text-slate-300">&rarr;</span>
@@ -219,17 +219,17 @@ export function AdjustStockModal({
               </div>
               <div>
                 {delta > 0 ? (
-                  <span className="inline-flex items-center gap-0.5 font-bold font-mono text-[#3C8B4F] text-[11px] bg-emerald-50 px-1.5 py-0.5 rounded">
+                  <span className="inline-flex items-center gap-0.5 font-bold font-mono text-[#3C8B4F] text-[12px] bg-emerald-50 px-1.5 py-0.5 rounded">
                     <TrendingUp className="h-3 w-3" />
                     +{delta}
                   </span>
                 ) : delta < 0 ? (
-                  <span className="inline-flex items-center gap-0.5 font-bold font-mono text-rose-600 text-[11px] bg-rose-50 px-1.5 py-0.5 rounded">
+                  <span className="inline-flex items-center gap-0.5 font-bold font-mono text-rose-600 text-[12px] bg-rose-50 px-1.5 py-0.5 rounded">
                     <TrendingDown className="h-3 w-3" />
                     {delta}
                   </span>
                 ) : (
-                  <span className="font-mono text-slate-400 font-bold text-[11px]">0</span>
+                  <span className="font-mono text-slate-400 font-bold text-[12px]">0</span>
                 )}
               </div>
             </div>
@@ -255,7 +255,7 @@ export function AdjustStockModal({
 
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-700">
-                Reference / PO # <span className="text-[10px] text-slate-400 font-normal">(Optional)</span>
+                Reference / PO # <span className="text-[11px] text-slate-400 font-normal">(Optional)</span>
               </Label>
               <Input
                 placeholder="e.g. PO-2026-0819 or BATCH-44"
@@ -269,7 +269,7 @@ export function AdjustStockModal({
           {/* Row 3: Additional Notes */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-700">
-              Additional Notes <span className="text-[10px] text-slate-400 font-normal">(Optional)</span>
+              Additional Notes <span className="text-[11px] text-slate-400 font-normal">(Optional)</span>
             </Label>
             <Textarea
               placeholder="Explain any specifics regarding this count or adjustment..."
@@ -280,7 +280,7 @@ export function AdjustStockModal({
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="modal-actions flex justify-end gap-2 pt-2 border-t border-slate-100">
             <Button
               type="button"
               variant="outline"

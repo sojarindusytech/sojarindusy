@@ -808,7 +808,7 @@ export function ProductUploadClient({
           >
             <div
               className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition-all",
+                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold transition-all",
                 activeStep === 1
                   ? "bg-[#024AE5] text-white shadow-xs ring-4 ring-[#024AE5]/15"
                   : "bg-slate-100 text-slate-700"
@@ -817,10 +817,10 @@ export function ProductUploadClient({
               1
             </div>
             <div>
-              <div className={cn("text-[11px] font-bold", activeStep === 1 ? "text-slate-900" : "text-slate-500")}>
+              <div className={cn("text-[12px] font-bold", activeStep === 1 ? "text-slate-900" : "text-slate-500")}>
                 Product Family, Media & Documents
               </div>
-              <div className="text-[10px] text-slate-400">Overview, All Filter, Images & Datasheets</div>
+              <div className="text-[11px] text-slate-400">Overview, All Filter, Images & Datasheets</div>
             </div>
           </button>
 
@@ -834,7 +834,7 @@ export function ProductUploadClient({
           >
             <div
               className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition-all",
+                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold transition-all",
                 activeStep === 2
                   ? "bg-[#024AE5] text-white shadow-xs ring-4 ring-[#024AE5]/15"
                   : "bg-slate-100 text-slate-700"
@@ -843,10 +843,10 @@ export function ProductUploadClient({
               2
             </div>
             <div>
-              <div className={cn("text-[11px] font-bold", activeStep === 2 ? "text-slate-900" : "text-slate-500")}>
+              <div className={cn("text-[12px] font-bold", activeStep === 2 ? "text-slate-900" : "text-slate-500")}>
                 Attributes & CSV Variants Matrix
               </div>
-              <div className="text-[10px] text-slate-400">Series Descriptions & SKU Imports</div>
+              <div className="text-[11px] text-slate-400">Series Descriptions & SKU Imports</div>
             </div>
           </button>
         </div>
@@ -913,7 +913,7 @@ export function ProductUploadClient({
                         aria-invalid={seriesNo.trim() !== "" && (!Number.isFinite(Number(seriesNo)) || Number(seriesNo) < 0) ? true : undefined}
                         className="h-9 text-sm border-slate-200 font-medium placeholder:text-slate-400"
                       />
-                      <p id="product-series-help" className="text-[10px] text-slate-500 leading-snug">
+                      <p id="product-series-help" className="text-[11px] text-slate-500 leading-snug">
                         Shop order, like the brochure: lowest first. Blank = after numbered products.
                       </p>
                     </div>
@@ -924,7 +924,7 @@ export function ProductUploadClient({
                     <Label className="text-xs font-semibold text-slate-800">
                       Overview Description <span className="text-rose-500">*</span>
                     </Label>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[12px] text-slate-500">
                       Full specifications and geometry shown under the &quot;Overview&quot; tab on the product page
                     </p>
                     <textarea
@@ -942,7 +942,7 @@ export function ProductUploadClient({
                     <Label className="text-xs font-semibold text-slate-800">
                       Short Description (Attributes) <span className="text-rose-500">*</span>
                     </Label>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[12px] text-slate-500">
                       Brief summary shown on catalog cards and when the &quot;All&quot; filter is selected
                     </p>
                     <textarea
@@ -1024,11 +1024,11 @@ export function ProductUploadClient({
                                   Scope
                                 </Label>
                                 <div className="flex items-center gap-1.5">
-                                  <span className="inline-flex items-center text-[10px] font-medium text-[#024AE5] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded whitespace-nowrap">
+                                  <span className="inline-flex items-center text-[11px] font-medium text-[#024AE5] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded whitespace-nowrap">
                                     All Attributes
                                   </span>
                                   {img.file && (
-                                    <span className="inline-flex items-center text-[10px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded whitespace-nowrap">
+                                    <span className="inline-flex items-center text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded whitespace-nowrap">
                                       Pending
                                     </span>
                                   )}
@@ -1060,7 +1060,7 @@ export function ProductUploadClient({
                     <p className="text-xs font-semibold text-slate-700">
                       Select Images for Attributes
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WebP (Uploaded when you click Submit)</p>
+                    <p className="text-[12px] text-slate-400 mt-0.5">PNG, JPG, WebP (Uploaded when you click Submit)</p>
                   </div>
                 </CardContent>
               </Card>
@@ -1077,7 +1077,7 @@ export function ProductUploadClient({
                       Global datasheets available for all attributes. Attribute-specific datasheets can be uploaded in Step 2.
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full whitespace-nowrap">
                     {documents.filter((doc) => !doc.attribute_id || doc.attribute_id === "all").length}
                     &nbsp;{documents.filter((doc) => !doc.attribute_id || doc.attribute_id === "all").length === 1 ? "File" : "Files"}
                   </span>
@@ -1129,17 +1129,17 @@ export function ProductUploadClient({
 
                               {/* Inline meta pills */}
                               <div className="flex items-center gap-1.5 shrink-0">
-                                <span className="inline-flex items-center text-[10px] font-semibold uppercase tracking-wide text-slate-400 bg-slate-100 px-2 py-0.5 rounded whitespace-nowrap">
+                                <span className="inline-flex items-center text-[11px] font-semibold uppercase tracking-wide text-slate-400 bg-slate-100 px-2 py-0.5 rounded whitespace-nowrap">
                                   {doc.file_type}
                                 </span>
-                                <span className="inline-flex items-center text-[10px] font-medium text-slate-400 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded whitespace-nowrap">
+                                <span className="inline-flex items-center text-[11px] font-medium text-slate-400 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded whitespace-nowrap">
                                   {doc.file_size}
                                 </span>
-                                <span className="inline-flex items-center text-[10px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded whitespace-nowrap">
+                                <span className="inline-flex items-center text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded whitespace-nowrap">
                                   Global
                                 </span>
                                 {doc.file && (
-                                  <span className="inline-flex items-center text-[10px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded whitespace-nowrap">
+                                  <span className="inline-flex items-center text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded whitespace-nowrap">
                                     Pending
                                   </span>
                                 )}
@@ -1182,7 +1182,7 @@ export function ProductUploadClient({
                     <p className="text-xs font-semibold text-slate-700">
                       Select Technical Document for Attributes
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">PDF, Excel or Word documents (Uploaded on submit)</p>
+                    <p className="text-[12px] text-slate-400 mt-0.5">PDF, Excel or Word documents (Uploaded on submit)</p>
                   </div>
                 </CardContent>
               </Card>
@@ -1264,7 +1264,7 @@ export function ProductUploadClient({
                   <Sparkles className="h-4 w-4 text-[#024AE5]" />
                   Select Attributes / Series (e.g. HRC 45, 55, 65)
                 </CardTitle>
-                <p className="text-[10px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-400 mt-0.5">
                   Each attribute gets its own short description and SKU variant matrix.
                 </p>
               </div>
@@ -1343,12 +1343,12 @@ export function ProductUploadClient({
                           </Badge>
                         )}
                         {attrImages.length > 0 && (
-                          <Badge variant="outline" className="text-[11px] text-blue-700 bg-blue-50 border-blue-200 font-medium">
+                          <Badge variant="outline" className="text-[12px] text-blue-700 bg-blue-50 border-blue-200 font-medium">
                             <ImageIcon className="w-3 h-3 mr-1" /> {attrImages.length} {attrImages.length === 1 ? "Image" : "Images"}
                           </Badge>
                         )}
                         {attrDocs.length > 0 && (
-                          <Badge variant="outline" className="text-[11px] text-emerald-700 bg-emerald-50 border-emerald-200 font-medium">
+                          <Badge variant="outline" className="text-[12px] text-emerald-700 bg-emerald-50 border-emerald-200 font-medium">
                             <FileText className="w-3 h-3 mr-1" /> {attrDocs.length} {attrDocs.length === 1 ? "Datasheet" : "Datasheets"}
                           </Badge>
                         )}
@@ -1373,7 +1373,7 @@ export function ProductUploadClient({
                         <Label className="text-xs font-semibold text-slate-800">
                           Short Description for {upload.attributeName} Series
                         </Label>
-                        <span className="text-[11px] text-slate-500 font-normal">
+                        <span className="text-[12px] text-slate-500 font-normal">
                           Shown on product page when &quot;{upload.attributeName}&quot; is selected
                         </span>
                       </div>
@@ -1402,7 +1402,7 @@ export function ProductUploadClient({
                               {upload.attributeName} Series Image
                             </span>
                           </div>
-                          <span className="text-[11px] text-slate-500 font-normal">
+                          <span className="text-[12px] text-slate-500 font-normal">
                             Shown when series is clicked
                           </span>
                         </div>
@@ -1436,7 +1436,7 @@ export function ProductUploadClient({
                                     />
                                   </div>
                                   {img.file && (
-                                    <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 shrink-0">
+                                    <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-200 shrink-0">
                                       Ready to Upload
                                     </Badge>
                                   )}
@@ -1497,7 +1497,7 @@ export function ProductUploadClient({
                               {upload.attributeName} Technical Datasheet
                             </span>
                           </div>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[11px] text-slate-500">
                             Downloaded via &quot;Download Data Sheet&quot;
                           </span>
                         </div>
@@ -1530,12 +1530,12 @@ export function ProductUploadClient({
                                     />
                                   </div>
                                   {doc.file && (
-                                    <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 shrink-0">
+                                    <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-200 shrink-0">
                                       Ready to Upload
                                     </Badge>
                                   )}
                                   {doc.file_size && (
-                                    <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                                    <span className="text-[11px] font-mono text-slate-400 shrink-0">
                                       {doc.file_size}
                                     </span>
                                   )}
@@ -1611,7 +1611,7 @@ export function ProductUploadClient({
                               ? `Upload New CSV to Replace or Append ${upload.attributeName} SKUs`
                               : `Upload CSV SKU Matrix for ${upload.attributeName}`}
                           </p>
-                          <p className="text-[11px] text-slate-400 mt-1">
+                          <p className="text-[12px] text-slate-400 mt-1">
                             Accepts CSV files with headers: CODE/SKU, D, H, L, D2, Price, Stock...
                           </p>
                         </label>
@@ -1635,7 +1635,7 @@ export function ProductUploadClient({
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {upload.csvData.headers.map((header) => (
                               <div key={header} className="space-y-1">
-                                <Label className="text-[10px] font-semibold text-slate-600 truncate block">
+                                <Label className="text-[11px] font-semibold text-slate-600 truncate block">
                                   {header}
                                 </Label>
                                 <Select

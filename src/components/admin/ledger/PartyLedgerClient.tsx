@@ -68,23 +68,23 @@ export function PartyLedgerClient({ data, formData }: { data: PartyLedgerData; f
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Customers owe us</div>
+              <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Customers owe us</div>
               <div className="text-xl font-bold text-[#024AE5]">{inr(stats.receivable)}</div>
-              {stats.advances > 0 && <div className="text-[11px] text-slate-500 mt-0.5">Advances held: {inr(stats.advances)}</div>}
+              {stats.advances > 0 && <div className="text-[12px] text-slate-500 mt-0.5">Advances held: {inr(stats.advances)}</div>}
             </Card>
             <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Overdue</div>
+              <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Overdue</div>
               <div className="text-xl font-bold text-red-700">{inr(stats.overdue)}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Past each customer&apos;s credit days</div>
+              <div className="text-[12px] text-slate-500 mt-0.5">Past each customer&apos;s credit days</div>
             </Card>
             <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">We owe manufacturers</div>
+              <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">We owe manufacturers</div>
               <div className="text-xl font-bold text-amber-700">{inr(stats.payable)}</div>
             </Card>
             <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Paid to manufacturers ahead</div>
+              <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Paid to manufacturers ahead</div>
               <div className="text-xl font-bold text-slate-900">{inr(stats.paidAhead)}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Payments not yet matched by a bill</div>
+              <div className="text-[12px] text-slate-500 mt-0.5">Payments not yet matched by a bill</div>
             </Card>
           </div>
 
@@ -115,12 +115,12 @@ export function PartyLedgerClient({ data, formData }: { data: PartyLedgerData; f
               <Table className="min-w-[900px]">
                 <TableHeader>
                   <TableRow className="bg-slate-50/80 whitespace-nowrap">
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider">{tab === "customer" ? "Customer" : "Manufacturer"}</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Opening</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Debit</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Credit</TableHead>
-                    <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Closing</TableHead>
-                    {tab === "customer" && <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Overdue</TableHead>}
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider">{tab === "customer" ? "Customer" : "Manufacturer"}</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Opening</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Debit</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Credit</TableHead>
+                    <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Closing</TableHead>
+                    {tab === "customer" && <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Overdue</TableHead>}
                     <TableHead className="w-10" />
                   </TableRow>
                 </TableHeader>
@@ -138,7 +138,7 @@ export function PartyLedgerClient({ data, formData }: { data: PartyLedgerData; f
                       <TableRow key={r.party.id} className="cursor-pointer hover:bg-slate-50/60" onClick={() => router.push(`/admin/party-ledger/${r.party.id}?${qs}`)} {...pressable(() => router.push(`/admin/party-ledger/${r.party.id}?${qs}`), `Open statement for ${r.party.name}`)}>
                         <TableCell>
                           <div className="text-xs font-semibold text-slate-900">{r.party.name}</div>
-                          {r.party.gstin && <div className="text-[11px] font-mono text-slate-500">{r.party.gstin}</div>}
+                          {r.party.gstin && <div className="text-[12px] font-mono text-slate-500">{r.party.gstin}</div>}
                         </TableCell>
                         <TableCell className="text-xs text-right"><DrCr value={r.opening} /></TableCell>
                         <TableCell className="text-xs text-right tabular-nums">{r.debit ? amount(r.debit) : "—"}</TableCell>
@@ -159,7 +159,7 @@ export function PartyLedgerClient({ data, formData }: { data: PartyLedgerData; f
                     <TableRow className="bg-amber-50/40 cursor-pointer" onClick={() => router.push(`/admin/party-ledger/unlinked?${qs}`)} {...pressable(() => router.push(`/admin/party-ledger/unlinked?${qs}`), "Open documents without a customer")}>
                       <TableCell>
                         <div className="text-xs font-semibold text-amber-900">Documents without a customer</div>
-                        <div className="text-[11px] text-amber-800">Invoices or receipts that are not linked to a customer account</div>
+                        <div className="text-[12px] text-amber-800">Invoices or receipts that are not linked to a customer account</div>
                       </TableCell>
                       <TableCell className="text-xs text-right"><DrCr value={data.unlinked.opening} /></TableCell>
                       <TableCell className="text-xs text-right tabular-nums">{amount(data.unlinked.debit)}</TableCell>
@@ -174,7 +174,7 @@ export function PartyLedgerClient({ data, formData }: { data: PartyLedgerData; f
             </div>
             <PaginationBar state={pager} noun={tab === "customer" ? "customers" : "manufacturers"} />
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[12px] text-slate-500">
             <strong>Dr</strong> = the party owes us. <strong>Cr</strong> = we owe the party (or they paid in advance). Click a row for the full statement.
           </p>
         </>

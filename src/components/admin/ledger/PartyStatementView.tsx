@@ -67,7 +67,7 @@ export function PartyStatementView({
             {admin ? party?.name ?? "Documents without a customer" : "Account Statement"}
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            {party && <Badge variant={isCustomer ? "blue" : "warning"} className="text-[10px]">{isCustomer ? "Customer" : "Manufacturer"}</Badge>}
+            {party && <Badge variant={isCustomer ? "blue" : "warning"} className="text-[11px]">{isCustomer ? "Customer" : "Manufacturer"}</Badge>}
             {party?.gstin && <span className="font-mono">GSTIN {party.gstin}</span>}
             {isCustomer && <span>Credit period {party!.credit_days} days</span>}
             {!admin && party && <span>{party.name}</span>}
@@ -97,13 +97,13 @@ export function PartyStatementView({
               ["Closing", <DrCr key="c" value={totals.closing} className="text-[#024AE5]" />],
             ].map(([label, value]) => (
               <Card key={label as string} className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">{label}</div>
+                <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">{label}</div>
                 <div className="text-lg font-bold text-slate-900">{value}</div>
               </Card>
             ))}
             {isCustomer && (
               <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl col-span-2 lg:col-span-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Overdue</div>
+                <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Overdue</div>
                 <div className={`text-lg font-bold ${statement.ageing?.overdue ? "text-red-700" : "text-slate-900"}`}>{inr(statement.ageing?.overdue ?? 0)}</div>
               </Card>
             )}
@@ -139,11 +139,11 @@ export function PartyStatementView({
                 <Table className="min-w-[640px]">
                   <TableHeader>
                     <TableRow className="bg-slate-50/80 whitespace-nowrap">
-                      <TableHead className="text-[11px] font-bold uppercase tracking-wider">Bill</TableHead>
-                      <TableHead className="text-[11px] font-bold uppercase tracking-wider">Date</TableHead>
-                      <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Total</TableHead>
-                      <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Balance due</TableHead>
-                      <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Days</TableHead>
+                      <TableHead className="text-[12px] font-bold uppercase tracking-wider">Bill</TableHead>
+                      <TableHead className="text-[12px] font-bold uppercase tracking-wider">Date</TableHead>
+                      <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Total</TableHead>
+                      <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Balance due</TableHead>
+                      <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Days</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -173,7 +173,7 @@ export function PartyStatementView({
                     )}
                   </TableBody>
                 </Table>
-                <p className="px-4 py-3 text-[11px] text-slate-500 border-t border-slate-100">
+                <p className="px-4 py-3 text-[12px] text-slate-500 border-t border-slate-100">
                   From Payments Received. Credit notes, opening balances and advances are not matched to bills here; the statement balance includes them.
                 </p>
               </div>
@@ -190,12 +190,12 @@ export function PartyStatementView({
                     ["Total due", statement.ageing?.due ?? 0],
                   ] as const).map(([label, value]) => (
                     <div key={label} className="rounded-lg border border-slate-200 p-3">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</div>
+                      <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500">{label}</div>
                       <div className="text-base font-bold text-slate-900 tabular-nums">{inr(value)}</div>
                     </div>
                   ))}
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[12px] text-slate-500">
                   As on {fmtDate(range.to)}. Payments and credit notes settle the oldest amounts first; what is left is grouped by how old it is.
                 </p>
               </div>

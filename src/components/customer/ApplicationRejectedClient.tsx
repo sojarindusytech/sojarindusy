@@ -48,7 +48,7 @@ export function ApplicationRejectedClient({ user, profile, supportEmail, support
               <XCircle className="h-6 w-6" />
             </div>
             <div className="space-y-0.5">
-              <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-900 border border-red-300">
+              <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-red-100 text-red-900 border border-red-300">
                 Application Not Approved
               </div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">{fullName}</h1>
@@ -70,15 +70,15 @@ export function ApplicationRejectedClient({ user, profile, supportEmail, support
             </div>
             <dl className="space-y-3 text-xs">
               <div>
-                <dt className="text-slate-400 text-[10px] uppercase font-bold">Company</dt>
+                <dt className="text-slate-400 text-[11px] uppercase font-bold">Company</dt>
                 <dd className="font-bold text-slate-900">{profile?.company_name || "-"}</dd>
               </div>
               <div>
-                <dt className="text-slate-400 text-[10px] uppercase font-bold">GSTIN</dt>
+                <dt className="text-slate-400 text-[11px] uppercase font-bold">GSTIN</dt>
                 <dd className="font-mono font-bold text-slate-900">{profile?.gstin || "Not provided"}</dd>
               </div>
               <div>
-                <dt className="text-slate-400 text-[10px] uppercase font-bold">Signed in as</dt>
+                <dt className="text-slate-400 text-[11px] uppercase font-bold">Signed in as</dt>
                 <dd className="font-semibold text-slate-800">{user.email}</dd>
               </div>
             </dl>

@@ -412,7 +412,7 @@ export function CategoryManagementClient({
         <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">
                 Total Categories
               </p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{totalCount}</h3>
@@ -421,14 +421,14 @@ export function CategoryManagementClient({
               <Layers className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">Hierarchical category taxonomy</p>
+          <p className="text-[12px] text-slate-500 mt-2">Hierarchical category taxonomy</p>
         </Card>
 
         {/* Root Categories */}
         <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">
                 Root Categories
               </p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{rootCount}</h3>
@@ -437,14 +437,14 @@ export function CategoryManagementClient({
               <Folder className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">Top-level primary branches</p>
+          <p className="text-[12px] text-slate-500 mt-2">Top-level primary branches</p>
         </Card>
 
         {/* Subcategories */}
         <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">
                 Subcategories
               </p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{subCount}</h3>
@@ -453,14 +453,14 @@ export function CategoryManagementClient({
               <Tag className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">Nested parent-child subtrees</p>
+          <p className="text-[12px] text-slate-500 mt-2">Nested parent-child subtrees</p>
         </Card>
 
         {/* Active Categories */}
         <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">
                 Active Categories
               </p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{activeCount}</h3>
@@ -469,7 +469,7 @@ export function CategoryManagementClient({
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">Published for product upload</p>
+          <p className="text-[12px] text-slate-500 mt-2">Published for product upload</p>
         </Card>
       </div>
 
@@ -533,7 +533,7 @@ export function CategoryManagementClient({
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs font-medium text-slate-700">URL Slug</Label>
-                  <span className="text-[10px] text-slate-400">Auto-generated</span>
+                  <span className="text-[11px] text-slate-400">Auto-generated</span>
                 </div>
                 <Input
                   name="slug"
@@ -575,7 +575,7 @@ export function CategoryManagementClient({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-slate-800 truncate">Image Attached</p>
-                      <p className="text-[10px] text-slate-400 font-mono truncate">{formValues.image_url}</p>
+                      <p className="text-[11px] text-slate-400 font-mono truncate">{formValues.image_url}</p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <Button
@@ -615,7 +615,7 @@ export function CategoryManagementClient({
                         <p className="text-xs font-medium text-slate-700">
                           Click to upload image <span className="text-slate-400 font-normal">(or drag & drop)</span>
                         </p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">1:1 square image recommended (PNG, JPG, WebP or SVG up to 5MB)</p>
+                        <p className="text-[11px] text-slate-400 mt-0.5">1:1 square image recommended (PNG, JPG, WebP or SVG up to 5MB)</p>
                       </>
                     )}
                   </div>
@@ -628,7 +628,7 @@ export function CategoryManagementClient({
                     value={formValues.image_url}
                     onChange={(e) => setFormValues((prev) => ({ ...prev, image_url: e.target.value }))}
                     placeholder="or enter public image URL..."
-                    className="h-7 text-[11px] border-slate-200 font-mono text-slate-600 placeholder:text-slate-400"
+                    className="h-7 text-[12px] border-slate-200 font-mono text-slate-600 placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -668,7 +668,7 @@ export function CategoryManagementClient({
                       })}
                   </SelectContent>
                 </Select>
-                <p className="text-[10px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-400 mt-0.5">
                   Select a parent to nest under, or "None" to create a root category.
                 </p>
               </div>
@@ -716,7 +716,7 @@ export function CategoryManagementClient({
               </div>
 
               {/* Form Buttons */}
-              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <div className="modal-actions flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
                 {editingId && (
                   <Button
                     type="button"
@@ -793,19 +793,19 @@ export function CategoryManagementClient({
             <Table className="min-w-[850px] w-full table-fixed">
               <TableHeader className="bg-slate-50/80 border-b border-slate-200">
               <TableRow className="hover:bg-transparent border-0">
-                <TableHead className="w-[45%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5">
+                <TableHead className="w-[45%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5">
                   Category Name & Hierarchy
                 </TableHead>
-                <TableHead className="w-[22%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5">
+                <TableHead className="w-[22%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5">
                   Slug
                 </TableHead>
-                <TableHead className="w-[11%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 text-center">
+                <TableHead className="w-[11%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 text-center">
                   Order
                 </TableHead>
-                <TableHead className="w-[11%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 text-center">
+                <TableHead className="w-[11%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 text-center">
                   Status
                 </TableHead>
-                <TableHead className="w-[11%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 text-right">
+                <TableHead className="w-[11%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 text-right">
                   Actions
                 </TableHead>
               </TableRow>
@@ -900,7 +900,7 @@ export function CategoryManagementClient({
                               {node.name}
                             </span>
                             {hasChildren && (
-                              <span className="text-[9px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
+                              <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
                                 {node.children.length} sub
                               </span>
                             )}
@@ -910,7 +910,7 @@ export function CategoryManagementClient({
 
                       {/* Slug */}
                       <TableCell className="py-2.5 px-3.5 truncate">
-                        <span className="text-[11px] font-mono text-slate-600 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200/60 truncate inline-block max-w-full">
+                        <span className="text-[12px] font-mono text-slate-600 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200/60 truncate inline-block max-w-full">
                           {node.slug}
                         </span>
                       </TableCell>
@@ -928,7 +928,7 @@ export function CategoryManagementClient({
                           disabled={togglingId === node.id}
                           aria-busy={togglingId === node.id || undefined}
                           className={cn(
-                            "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer transition-colors border disabled:cursor-wait disabled:opacity-70",
+                            "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[12px] font-medium cursor-pointer transition-colors border disabled:cursor-wait disabled:opacity-70",
                             node.is_active
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200/60 hover:bg-emerald-100"
                               : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200/60"

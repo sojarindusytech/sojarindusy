@@ -174,13 +174,13 @@ export function UpdateOrderTrackingModal({
           {/* Customer Summary Banner */}
           <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Client Account</span>
+              <span className="text-slate-400 block text-[11px] uppercase font-bold">Client Account</span>
               <span className="font-bold text-slate-800">
                 {order.customer_details?.company_name || "B2B Client"}
               </span>
             </div>
             <div className="text-right">
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Order Value</span>
+              <span className="text-slate-400 block text-[11px] uppercase font-bold">Order Value</span>
               <span className="font-mono font-bold text-slate-900">
                 ₹{order.total_amount?.toLocaleString("en-IN")}
               </span>
@@ -208,7 +208,7 @@ export function UpdateOrderTrackingModal({
               </SelectContent>
             </Select>
             {isFinalStatus(currentStatus) && (
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[12px] text-slate-500">
                 This order is {ORDER_STATUS_CONFIG[currentStatus]?.label.toLowerCase()} and can no longer change
                 status. You can still update its notes.
               </p>
@@ -222,11 +222,11 @@ export function UpdateOrderTrackingModal({
                 <RotateCcw className="h-4 w-4 text-purple-600" />
                 <span>Process Customer Return & Restock</span>
               </div>
-              <p className="text-[11px] text-purple-700 leading-relaxed">
+              <p className="text-[12px] text-purple-700 leading-relaxed">
                 Confirming return restores the remaining units across <strong>{order.items?.length || 0} line item(s)</strong> and records the stock change. Units already restored by credit notes are not added again.
               </p>
               <div className="space-y-1">
-                <Label className="text-[11px] font-semibold text-purple-900">
+                <Label className="text-[12px] font-semibold text-purple-900">
                   Return Reason / Quality Remark *
                 </Label>
                 <Input
@@ -241,7 +241,7 @@ export function UpdateOrderTrackingModal({
           )}
 
           {status === ORDER_STATUSES.SHIPPED && (
-            <div className="p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center gap-2 text-[11px] text-indigo-800">
+            <div className="p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center gap-2 text-[12px] text-indigo-800">
               <Truck className="h-4 w-4 text-indigo-600 shrink-0" />
               <span>
                 Shipping takes the goods out of stock and raises the GST Tax Invoice (the customer sees it once the order is delivered). Shipping is refused if the units are not on the shelf. Courier and tracking fields below are optional.
@@ -250,7 +250,7 @@ export function UpdateOrderTrackingModal({
           )}
 
           {status === ORDER_STATUSES.DELIVERED && (
-            <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2 text-[11px] text-emerald-800">
+            <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2 text-[12px] text-emerald-800">
               <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
               <span>
                 Marking as Delivered completes the order and makes the GST Tax Invoice visible to the customer. (If the order skipped Shipped, stock is taken out and the invoice raised now.)
@@ -269,7 +269,7 @@ export function UpdateOrderTrackingModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-semibold text-slate-600">Courier Partner</Label>
+                <Label className="text-[12px] font-semibold text-slate-600">Courier Partner</Label>
                 <Select value={courierPartner} onValueChange={handleCourierSelect}>
                   <SelectTrigger className="h-8 text-xs border-slate-200 bg-white shadow-none">
                     <SelectValue placeholder="Choose Carrier" />
@@ -286,7 +286,7 @@ export function UpdateOrderTrackingModal({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-semibold text-slate-600">AWB / Consignment #</Label>
+                <Label className="text-[12px] font-semibold text-slate-600">AWB / Consignment #</Label>
                 <Input
                   type="text"
                   placeholder="e.g. BD-982138942"
@@ -298,7 +298,7 @@ export function UpdateOrderTrackingModal({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-semibold text-slate-600">Live Tracking Link / URL</Label>
+              <Label className="text-[12px] font-semibold text-slate-600">Live Tracking Link / URL</Label>
               <Input
                 type="url"
                 placeholder="https://www.bluedart.com/tracking?track=..."
@@ -331,7 +331,7 @@ export function UpdateOrderTrackingModal({
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="modal-actions flex justify-end gap-2 pt-3 border-t border-slate-100">
             <Button
               type="button"
               variant="outline"

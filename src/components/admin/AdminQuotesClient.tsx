@@ -1,12 +1,14 @@
 "use client";
 
+import { DocumentViewer } from "@/components/common/DocumentViewer";
 import { Highlight } from "@/components/common/Highlight";
 import { PageTitle } from "@/components/common/PageTitle";
-import { pdfViewerSrc } from "@/lib/pdf-viewer";
 import React, { useEffect, useState } from "react";
 import { CommercialQuote, QuoteStatus, QuoteStatusHistoryEntry } from "@/types/database.types";
 import { QUOTE_STATUS_CONFIG } from "@/lib/constants";
-import { updateCommercialQuoteStatus, fetchCommercialQuotesList, getQuoteFormData, fetchQuoteStatusHistory, type QuoteFormData } from "@/actions/quote";
+import { updateCommercialQuoteStatus, fetchCommercialQuotesList, getQuoteFormData, fetchQuoteStatusHistory } from "@/actions/quote";
+import { getInvoiceFormData } from "@/actions/invoice";
+import { prefetchFormData } from "@/lib/use-form-data";
 import { QuoteFormModal } from "./QuoteFormModal";
 import { InvoiceFormModal } from "./InvoiceFormModal";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
+
 import {
   Select,
   SelectContent,
@@ -116,16 +118,12 @@ export function AdminQuotesClient({ initialQuotes, loadError = null }: AdminQuot
 
   // Create form + PDF preview
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  // Customers / open RFQs / defaults for the form, fetched ahead of the click so its dropdowns are ready on open.
-  const [formData, setFormData] = useState<QuoteFormData | null>(null);
+  // Warm the form data (customers, open RFQs, defaults) so the create modals open ready.
   useEffect(() => {
-    let cancelled = false;
-    getQuoteFormData().then((d) => { if (!cancelled) setFormData(d); });
-    return () => { cancelled = true; };
+    prefetchFormData(getQuoteFormData);
+    prefetchFormData(getInvoiceFormData);
   }, []);
   const [pdfQuote, setPdfQuote] = useState<CommercialQuote | null>(null);
-  // Id of the quote whose PDF has finished loading; the skeleton shows until it matches.
-  const [loadedPdfId, setLoadedPdfId] = useState<string | null>(null);
 
   // Search + date narrow everything; the status filter narrows only the table and cards.
   const searchedQuotes = quotes.filter((q) => {
@@ -374,11 +372,10 @@ ${note}` : note;
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex items-center gap-2 min-w-[190px]">
-              <Filter className="w-4 h-4 text-slate-400" />
               <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val)}>
-                <SelectTrigger className="border-slate-200 text-sm bg-white">
-                  <SelectValue placeholder="Filter by status" />
+                <SelectTrigger className="border-slate-200 text-sm bg-white gap-2 sm:w-56">
+                  <Filter className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                  <span className="flex-1 text-left"><SelectValue placeholder="Filter by status" /></span>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">All Statuses ({searchedQuotes.length})</SelectItem>
@@ -389,7 +386,6 @@ ${note}` : note;
                   <SelectItem value="expired">Expired ({countOf("expired")})</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
 
             <DateRangeFilter state={dates} />
 
@@ -487,7 +483,7 @@ ${note}` : note;
                           onValueChange={(v) => handleInlineStatus(quote, v as QuoteStatus)}
                         >
                           <SelectTrigger
-                            className={`h-7 w-[130px] text-[11px] font-medium px-2 py-0 ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.border}`}
+                            className={`h-7 w-[130px] text-[12px] font-medium px-2 py-0 ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.border}`}
                             aria-label={`Status of ${quote.quote_number}`}
                           >
                             <SelectValue />
@@ -499,7 +495,7 @@ ${note}` : note;
                           </SelectContent>
                         </Select>
                         {isPastValidity(quote) && (
-                          <span className="ml-1.5 text-[10px] font-semibold text-amber-700" title={`Valid until ${quote.valid_until}`}>
+                          <span className="ml-1.5 text-[11px] font-semibold text-amber-700" title={`Valid until ${quote.valid_until}`}>
                             Validity ended
                           </span>
                         )}
@@ -578,10 +574,10 @@ ${note}` : note;
                   <Table>
                     <TableHeader className="bg-slate-50">
                       <TableRow>
-                        <TableHead className="text-[11px]">When</TableHead>
-                        <TableHead className="text-[11px]">Change</TableHead>
-                        <TableHead className="text-[11px]">By</TableHead>
-                        <TableHead className="text-[11px]">Note</TableHead>
+                        <TableHead className="text-[12px]">When</TableHead>
+                        <TableHead className="text-[12px]">Change</TableHead>
+                        <TableHead className="text-[12px]">By</TableHead>
+                        <TableHead className="text-[12px]">Note</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -615,7 +611,7 @@ ${note}` : note;
                 </div>
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+              <div className="modal-actions pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
                 <Button
                   variant="outline"
                   size="sm"
@@ -679,7 +675,7 @@ ${note}` : note;
                       <TableRow key={idx}>
                         <TableCell className="py-2.5">
                           <div className="font-semibold text-xs text-slate-900">{item.name}</div>
-                          <div className="font-mono text-[10px] text-slate-400"><Highlight text={item.description || item.sku} query={searchQuery} /></div>
+                          <div className="font-mono text-[11px] text-slate-400"><Highlight text={item.description || item.sku} query={searchQuery} /></div>
                         </TableCell>
                         <TableCell className="text-center font-mono text-xs py-2.5">
                           {item.quantity}
@@ -732,12 +728,11 @@ ${note}` : note;
 
       {isCreateOpen && (
         <QuoteFormModal
-          data={formData}
           onOpenChange={setIsCreateOpen}
           onCreated={(quote) => {
             setIsCreateOpen(false);
             // The RFQ list and the next-number preview just changed.
-            getQuoteFormData().then(setFormData);
+            prefetchFormData(getQuoteFormData);
             setQuotes((prev) => [quote, ...prev]);
             setPdfQuote(quote);
           }}
@@ -753,42 +748,7 @@ ${note}` : note;
       )}
 
       {/* PDF preview: the same react-pdf render that Download saves */}
-      <Dialog open={!!pdfQuote} onOpenChange={(open) => !open && setPdfQuote(null)}>
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
-          <div className="flex items-start justify-between gap-3 pr-8">
-            <DialogHeader className="min-w-0">
-              <DialogTitle className="font-mono">{pdfQuote?.quote_number}</DialogTitle>
-              <DialogDescription>{pdfQuote?.company_name}</DialogDescription>
-            </DialogHeader>
-            <Button asChild size="sm" variant="outline" className="gap-1.5 shrink-0">
-              <a href={`/api/quotes/${pdfQuote?.id}/pdf?download=1`}>
-                <Download className="h-4 w-4" />
-                Download
-              </a>
-            </Button>
-          </div>
-          {pdfQuote && (
-            <div className="relative flex-1 min-h-0">
-              {loadedPdfId !== pdfQuote.id && (
-                <div className="absolute inset-0 z-10 rounded-lg border border-slate-200 bg-white p-6 space-y-5" aria-busy="true" aria-label="Loading quotation">
-                  <Skeleton className="h-14 w-28" />
-                  <Skeleton className="h-24" />
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton key={i} className="h-10 bg-slate-100" />
-                  ))}
-                </div>
-              )}
-              <iframe
-                key={pdfQuote.id}
-                title={`Quotation ${pdfQuote.quote_number}`}
-                src={pdfViewerSrc(`/api/quotes/${pdfQuote.id}/pdf`)}
-                onLoad={() => setLoadedPdfId(pdfQuote.id)}
-                className="h-full w-full rounded-lg border border-slate-200 bg-slate-50"
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <DocumentViewer doc={pdfQuote ? { key: pdfQuote.id, title: pdfQuote.quote_number, subtitle: pdfQuote.company_name, src: `/api/quotes/${pdfQuote.id}/pdf` } : null} onClose={() => setPdfQuote(null)} />
     </div>
   );
 }

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import toast from "react-hot-toast";
 import { createManualRfq } from "@/actions/rfq";
-import { getInvoiceFormData, type InvoiceFormCustomer } from "@/actions/invoice";
+import { getInvoiceFormData } from "@/actions/invoice";
+import { useFormData } from "@/lib/use-form-data";
+import { DocNumberField } from "@/components/admin/documents/DocParts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,7 +18,8 @@ const CUSTOM = "__custom__";
 /** Record an RFQ on a customer's behalf. The parent mounts it only while open. */
 export function RfqFormModal({ onOpenChange, onCreated }: { onOpenChange: (open: boolean) => void; onCreated: () => void }) {
   const [pending, startTransition] = useTransition();
-  const [customers, setCustomers] = useState<InvoiceFormCustomer[]>([]);
+  // Same cached customer list as the invoice form, so it is ready on open.
+  const customers = useFormData(getInvoiceFormData)?.customers ?? [];
   const [customerId, setCustomerId] = useState(CUSTOM);
   const [company, setCompany] = useState("");
   const [contact, setContact] = useState("");
@@ -28,12 +31,6 @@ export function RfqFormModal({ onOpenChange, onCreated }: { onOpenChange: (open:
   const [specs, setSpecs] = useState("");
   const [manual, setManual] = useState(false);
   const [manualNumber, setManualNumber] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-    getInvoiceFormData().then((d) => { if (!cancelled) setCustomers(d.customers); });
-    return () => { cancelled = true; };
-  }, []);
 
   const pick = (id: string) => {
     setCustomerId(id);
@@ -76,7 +73,7 @@ export function RfqFormModal({ onOpenChange, onCreated }: { onOpenChange: (open:
           <div className="sm:col-span-2 space-y-1.5">
             <Label>Customer</Label>
             <Select value={customerId} onValueChange={(v) => (v === CUSTOM ? setCustomerId(CUSTOM) : pick(v))}>
-              <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Loading customers…" /></SelectTrigger>
               <SelectContent className="bg-white max-h-64">
                 <SelectItem value={CUSTOM} className="text-xs italic">Walk-in / enter details manually</SelectItem>
                 {customers.map((c) => (
@@ -84,7 +81,7 @@ export function RfqFormModal({ onOpenChange, onCreated }: { onOpenChange: (open:
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-[11px] text-slate-500">A selected customer also sees this RFQ in their dashboard.</p>
+            <p className="text-[12px] text-slate-500">A selected customer also sees this RFQ in their dashboard.</p>
           </div>
           <div className="space-y-1.5">
             <Label>Company *</Label>
@@ -118,16 +115,8 @@ export function RfqFormModal({ onOpenChange, onCreated }: { onOpenChange: (open:
             <Label>Specifications</Label>
             <Textarea rows={3} value={specs} onChange={(e) => setSpecs(e.target.value)} className="text-xs" />
           </div>
-          <div className="sm:col-span-2 space-y-1.5">
-            <label className="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
-              <input type="checkbox" checked={manual} onChange={(e) => setManual(e.target.checked)} className="h-4 w-4 accent-[#024AE5]" />
-              Enter RFQ number manually
-            </label>
-            {manual ? (
-              <Input placeholder="e.g. SI/RFQ/25-26/04" value={manualNumber} onChange={(e) => setManualNumber(e.target.value)} className="h-9 text-xs font-mono" />
-            ) : (
-              <p className="text-[11px] text-slate-500">The next number from Sales Settings is assigned automatically.</p>
-            )}
+          <div className="sm:col-span-2">
+            <DocNumberField label="RFQ number" manual={manual} onManualChange={setManual} value={manualNumber} onValueChange={setManualNumber} preview={null} placeholder="e.g. SI/RFQ/25-26/04" />
           </div>
         </div>
 

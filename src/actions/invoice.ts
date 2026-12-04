@@ -277,11 +277,14 @@ export async function getInvoiceFormData(): Promise<{
   customers: InvoiceFormCustomer[];
 }> {
   await requireAdmin();
-  const settings = await loadSalesSettings();
-  const { data } = await (createAdminClient().from("profiles") as any)
-    .select("id, company_name, first_name, last_name, mobile, email, company_address, city, state, pincode, gstin")
-    .eq("role", "customer")
-    .order("company_name", { ascending: true });
+  // Settings and customers in parallel: the form opens on whichever is slower, not both.
+  const [settings, { data }] = await Promise.all([
+    loadSalesSettings(),
+    (createAdminClient().from("profiles") as any)
+      .select("id, company_name, first_name, last_name, mobile, email, company_address, city, state, pincode, gstin")
+      .eq("role", "customer")
+      .order("company_name", { ascending: true }),
+  ]);
 
   const customers: InvoiceFormCustomer[] = ((data as any[]) ?? []).map((p) => ({
     id: p.id,
@@ -628,12 +631,21 @@ export async function cancelInvoice(invoiceId: string): Promise<{ success: boole
     const ctx = await requireAdmin();
     const db = createAdminClient();
 
-    const { data: inv } = await (db.from("invoices") as any).select("id, status, stock_owner, invoice_number, total_amount").eq("id", invoiceId).maybeSingle();
+    const { data: inv } = await (db.from("invoices") as any).select("id, status, stock_owner, invoice_number, total_amount, order_id").eq("id", invoiceId).maybeSingle();
     if (!inv) return { success: false, error: "Invoice not found." };
     if (inv.status === "cancelled") return { success: true };
     if (inv.stock_owner === "order") {
-      // The order shipped these goods; cancelling the invoice would not bring them back.
-      return { success: false, error: "This invoice belongs to a shipped order. Process an order return or issue a credit note instead." };
+      // GST: an invoice for goods that were supplied is reversed with a credit note, never cancelled.
+      const { data: order } = inv.order_id
+        ? await (db.from("orders") as any).select("status").eq("id", inv.order_id).maybeSingle()
+        : { data: null };
+      return {
+        success: false,
+        error:
+          order?.status === "returned"
+            ? "This order was returned and its stock is already back. To reverse this invoice, issue a credit note against it for the full amount (stock is not added again)."
+            : "This invoice belongs to a shipped order. Process an order return or issue a credit note instead.",
+      };
     }
     const debitNotes = await liveDebitNoteNumbers(invoiceId);
     if (debitNotes.length > 0) return { success: false, error: invoiceHasDebitNotesMessage(debitNotes.join(", ")) };

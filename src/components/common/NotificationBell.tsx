@@ -268,7 +268,7 @@ export function NotificationBell({
         <Bell className="h-5 w-5" />
 
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#024AE5] px-1 text-[10px] font-bold text-white leading-none shadow-xs animate-in zoom-in-50">
+          <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#024AE5] px-1 text-[11px] font-bold text-white leading-none shadow-xs animate-in zoom-in-50">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -287,7 +287,7 @@ export function NotificationBell({
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-slate-900">Notifications</h3>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 text-[10px] font-bold bg-blue-100 text-[#024AE5] rounded-full">
+                <span className="px-2 py-0.5 text-[11px] font-bold bg-blue-100 text-[#024AE5] rounded-full">
                   {unreadCount} new
                 </span>
               )}
@@ -298,7 +298,7 @@ export function NotificationBell({
                 type="button"
                 onClick={handleMarkAllRead}
                 disabled={isPending}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-[#024AE5] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-slate-600 hover:text-[#024AE5] cursor-pointer transition-colors"
                 title="Mark all notifications as read"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
@@ -350,7 +350,7 @@ export function NotificationBell({
                     ? "No unread notifications"
                     : "No notifications yet"}
                 </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[12px] text-slate-400 mt-0.5">
                   {activeTab === "unread"
                     ? "You have reviewed all incoming updates."
                     : "All updates about orders, inventory, and status will appear here."}
@@ -388,17 +388,17 @@ export function NotificationBell({
                       >
                         {n.title}
                       </p>
-                      <span className="text-[10px] text-slate-400 shrink-0 font-medium">
+                      <span className="text-[11px] text-slate-400 shrink-0 font-medium">
                         {formatTimeAgo(n.created_at)}
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-relaxed">
+                    <p className="text-[12px] text-slate-600 line-clamp-2 mt-0.5 leading-relaxed">
                       {n.message}
                     </p>
 
                     {n.link && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#024AE5] mt-1 hover:underline">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#024AE5] mt-1 hover:underline">
                         <span>View Details</span>
                         <ExternalLink className="h-2.5 w-2.5" />
                       </span>
@@ -439,7 +439,7 @@ export function NotificationBell({
                 type="button"
                 onClick={handleClearRead}
                 disabled={isPending || readCount === 0}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
                 title="Remove the notifications you have already read"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
@@ -451,7 +451,7 @@ export function NotificationBell({
                 disabled={isPending}
                 aria-live="polite"
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-40",
+                  "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium transition-colors disabled:opacity-40",
                   confirmClearAll ? "bg-rose-600 text-white hover:bg-rose-700" : "text-rose-600 hover:bg-rose-50"
                 )}
                 title="Remove every notification from this list"

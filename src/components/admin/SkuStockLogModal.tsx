@@ -100,31 +100,31 @@ export function SkuStockLogModal({
   const getMovementBadge = (type: string) => {
     switch (type) {
       case "INITIAL_IMPORT":
-        return <Badge className="bg-blue-50 text-[#024AE5] border-blue-200 text-[10px] font-semibold">Initial Import</Badge>;
+        return <Badge className="bg-blue-50 text-[#024AE5] border-blue-200 text-[11px] font-semibold">Initial Import</Badge>;
       case "MANUAL_ADJUSTMENT":
-        return <Badge className="bg-purple-50 text-purple-700 border-purple-200 text-[10px] font-semibold">Manual Edit</Badge>;
+        return <Badge className="bg-purple-50 text-purple-700 border-purple-200 text-[11px] font-semibold">Manual Edit</Badge>;
       case "BULK_UPDATE":
-        return <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-[10px] font-semibold">Bulk Update</Badge>;
+        return <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-[11px] font-semibold">Bulk Update</Badge>;
       case "ORDER_RESERVATION":
-        return <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-[10px] font-semibold">Order Reserved</Badge>;
+        return <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-[11px] font-semibold">Order Reserved</Badge>;
       case "ORDER_FULFILLED":
-        return <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-semibold">Order Shipped</Badge>;
+        return <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px] font-semibold">Order Shipped</Badge>;
       case "ORDER_CANCELLED":
-        return <Badge className="bg-slate-100 text-slate-700 border-slate-200 text-[10px] font-semibold">Reservation Released</Badge>;
+        return <Badge className="bg-slate-100 text-slate-700 border-slate-200 text-[11px] font-semibold">Reservation Released</Badge>;
       case "RETURN_RESTOCK":
-        return <Badge className="bg-teal-50 text-teal-700 border-teal-200 text-[10px] font-semibold">Order Restock</Badge>;
+        return <Badge className="bg-teal-50 text-teal-700 border-teal-200 text-[11px] font-semibold">Order Restock</Badge>;
       case "CREDIT_NOTE_RESTOCK":
-        return <Badge className="bg-teal-50 text-teal-700 border-teal-200 text-[10px] font-semibold">Credit Note Restock</Badge>;
+        return <Badge className="bg-teal-50 text-teal-700 border-teal-200 text-[11px] font-semibold">Credit Note Restock</Badge>;
       case "INVOICE_ISSUED":
-        return <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[10px] font-semibold">Invoice Issued</Badge>;
+        return <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[11px] font-semibold">Invoice Issued</Badge>;
       case "INVOICE_EDITED":
-        return <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[10px] font-semibold">Invoice Edited</Badge>;
+        return <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[11px] font-semibold">Invoice Edited</Badge>;
       case "INVOICE_CANCELLED":
-        return <Badge className="bg-teal-50 text-teal-700 border-teal-200 text-[10px] font-semibold">Invoice Cancelled</Badge>;
+        return <Badge className="bg-teal-50 text-teal-700 border-teal-200 text-[11px] font-semibold">Invoice Cancelled</Badge>;
       case "ARCHIVED":
-        return <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-[10px] font-semibold">Archived</Badge>;
+        return <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-[11px] font-semibold">Archived</Badge>;
       default:
-        return <Badge variant="outline" className="text-[10px]">{type}</Badge>;
+        return <Badge variant="outline" className="text-[11px]">{type}</Badge>;
     }
   };
 
@@ -145,7 +145,7 @@ export function SkuStockLogModal({
               </div>
               <div className="flex items-center gap-3">
                 <div className="text-right">
-                  <span className="text-[10px] font-semibold uppercase text-slate-400 block leading-tight">Current Stock</span>
+                  <span className="text-[11px] font-semibold uppercase text-slate-400 block leading-tight">Current Stock</span>
                   <span className="text-base font-bold text-[#3C8B4F] leading-tight">
                     {currentStock} Units
                   </span>
@@ -181,11 +181,11 @@ export function SkuStockLogModal({
                 <Table className="w-full text-xs">
                   <TableHeader className="bg-slate-50/80">
                     <TableRow className="border-b-slate-200">
-                      <TableHead className="w-[18%] text-[11px] font-semibold text-slate-600 uppercase py-2.5">Date & Time</TableHead>
-                      <TableHead className="w-[22%] text-[11px] font-semibold text-slate-600 uppercase py-2.5">Movement Type</TableHead>
-                      <TableHead className="w-[15%] text-[11px] font-semibold text-slate-600 uppercase py-2.5 text-center">Change</TableHead>
-                      <TableHead className="w-[18%] text-[11px] font-semibold text-slate-600 uppercase py-2.5 text-center">Balance</TableHead>
-                      <TableHead className="w-[27%] text-[11px] font-semibold text-slate-600 uppercase py-2.5">Notes & Reference</TableHead>
+                      <TableHead className="w-[18%] text-[12px] font-semibold text-slate-600 uppercase py-2.5">Date & Time</TableHead>
+                      <TableHead className="w-[22%] text-[12px] font-semibold text-slate-600 uppercase py-2.5">Movement Type</TableHead>
+                      <TableHead className="w-[15%] text-[12px] font-semibold text-slate-600 uppercase py-2.5 text-center">Change</TableHead>
+                      <TableHead className="w-[18%] text-[12px] font-semibold text-slate-600 uppercase py-2.5 text-center">Balance</TableHead>
+                      <TableHead className="w-[27%] text-[12px] font-semibold text-slate-600 uppercase py-2.5">Notes & Reference</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -195,7 +195,7 @@ export function SkuStockLogModal({
 
                       return (
                         <TableRow key={log.id} className="hover:bg-slate-50/60 border-b-slate-100">
-                          <TableCell className="font-mono text-[11px] text-slate-500 py-3">
+                          <TableCell className="font-mono text-[12px] text-slate-500 py-3">
                             {log.created_at ? formatDate(log.created_at) : "-"}
                           </TableCell>
                           <TableCell className="py-3">
@@ -242,7 +242,7 @@ export function SkuStockLogModal({
             )}
           </div>
 
-          <div className="flex justify-end pt-3 border-t border-slate-100 shrink-0">
+          <div className="modal-actions flex justify-end pt-3 border-t border-slate-100 shrink-0">
             <Button
               type="button"
               variant="outline"

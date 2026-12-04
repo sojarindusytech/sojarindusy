@@ -136,7 +136,7 @@ export function SupplierPaymentFormModal({
         </div>
 
         <DialogFooter className="items-center">
-          {problem && <p className="mr-auto text-[11px] text-amber-700">{problem}</p>}
+          {problem && <p className="mr-auto text-[12px] text-amber-700">{problem}</p>}
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>
           <Button onClick={submit} disabled={pending || !!problem}>{pending ? "Saving..." : "Record payment"}</Button>
         </DialogFooter>

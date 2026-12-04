@@ -340,7 +340,7 @@ export function AppendSkuModal({ isOpen, onClose, productId, availableAttributes
 
                       return (
                         <div key={hIdx} className="space-y-1 bg-white p-2.5 rounded-lg border border-slate-200 shadow-xs">
-                          <div className="text-[10px] text-slate-400 font-bold uppercase truncate">{header}</div>
+                          <div className="text-[11px] text-slate-400 font-bold uppercase truncate">{header}</div>
                           <Select
                             value={mappedKey}
                             onValueChange={(val) =>
@@ -350,16 +350,16 @@ export function AppendSkuModal({ isOpen, onClose, productId, availableAttributes
                               }))
                             }
                           >
-                            <SelectTrigger className="h-7 text-[11px] border-slate-200">
+                            <SelectTrigger className="h-7 text-[12px] border-slate-200">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent className="max-h-56">
-                              <SelectItem value="ignore" className="text-[11px] text-slate-400 italic">-- Ignore --</SelectItem>
+                              <SelectItem value="ignore" className="text-[12px] text-slate-400 italic">-- Ignore --</SelectItem>
                               {SYSTEM_MAPPABLE_FIELDS.map((f) => (
-                                <SelectItem key={f.key} value={f.key} className="text-[11px] font-medium">{f.label}</SelectItem>
+                                <SelectItem key={f.key} value={f.key} className="text-[12px] font-medium">{f.label}</SelectItem>
                               ))}
                               {!isSystemField && (
-                                <SelectItem key={`dyn-${header}`} value={header} className="text-[11px] font-semibold text-slate-600">+ Dynamic: {header}</SelectItem>
+                                <SelectItem key={`dyn-${header}`} value={header} className="text-[12px] font-semibold text-slate-600">+ Dynamic: {header}</SelectItem>
                               )}
                             </SelectContent>
                           </Select>
@@ -385,7 +385,7 @@ export function AppendSkuModal({ isOpen, onClose, productId, availableAttributes
           )}
         </div>
 
-        <div className="pt-4 border-t border-slate-100 flex justify-end gap-3 shrink-0">
+        <div className="modal-actions pt-4 border-t border-slate-100 flex justify-end gap-3 shrink-0">
           <Button
             type="button"
             variant="outline"

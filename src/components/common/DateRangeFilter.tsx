@@ -50,7 +50,7 @@ export function DateRangeFilter({ state }: { state: ReturnType<typeof useDateRan
             <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label="To date" className="h-9 text-xs w-[140px]" />
           </div>
           {isInvertedRange(from, to) && (
-            <p role="alert" className="text-[11px] text-amber-700">The start date is after the end date, so nothing matches.</p>
+            <p role="alert" className="text-[12px] text-amber-700">The start date is after the end date, so nothing matches.</p>
           )}
         </div>
       )}

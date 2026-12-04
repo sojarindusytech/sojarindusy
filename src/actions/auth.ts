@@ -255,6 +255,10 @@ export async function signInUser(
         unconfirmedEmail: email,
       };
     }
+    // Deactivated by an admin (customer.ts sets an auth ban): say so, rather than "wrong password".
+    if (error.code === "user_banned") {
+      return { error: "This account has been deactivated. Please contact Sojar Solutions to reactivate it." };
+    }
     // Generic message: a distinct "user not found" reply would let an attacker
     // enumerate which email addresses are registered.
     console.warn("[auth] Sign-in failed:", error.message);
@@ -341,7 +345,7 @@ export async function sendPasswordResetEmail(emailInput: string): Promise<{
 
   return {
     success: true,
-    message: "A password reset link has been dispatched to your email address. Please check your inbox and spam folder.",
+    message: "If an account exists for this email, we have sent a password reset link. Please check your inbox and spam folder.",
   };
 }
 

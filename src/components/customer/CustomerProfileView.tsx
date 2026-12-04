@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Building2,
-  ShieldCheck,
   Settings,
   Loader2,
 } from "lucide-react";
@@ -71,9 +70,6 @@ export function CustomerProfileView({ initialProfile }: CustomerProfileViewProps
     setIsEditProfileOpen(true);
   };
 
-  const creditLimit = profile?.credit_limit || 0;
-  const creditDays = profile?.credit_days || 0;
-  const hasCreditFacility = creditLimit > 0;
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,8 +134,8 @@ export function CustomerProfileView({ initialProfile }: CustomerProfileViewProps
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        <Card className="md:col-span-8 p-4 sm:p-6 bg-white border border-slate-200 shadow-none rounded-xl space-y-4">
+      <div>
+        <Card className="p-4 sm:p-6 bg-white border border-slate-200 shadow-none rounded-xl space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Building2 className="h-5 w-5 text-[#024AE5]" />
@@ -149,60 +145,39 @@ export function CustomerProfileView({ initialProfile }: CustomerProfileViewProps
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <span className="text-slate-400 block text-[11px] font-semibold">Enterprise Entity Name</span>
+              <span className="text-slate-400 block text-[12px] font-semibold">Enterprise Entity Name</span>
               <span className="font-bold text-slate-900 text-sm">{profile?.company_name || "Enterprise Account"}</span>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[11px] font-semibold">GSTIN / Tax Identifier</span>
+              <span className="text-slate-400 block text-[12px] font-semibold">GSTIN / Tax Identifier</span>
               <span className="font-mono font-bold text-slate-900">{profile?.gstin || "Not specified"}</span>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[11px] font-semibold">Authorized Representative</span>
+              <span className="text-slate-400 block text-[12px] font-semibold">Authorized Representative</span>
               <span className="font-semibold text-slate-800">{profile?.title} {profile?.first_name} {profile?.last_name}</span>
-              <p className="text-slate-500 text-[11px]">{profile?.designation} &bull; {profile?.department}</p>
+              <p className="text-slate-500 text-[12px]">{profile?.designation} &bull; {profile?.department}</p>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[11px] font-semibold">Primary Contact Numbers</span>
+              <span className="text-slate-400 block text-[12px] font-semibold">Primary Contact Numbers</span>
               <span className="font-semibold text-slate-800">{profile?.mobile || "-"}</span>
-              {profile?.landline && <p className="text-slate-500 text-[11px]">Landline: {profile.landline}</p>}
+              {profile?.landline && <p className="text-slate-500 text-[12px]">Landline: {profile.landline}</p>}
             </div>
 
             <div className="sm:col-span-2 pt-2 border-t border-slate-100">
-              <span className="text-slate-400 block text-[11px] font-semibold">Factory / Corporate Delivery Address</span>
+              <span className="text-slate-400 block text-[12px] font-semibold">Factory / Corporate Delivery Address</span>
               <p className="text-slate-800 font-medium leading-relaxed mt-0.5">
-                {profile?.company_address || "Industrial MIDC Estate"}
+                {profile?.company_address || "—"}
                 {profile?.additional_address && `, ${profile.additional_address}`}
                 <br />
-                {profile?.city || "Pune"}, {profile?.state || "Maharashtra"} - {profile?.pincode || "411001"}
+                {[profile?.city, profile?.state].filter(Boolean).join(", ")}{profile?.pincode ? ` - ${profile.pincode}` : ""}
               </p>
             </div>
           </div>
         </Card>
 
-        <Card className="md:col-span-4 p-4 sm:p-6 bg-white border border-slate-200 shadow-none rounded-xl space-y-4">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            <h2 className="font-bold text-sm text-slate-900">Commercial Terms</h2>
-          </div>
-
-          <div className="space-y-3 text-xs">
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-              <span className="text-slate-400 block text-[10px] font-bold uppercase">Payment Terms</span>
-              <div className="font-bold text-slate-900 text-xs">Direct / Commercial Order Billing</div>
-              <p className="text-[11px] text-slate-500">
-                Official GST Tax Invoices are available once your order is delivered.
-              </p>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-              <span className="text-slate-400 block text-[10px] font-bold uppercase">Tax Exemption / GST</span>
-              <div className="text-slate-700 font-medium">Standard CGST + SGST (18%)</div>
-            </div>
-          </div>
-        </Card>
       </div>
 
       {/* Edit Profile Modal */}
@@ -313,7 +288,7 @@ export function CustomerProfileView({ initialProfile }: CustomerProfileViewProps
               </div>
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-slate-100">
+            <div className="modal-actions flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-slate-100">
               <Button
                 type="button"
                 variant="outline"

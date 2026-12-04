@@ -1,5 +1,8 @@
 "use client";
 import { useProgressRouter } from "@/lib/progress";
+import { DateRangeFilter, useDateRangeFilter } from "@/components/common/DateRangeFilter";
+import { isWithinDateRange } from "@/lib/date-range";
+import { useUrlState } from "@/lib/use-url-state";
 
 import { Highlight } from "@/components/common/Highlight";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -55,7 +58,8 @@ export function OrderReturnsManagementClient({
 }: OrderReturnsManagementClientProps) {
   const router = useProgressRouter();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useUrlState("q");
+  const dates = useDateRangeFilter();
   const [activeTab, setActiveTab] = useState<"ALL" | "PENDING_REQUESTS" | "RESTOCKED">("ALL");
 
   useEffect(() => {
@@ -87,6 +91,9 @@ export function OrderReturnsManagementClient({
         if (ord.status !== ORDER_STATUSES.RETURNED) return false;
       }
 
+      // Return date (order date while the request is still open)
+      if (!isWithinDateRange(ord.returned_at || ord.created_at, dates.range, dates.from, dates.to)) return false;
+
       // Search query
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
@@ -106,7 +113,7 @@ export function OrderReturnsManagementClient({
 
       return true;
     });
-  }, [returnRelatedOrders, searchQuery, activeTab]);
+  }, [returnRelatedOrders, searchQuery, activeTab, dates.range, dates.from, dates.to]);
 
   // Metrics: the cards follow the filters
   const metrics = useMemo(() => {
@@ -186,7 +193,7 @@ export function OrderReturnsManagementClient({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">
+            <span className="text-[12px] font-bold uppercase tracking-wider">
               Total Returns
             </span>
             <RotateCcw className="h-4 w-4 text-purple-600" />
@@ -196,7 +203,7 @@ export function OrderReturnsManagementClient({
 
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">
+            <span className="text-[12px] font-bold uppercase tracking-wider">
               Pending Requests
             </span>
             <Clock className="h-4 w-4 text-amber-500" />
@@ -206,7 +213,7 @@ export function OrderReturnsManagementClient({
 
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">
+            <span className="text-[12px] font-bold uppercase tracking-wider">
               Restocked Units
             </span>
             <Boxes className="h-4 w-4 text-blue-600" />
@@ -216,7 +223,7 @@ export function OrderReturnsManagementClient({
 
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">
+            <span className="text-[12px] font-bold uppercase tracking-wider">
               Restocked Value
             </span>
             <TrendingDown className="h-4 w-4 text-purple-600" />
@@ -229,8 +236,8 @@ export function OrderReturnsManagementClient({
 
       {/* Filter and Search Bar */}
       <Card className="p-4 bg-white border border-slate-200 shadow-none rounded-xl space-y-3">
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="relative flex-1 w-full">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+          <div className="relative flex-1 min-w-0 w-full sm:w-auto">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <Input
               type="text"
@@ -240,8 +247,10 @@ export function OrderReturnsManagementClient({
               className="pl-9 h-9 text-xs border-slate-200 bg-slate-50/50 focus-visible:bg-white"
             />
           </div>
+          <DateRangeFilter state={dates} />
 
-          <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+          {/* Switch tabs on their own row under search */}
+          <div className="flex items-center gap-1.5 w-full sm:basis-full overflow-x-auto pb-1 sm:pb-0">
             <button
               onClick={() => setActiveTab("ALL")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
@@ -318,7 +327,7 @@ export function OrderReturnsManagementClient({
                         <div className="font-mono font-bold text-xs text-[#024AE5]">
                           #{ord.order_number}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">
+                        <div className="text-[12px] text-slate-400 mt-0.5">
                           Ordered{" "}
                           {new Date(ord.created_at).toLocaleDateString("en-IN", {
                             day: "2-digit",
@@ -333,11 +342,11 @@ export function OrderReturnsManagementClient({
                         <div className="font-bold text-xs text-slate-800">
                           {ord.customer_details?.company_name || "Enterprise Account"}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
+                        <div className="text-[12px] text-slate-500 mt-0.5">
                           {ord.customer_details?.contact_name || ord.customer_details?.email}
                         </div>
                         {ord.customer_details?.mobile && (
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[11px] text-slate-400">
                             Ph: {ord.customer_details.mobile}
                           </div>
                         )}
@@ -348,7 +357,7 @@ export function OrderReturnsManagementClient({
                         <div className="text-xs text-slate-700 font-medium max-w-[200px] truncate">
                           {itemsList[0]?.name || "Industrial Hardware"}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">
+                        <div className="text-[12px] text-slate-400 mt-0.5">
                           {itemsList.length > 1
                             ? `+${itemsList.length - 1} more items (${totalUnits} total units)`
                             : `${totalUnits} units`}
@@ -401,7 +410,7 @@ export function OrderReturnsManagementClient({
                                 year: "numeric",
                               })}
                             </div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[11px] text-slate-400">
                               {new Date(ord.returned_at).toLocaleTimeString("en-IN", {
                                 hour: "2-digit",
                                 minute: "2-digit",
@@ -409,7 +418,7 @@ export function OrderReturnsManagementClient({
                             </div>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-amber-600 font-medium">Pending action</span>
+                          <span className="text-[12px] text-amber-600 font-medium">Pending action</span>
                         )}
                       </TableCell>
 
@@ -498,7 +507,7 @@ export function OrderReturnsManagementClient({
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="modal-actions flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <Button
                   type="button"
                   variant="ghost"
@@ -543,7 +552,7 @@ export function OrderReturnsManagementClient({
             <div className="space-y-3 pt-2 text-xs">
               {viewOrder.return_reason && (
                 <div className="bg-purple-50 border border-purple-200 p-3 rounded-xl text-purple-900">
-                  <span className="font-bold block text-[11px] uppercase tracking-wider text-purple-800">
+                  <span className="font-bold block text-[12px] uppercase tracking-wider text-purple-800">
                     Return Reason & Inspection Notes
                   </span>
                   <p className="mt-1 font-medium">{viewOrder.return_reason}</p>
@@ -583,7 +592,7 @@ export function OrderReturnsManagementClient({
                 </Table>
               </div>
 
-              <div className="flex justify-between items-center pt-2 border-t border-slate-100">
+              <div className="modal-actions flex justify-between items-center pt-2 border-t border-slate-100">
                 <span className="font-bold text-slate-900 text-sm">
                   Total Order Value: ₹{Number(viewOrder.total_amount).toFixed(2)}
                 </span>

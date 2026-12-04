@@ -27,6 +27,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { NotificationBell } from "@/components/common/NotificationBell";
+import { HeaderSearch } from "@/components/common/HeaderSearch";
 import { CategoryMenu } from "@/components/common/CategoryMenu";
 
 interface NavbarProps {
@@ -112,6 +113,8 @@ export function Navbar({
     return null;
   }
 
+  const portalSearch = !!user && pathname.startsWith("/manufacturer");
+
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md font-skoda">
@@ -128,7 +131,12 @@ export function Navbar({
             />
           </Link>
 
-          {/* Desktop Navigation Links */}
+          {/* Manufacturer portal: header search in place of the shop links */}
+          {portalSearch ? (
+            <div className="hidden md:block flex-1 max-w-md mx-6">
+              <HeaderSearch placeholder="Search PO #, SKU or product…" />
+            </div>
+          ) : (
           <nav className="hidden md:flex items-center gap-1 relative">
             <Link
               href="/"
@@ -210,6 +218,7 @@ export function Navbar({
               Contact Us
             </Link>
           </nav>
+          )}
 
           {/* Action Buttons: Notifications, Profile, Cart & Mobile Hamburger */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
@@ -230,7 +239,7 @@ export function Navbar({
                     <span className="text-xs font-bold text-slate-900 leading-tight truncate max-w-[130px]">
                       {effectiveCompanyName}
                     </span>
-                    <span className="text-[10px] font-medium text-slate-400 leading-tight truncate max-w-[130px]">
+                    <span className="text-[11px] font-medium text-slate-400 leading-tight truncate max-w-[130px]">
                       {effectiveUserName}
                     </span>
                   </div>
@@ -243,10 +252,10 @@ export function Navbar({
                       <span className="block font-bold text-slate-900 truncate">
                         {effectiveCompanyName}
                       </span>
-                      <span className="block text-[11px] text-slate-600 font-medium truncate">
+                      <span className="block text-[12px] text-slate-600 font-medium truncate">
                         {effectiveUserName}
                       </span>
-                      <span className="block text-[10px] text-slate-400 truncate mt-0.5">
+                      <span className="block text-[11px] text-slate-400 truncate mt-0.5">
                         {user.email}
                       </span>
                     </div>
@@ -256,7 +265,7 @@ export function Navbar({
                         className="px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 flex items-center justify-between"
                       >
                         <span>Admin Portal</span>
-                        <span className="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">
+                        <span className="text-[11px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">
                           ADMIN
                         </span>
                       </Link>
@@ -266,7 +275,7 @@ export function Navbar({
                         className="px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 flex items-center justify-between"
                       >
                         <span>Manufacturer Portal</span>
-                        <span className="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">
+                        <span className="text-[11px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">
                           FACTORY
                         </span>
                       </Link>
@@ -316,7 +325,7 @@ export function Navbar({
             >
               <ShoppingCart className="h-5 w-5 sm:h-5.5 sm:w-5.5 text-[#024AE5] group-hover:scale-110 transition-transform duration-200 stroke-[2.2]" />
               {itemCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-[#024AE5] text-white font-bold text-[9px] h-4.5 min-w-[18px] px-1 rounded-full flex items-center justify-center shadow-xs animate-in zoom-in-50 duration-200">
+                <span className="absolute -top-0.5 -right-0.5 bg-[#024AE5] text-white font-bold text-[10px] h-4.5 min-w-[18px] px-1 rounded-full flex items-center justify-center shadow-xs animate-in zoom-in-50 duration-200">
                   {itemCount}
                 </span>
               )}
@@ -349,6 +358,11 @@ export function Navbar({
             </button>
           </div>
         </div>
+        {portalSearch && (
+          <div className="md:hidden px-4 pb-2.5">
+            <HeaderSearch placeholder="Search PO #, SKU or product…" />
+          </div>
+        )}
       </header>
 
       {/* Mobile Navigation Drawer - Portaled directly to document.body with smooth open & close animations */}
@@ -523,7 +537,7 @@ export function Navbar({
                   <ShoppingCart className="h-4 w-4" />
                   <span>Industrial Cart</span>
                 </div>
-                <span className="bg-[#024AE5] text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
+                <span className="bg-[#024AE5] text-white text-[11px] px-2 py-0.5 rounded-full font-bold">
                   {itemCount} {itemCount === 1 ? "item" : "items"}
                 </span>
               </button>
@@ -543,15 +557,15 @@ export function Navbar({
                         {effectiveCompanyName}
                       </span>
                       {isAdmin && (
-                        <span className="text-[9px] bg-blue-100 text-[#024AE5] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0 border border-blue-200/50">
+                        <span className="text-[10px] bg-blue-100 text-[#024AE5] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0 border border-blue-200/50">
                           Admin
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] font-medium text-slate-600 leading-tight truncate mt-0.5">
+                    <span className="text-[12px] font-medium text-slate-600 leading-tight truncate mt-0.5">
                       {effectiveUserName}
                     </span>
-                    <span className="text-[10px] text-slate-400 truncate">
+                    <span className="text-[11px] text-slate-400 truncate">
                       {user.email}
                     </span>
                   </div>

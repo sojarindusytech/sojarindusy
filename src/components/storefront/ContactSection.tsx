@@ -425,7 +425,7 @@ export function ContactSection() {
                     className="w-full text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent"
                   />
                   {mobile.length > 0 && (
-                    <span className="text-[11px] text-slate-400 font-mono select-none shrink-0">
+                    <span className="text-[12px] text-slate-400 font-mono select-none shrink-0">
                       {mobile.length}/10
                     </span>
                   )}
@@ -462,7 +462,7 @@ export function ContactSection() {
                   ) : (
                     <span />
                   )}
-                  <span className="text-[11px] text-slate-400 font-mono select-none ml-auto">
+                  <span className="text-[12px] text-slate-400 font-mono select-none ml-auto">
                     {message.length} / 2000
                   </span>
                 </div>
@@ -687,7 +687,7 @@ export function ContactSection() {
                 <p className="text-xs sm:text-sm font-bold text-slate-700 font-skoda">
                   Loading Sojar Solutions Map...
                 </p>
-                <p className="text-[11px] text-slate-400 font-subheading">
+                <p className="text-[12px] text-slate-400 font-subheading">
                   Plot No. 7, GIDC Char Rasta, Vapi, Gujarat
                 </p>
               </div>

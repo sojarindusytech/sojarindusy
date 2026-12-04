@@ -16,7 +16,7 @@ export function ImagePlaceholder({ icon: Icon, label, className }: { icon: Lucid
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-100 bg-white text-[#024AE5]/60 shadow-sm transition-colors group-hover:text-[#024AE5]">
           <Icon className="h-8 w-8" strokeWidth={1.5} />
         </div>
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</span>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function PendingApprovalPage() {
+export default async function PendingApprovalPage({ searchParams }: { searchParams: Promise<{ verified?: string }> }) {
   const { user, profile } = await getCurrentUserProfile();
 
   if (!user) {
@@ -22,5 +22,6 @@ export default async function PendingApprovalPage() {
   const home = accountHome(profile?.role, profile?.approval_status);
   if (home !== "/pending-approval") redirect(home);
 
-  return <PendingApprovalClient user={user} profile={profile} />;
+  const { verified } = await searchParams;
+  return <PendingApprovalClient user={user} profile={profile} verified={verified === "true"} />;
 }

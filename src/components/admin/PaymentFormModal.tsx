@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import toast from "react-hot-toast";
 import { Wand2 } from "lucide-react";
-import { recordPayment, type PaymentFormData } from "@/actions/payment";
+import { getPaymentFormData, recordPayment, type PaymentFormData } from "@/actions/payment";
 import {
   PAYMENT_CHANNELS,
   PAYMENT_MODES,
@@ -32,7 +32,7 @@ const fmtDate = (iso: string) => iso.split("-").reverse().join("-");
 
 /** Record a payment received. The parent mounts it only while open, so state starts fresh each time. */
 export function PaymentFormModal({
-  data,
+  data: prefetched,
   initialInvoiceId,
   onOpenChange,
   onCreated,
@@ -45,6 +45,15 @@ export function PaymentFormModal({
   onCreated: (payment: Payment) => void;
 }) {
   const [pending, startTransition] = useTransition();
+  // The parent's copy is fetched when its page loads, so an invoice issued since then (or a balance
+  // changed since) would be missing from it. Show that copy at once, then swap in a fresh one.
+  const [fresh, setFresh] = useState<PaymentFormData | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getPaymentFormData().then((d) => { if (!cancelled) setFresh(d); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+  const data = fresh ?? prefetched;
   // One id per form open: a retried or double-clicked submit returns the same receipt.
   const [requestId] = useState(() => crypto.randomUUID());
 
@@ -68,9 +77,10 @@ export function PaymentFormModal({
   // Preselect the invoice this was opened from: immediately when the data is prefetched, otherwise as
   // soon as it arrives (done during render, so there is no empty first paint).
   const [seeded, setSeeded] = useState(false);
-  if (data && initialInvoiceId && !seeded) {
+  const preset = data && initialInvoiceId && !seeded ? data.invoices.find((i) => i.id === initialInvoiceId) : undefined;
+  // Not in the prefetched copy (issued after the page loaded): wait for the fresh one before giving up.
+  if (data && initialInvoiceId && !seeded && (preset || fresh)) {
     setSeeded(true);
-    const preset = data.invoices.find((i) => i.id === initialInvoiceId);
     if (preset) {
       setCustomerId(preset.user_id ?? WALK_IN);
       setPayerName(preset.user_id ? "" : preset.bill_to_name);
@@ -270,7 +280,7 @@ export function PaymentFormModal({
               {manual ? (
                 <Input placeholder="e.g. SI/RCPT/25-26/04" value={manualNumber} onChange={(e) => setManualNumber(e.target.value)} className="h-9 text-xs font-mono" />
               ) : (
-                <p className="text-[11px] text-slate-500">Next receipt: <span className="font-mono font-bold text-slate-800">{receiptPreview || "…"}</span></p>
+                <p className="text-[12px] text-slate-500">Next receipt: <span className="font-mono font-bold text-slate-800">{receiptPreview || "…"}</span></p>
               )}
             </div>
           </div>
@@ -287,7 +297,7 @@ export function PaymentFormModal({
 
           <div className="rounded-lg border border-slate-200 overflow-x-auto">
             <table className="w-full text-xs min-w-[560px]">
-              <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+              <thead className="bg-slate-50 text-[12px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="w-8 p-2" />
                   <th className="text-left p-2">Document</th>
@@ -311,7 +321,7 @@ export function PaymentFormModal({
                         <td className="p-2">
                           <span className="font-mono font-bold text-slate-900">{i.invoice_number}</span>
                           {i.kind === "debit_note" && (
-                            <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-amber-200">Debit note</span>
+                            <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">Debit note</span>
                           )}
                         </td>
                         <td className="p-2 text-slate-500">{fmtDate(i.invoice_date)}</td>

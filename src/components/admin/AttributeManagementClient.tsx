@@ -156,7 +156,7 @@ export function AttributeManagementClient({
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+          <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">
             Total Attributes
           </p>
           <h3 className="text-2xl font-bold text-slate-900 mt-1">{filteredAttributes.length}</h3>
@@ -240,13 +240,13 @@ export function AttributeManagementClient({
           <Table className="w-full table-fixed">
             <TableHeader className="bg-slate-50/80 border-b border-slate-200">
               <TableRow className="border-0">
-                <TableHead className="w-[60%] text-[11px] font-semibold text-slate-600 uppercase py-2.5 px-3.5">
+                <TableHead className="w-[60%] text-[12px] font-semibold text-slate-600 uppercase py-2.5 px-3.5">
                   Attribute Name
                 </TableHead>
-                <TableHead className="w-[30%] text-[11px] font-semibold text-slate-600 uppercase py-2.5 px-3.5">
+                <TableHead className="w-[30%] text-[12px] font-semibold text-slate-600 uppercase py-2.5 px-3.5">
                   Slug
                 </TableHead>
-                <TableHead className="w-[10%] text-[11px] font-semibold text-slate-600 uppercase py-2.5 px-3.5 text-right">
+                <TableHead className="w-[10%] text-[12px] font-semibold text-slate-600 uppercase py-2.5 px-3.5 text-right">
                   Action
                 </TableHead>
               </TableRow>
@@ -265,7 +265,7 @@ export function AttributeManagementClient({
                       <Sparkles className="h-3.5 w-3.5 text-[#024AE5]" />
                       <span>{attr.name}</span>
                     </TableCell>
-                    <TableCell className="py-2.5 px-3.5 font-mono text-slate-500 text-[11px]">
+                    <TableCell className="py-2.5 px-3.5 font-mono text-slate-500 text-[12px]">
                       {attr.slug}
                     </TableCell>
                     <TableCell className="py-2.5 px-3.5 text-right">

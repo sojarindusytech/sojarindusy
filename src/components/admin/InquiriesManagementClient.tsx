@@ -1,6 +1,9 @@
 "use client";
 
 import { PageTitle } from "@/components/common/PageTitle";
+import { DateRangeFilter, useDateRangeFilter } from "@/components/common/DateRangeFilter";
+import { isWithinDateRange } from "@/lib/date-range";
+import { useUrlState } from "@/lib/use-url-state";
 import React, { useState, useTransition } from "react";
 import Image from "next/image";
 import { ContactSubmission, ContactSubmissionStatus } from "@/types/database.types";
@@ -57,7 +60,8 @@ export function InquiriesManagementClient({
   tableMissing = false,
 }: InquiriesManagementClientProps) {
   const [submissions, setSubmissions] = useState<ContactSubmission[]>(initialSubmissions);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useUrlState("q");
+  const dates = useDateRangeFilter();
   const [statusFilter, setStatusFilter] = useState<"all" | ContactSubmissionStatus>("all");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -76,12 +80,13 @@ export function InquiriesManagementClient({
   const searchTermLower = searchTerm.toLowerCase().trim();
   const searchedSubmissions = submissions.filter(
     (item) =>
-      !searchTermLower ||
+      isWithinDateRange(item.created_at, dates.range, dates.from, dates.to) &&
+      (!searchTermLower ||
       item.full_name?.toLowerCase().includes(searchTermLower) ||
       item.email?.toLowerCase().includes(searchTermLower) ||
       item.mobile?.toLowerCase().includes(searchTermLower) ||
       item.message?.toLowerCase().includes(searchTermLower) ||
-      item.admin_notes?.toLowerCase().includes(searchTermLower)
+      item.admin_notes?.toLowerCase().includes(searchTermLower))
   );
   const filteredSubmissions = searchedSubmissions.filter((item) => statusFilter === "all" || item.status === statusFilter);
 
@@ -338,7 +343,8 @@ export function InquiriesManagementClient({
 
       {/* Filter Tabs & Search Controls */}
       <Card className="p-4 bg-white border border-slate-200 shadow-xs space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        {/* Search row on top, status tabs below it */}
+        <div className="flex flex-col-reverse gap-3">
           {/* Status Filter Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">
             {[
@@ -361,7 +367,7 @@ export function InquiriesManagementClient({
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] ${
                       active ? "bg-white/20 text-white" : "bg-white text-slate-600"
                     }`}
                   >
@@ -372,8 +378,9 @@ export function InquiriesManagementClient({
             })}
           </div>
 
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           {/* Search Input */}
-          <div className="relative w-full md:w-72">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <Input
               type="text"
@@ -382,6 +389,8 @@ export function InquiriesManagementClient({
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 h-9 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:border-[#024AE5]"
             />
+          </div>
+          <DateRangeFilter state={dates} />
           </div>
         </div>
       </Card>
@@ -437,7 +446,7 @@ export function InquiriesManagementClient({
                             {inquiry.full_name}
                           </span>
                           {inquiry.admin_notes && (
-                            <span className="inline-flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 mt-1 font-normal w-fit">
+                            <span className="inline-flex items-center gap-1 text-[11px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 mt-1 font-normal w-fit">
                               <FileText className="w-2.5 h-2.5" />
                               Has Note
                             </span>
@@ -485,7 +494,7 @@ export function InquiriesManagementClient({
                             </a>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-400 italic">No phone</span>
+                          <span className="text-[12px] text-slate-400 italic">No phone</span>
                         )}
                       </div>
                     </TableCell>
@@ -554,7 +563,7 @@ export function InquiriesManagementClient({
               {/* Customer Info & Direct Action Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
                 <div className="space-y-1.5 text-xs">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wider">
                     Customer Details
                   </span>
                   <p className="text-sm font-bold text-slate-900">{selectedInquiry.full_name}</p>
@@ -658,7 +667,7 @@ export function InquiriesManagementClient({
                     <FileText className="w-3.5 h-3.5 text-slate-500" />
                     Internal Admin Notes
                   </span>
-                  <span className="text-[11px] text-slate-400">Only visible to administrators</span>
+                  <span className="text-[12px] text-slate-400">Only visible to administrators</span>
                 </div>
                 <textarea
                   rows={3}

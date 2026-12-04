@@ -25,6 +25,60 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
+/**
+ * Modal layout: DialogHeader on top and the footer (DialogFooter, or anything with the
+ * `modal-actions` class) at the bottom stay fixed; only the part between them scrolls.
+ * Header and footer are picked out of the direct children, or of a direct <form> child
+ * (rendered `display: contents` so its submit buttons still belong to it).
+ * A dialog with `p-0` lays itself out and is left alone.
+ */
+// By displayName, not identity: after a hot reload a page can hold an older copy of the component.
+const slotName = (el: React.ReactElement) =>
+  typeof el.type === "string" ? undefined : (el.type as { displayName?: string }).displayName;
+const isFooterEl = (el: React.ReactElement) =>
+  slotName(el) === "DialogFooter" || /\bmodal-actions\b/.test(String((el.props as { className?: string }).className ?? ""));
+const isHeaderEl = (el: React.ReactElement) => slotName(el) === "DialogHeader";
+
+type Wrapper = React.ReactElement<{ className?: string; children?: React.ReactNode }>;
+/** A plain div / form / section that holds the footer somewhere inside (a few levels at most). */
+const wrapsFooter = (el: React.ReactNode, depth = 0): el is Wrapper =>
+  depth < 4 &&
+  React.isValidElement(el) &&
+  typeof el.type === "string" &&
+  React.Children.toArray((el as Wrapper).props.children).some(
+    (c) => React.isValidElement(c) && (isFooterEl(c) || wrapsFooter(c, depth + 1))
+  );
+
+function splitModal(children: React.ReactNode): React.ReactNode {
+  const head: React.ReactNode[] = [];
+  const body: React.ReactNode[] = [];
+  const foot: React.ReactNode[] = [];
+  // Fragments (e.g. `{item && (<>…</>)}`) are looked through, so their header/footer are found too.
+  const flat = (nodes: React.ReactNode): React.ReactNode[] =>
+    React.Children.toArray(nodes).flatMap((c) =>
+      React.isValidElement(c) && c.type === React.Fragment ? flat((c.props as { children?: React.ReactNode }).children) : [c]
+    );
+  for (const child of flat(children)) {
+    if (!React.isValidElement(child)) body.push(child);
+    else if (isHeaderEl(child)) head.push(child);
+    else if (isFooterEl(child)) foot.push(child);
+    else if (wrapsFooter(child)) {
+      // Keep the wrapper (a form keeps its submit wiring) but let its parts join the dialog's
+      // layout: it renders `display: contents`, its own body scrolls, its footer stays put.
+      foot.push(React.cloneElement(child, { className: cn(child.props.className, "contents") }, splitModal(child.props.children)));
+    } else body.push(child);
+  }
+  return (
+    <>
+      {head}
+      {body.length > 0 && (
+        <div className="dialog-body flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain -mx-1 px-1 py-0.5">{body}</div>
+      )}
+      {foot}
+    </>
+  );
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
@@ -34,13 +88,13 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] sm:w-full max-w-5xl translate-x-[-50%] translate-y-[-50%] gap-4 border border-slate-200 bg-white p-6 shadow-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 rounded-2xl max-h-[90vh] overflow-y-auto",
+        "fixed left-[50%] top-[50%] z-50 flex flex-col w-[calc(100%-2rem)] sm:w-full max-w-5xl translate-x-[-50%] translate-y-[-50%] gap-4 border border-slate-200 bg-white p-6 shadow-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 rounded-2xl max-h-[90vh] overflow-hidden",
         className
       )}
       {...props}
     >
-      {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none disabled:pointer-events-none data-[state=open]:bg-slate-100 text-slate-500">
+      {/\bp-0\b/.test(className ?? "") ? children : splitModal(children)}
+      <DialogPrimitive.Close className="dialog-x absolute right-4 top-4 rounded-sm opacity-70 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none disabled:pointer-events-none data-[state=open]:bg-slate-100 text-slate-500">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
@@ -49,17 +103,28 @@ const DialogContent = React.forwardRef<
 ));
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
+/**
+ * Title area. As a direct child of DialogContent it stays pinned at the top while the body scrolls
+ * and carries the close button (globals.css: .modal-header); nested anywhere else it is plain.
+ */
 const DialogHeader = ({
   className,
+  children,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left border-b border-slate-100 pb-3",
+      "modal-header relative flex flex-col space-y-1.5 text-center sm:text-left border-b border-slate-100 pb-3",
       className
     )}
     {...props}
-  />
+  >
+    {children}
+    <DialogPrimitive.Close className="header-x absolute -right-1 top-0.5 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none text-slate-500">
+      <X className="h-4 w-4" />
+      <span className="sr-only">Close</span>
+    </DialogPrimitive.Close>
+  </div>
 );
 DialogHeader.displayName = "DialogHeader";
 
@@ -69,7 +134,7 @@ const DialogFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 border-t border-slate-100 pt-3",
+      "modal-actions flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 border-t border-slate-100 pt-3",
       className
     )}
     {...props}

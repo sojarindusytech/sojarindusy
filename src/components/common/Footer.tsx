@@ -113,7 +113,7 @@ export function Footer() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-2 text-xs text-slate-600 font-subheading">
           {/* Left: Manufacturing Unit & Office */}
           <div className="lg:col-span-6 space-y-1">
-            <span className="block font-bold text-slate-900 uppercase tracking-wide text-[11px] font-skoda">
+            <span className="block font-bold text-slate-900 uppercase tracking-wide text-[12px] font-skoda">
               Manufacturing Unit & Office
             </span>
             <p className="leading-relaxed max-w-lg">
@@ -125,7 +125,7 @@ export function Footer() {
           <div className="lg:col-span-6 grid grid-cols-2 gap-8 sm:gap-10">
             {/* Contact Numbers */}
             <div className="space-y-1">
-              <span className="block font-bold text-slate-900 uppercase tracking-wide text-[11px] font-skoda">
+              <span className="block font-bold text-slate-900 uppercase tracking-wide text-[12px] font-skoda">
                 Contact Numbers
               </span>
               <div className="space-y-0.5">
@@ -144,7 +144,7 @@ export function Footer() {
 
             {/* Operations */}
             <div className="space-y-1">
-              <span className="block font-bold text-slate-900 uppercase tracking-wide text-[11px] font-skoda">
+              <span className="block font-bold text-slate-900 uppercase tracking-wide text-[12px] font-skoda">
                 Operations
               </span>
               <p className="leading-relaxed">
@@ -183,7 +183,7 @@ export function Footer() {
             <div className="w-full border-t border-slate-200" />
 
             {/* Narrative & Copyright */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-500 font-subheading">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] sm:text-xs text-slate-500 font-subheading">
               <p className="max-w-md leading-relaxed text-slate-500">
                 Sojar Solutions builds reliable solid carbide tooling engineered to simplify complexity and accelerate industrial manufacturing productivity.
               </p>

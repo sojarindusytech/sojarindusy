@@ -48,7 +48,7 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
-const head = "text-[11px] font-bold uppercase tracking-wider";
+const head = "text-[12px] font-bold uppercase tracking-wider";
 
 export function GeneralLedgerClient({
   data,
@@ -138,7 +138,7 @@ export function GeneralLedgerClient({
                       if (!accounts.length) return null;
                       return [
                         <TableRow key={`h-${type}`} className="bg-slate-50/40 hover:bg-slate-50/40">
-                          <TableCell colSpan={8} className="text-[11px] font-bold uppercase tracking-wider text-slate-500 py-1.5">{ACCOUNT_TYPE_LABELS[type]}</TableCell>
+                          <TableCell colSpan={8} className="text-[12px] font-bold uppercase tracking-wider text-slate-500 py-1.5">{ACCOUNT_TYPE_LABELS[type]}</TableCell>
                         </TableRow>,
                         ...accounts.map((a) => {
                           const t = totalsById.get(a.id);
@@ -148,12 +148,12 @@ export function GeneralLedgerClient({
                               <TableCell>
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <span className="text-xs font-semibold text-slate-900">{a.name}</span>
-                                  {a.kind !== "general" && <Badge variant="outline" className="text-[10px]">{ACCOUNT_KIND_LABELS[a.kind]}</Badge>}
-                                  {a.is_default && <Badge variant="blue" className="text-[10px]">Default</Badge>}
-                                  {!a.active && <Badge variant="outline" className="text-[10px]">Inactive</Badge>}
+                                  {a.kind !== "general" && <Badge variant="outline" className="text-[11px]">{ACCOUNT_KIND_LABELS[a.kind]}</Badge>}
+                                  {a.is_default && <Badge variant="blue" className="text-[11px]">Default</Badge>}
+                                  {!a.active && <Badge variant="outline" className="text-[11px]">Inactive</Badge>}
                                 </div>
                               </TableCell>
-                              <TableCell className="text-[11px] text-slate-500">
+                              <TableCell className="text-[12px] text-slate-500">
                                 {a.kind === "receivable" || a.kind === "payable" ? "One ledger per party" : a.tally_name || a.name}
                                 <div className="text-slate-400">{a.tally_group}</div>
                               </TableCell>
@@ -247,7 +247,7 @@ function AccountLedgerTab({
               const list = accounts.filter((a) => a.type === t);
               return list.length ? (
                 <SelectGroup key={t}>
-                  <SelectLabel className="text-[10px] uppercase tracking-wider text-slate-400">{ACCOUNT_TYPE_LABELS[t]}</SelectLabel>
+                  <SelectLabel className="text-[11px] uppercase tracking-wider text-slate-400">{ACCOUNT_TYPE_LABELS[t]}</SelectLabel>
                   {list.map((a) => (<SelectItem key={a.id} value={a.id} className="text-xs">{a.code} · {a.name}</SelectItem>))}
                 </SelectGroup>
               ) : null;
@@ -266,7 +266,7 @@ function AccountLedgerTab({
         <p className="p-4 text-sm text-amber-900">{result.error}</p>
       ) : result ? (
         <div className={loading ? "opacity-50" : ""}>
-          {isParty && <p className="px-4 pt-3 text-[11px] text-slate-500">All customers / manufacturers together. Open the Party Ledger for one party&apos;s statement.</p>}
+          {isParty && <p className="px-4 pt-3 text-[12px] text-slate-500">All customers / manufacturers together. Open the Party Ledger for one party&apos;s statement.</p>}
           <StatementTable lines={result.lines} opening={result.opening} partyNames={partyNames} />
         </div>
       ) : null}
@@ -312,10 +312,10 @@ function DayBookTab({ from, to, partyNames }: { from: string; to: string; partyN
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono font-semibold text-slate-900">{e.voucher_number}</span>
                         <span className="text-slate-500">{VOUCHER_LABELS[e.voucher_type]}</span>
-                        {e.is_reversal && <Badge variant="destructive" className="text-[10px]">Reversal</Badge>}
-                        {e.reversed && <Badge variant="outline" className="text-[10px]">Reversed</Badge>}
+                        {e.is_reversal && <Badge variant="destructive" className="text-[11px]">Reversal</Badge>}
+                        {e.reversed && <Badge variant="outline" className="text-[11px]">Reversed</Badge>}
                       </div>
-                      {e.narration && <div className="text-[11px] text-slate-500 line-clamp-2">{e.narration}</div>}
+                      {e.narration && <div className="text-[12px] text-slate-500 line-clamp-2">{e.narration}</div>}
                     </>
                   )}
                 </TableCell>
