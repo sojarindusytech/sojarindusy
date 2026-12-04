@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { Search } from "lucide-react";
 import { createManualPurchaseOrder, getPoManufacturerOptions } from "@/actions/purchase-order";
 import { type InvoiceSkuHit } from "@/actions/invoice";
+import { Highlight } from "@/components/common/Highlight";
 import { useSkuSearch } from "@/components/admin/useSkuSearch";
 import { SkuSearchStatus } from "@/components/admin/SkuSearchStatus";
 import { Button } from "@/components/ui/button";
@@ -85,7 +86,7 @@ export function PurchaseOrderFormModal({ onOpenChange, onCreated }: { onOpenChan
                     {(skuLoading || visibleHits.length === 0) && <SkuSearchStatus loading={skuLoading} />}
                     {visibleHits.map((h) => (
                       <button key={h.id} type="button" onClick={() => { setSku(h); setQuery(""); }} className="w-full text-left px-3 py-2 hover:bg-blue-50 text-xs">
-                        <span className="font-bold text-slate-900">{h.sku}</span>
+                        <span className="font-bold text-slate-900"><Highlight text={h.sku} query={query} /></span>
                         <span className="text-slate-500"> · {h.title}</span>
                       </button>
                     ))}

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { getOrderAmounts } from "@/lib/order-amounts";
 import { safeHttpUrl } from "@/lib/url";
+import { Highlight } from "@/components/common/Highlight";
 import { OrderDiscountRow } from "@/components/common/OrderDiscountRow";
 import { Order, Profile, OrderItem } from "@/types/database.types";
 import { ORDER_STATUSES, ORDER_STATUS_CONFIG, OrderStatus } from "@/lib/constants";
@@ -619,7 +620,7 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                           <TableCell className="py-2.5">
                             <div className="font-bold text-slate-900">{item.name}</div>
                             <div className="font-mono text-[11px] font-bold text-[#024AE5]">
-                              {item.sku}
+                              <Highlight text={item.sku} query={orderSearch} />
                             </div>
                           </TableCell>
                           <TableCell className="text-center font-bold text-slate-800">

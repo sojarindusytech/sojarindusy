@@ -1,6 +1,7 @@
 "use client";
 import { compareProductSeries } from "@/lib/series-order";
 
+import { Highlight } from "@/components/common/Highlight";
 import { PageTitle } from "@/components/common/PageTitle";
 import React, { useState, useTransition } from "react";
 import { Product, ProductVariant, CategoryNode, Attribute, Tag } from "@/types/database.types";
@@ -61,6 +62,22 @@ interface ProductManagementClientProps {
   treeNodes?: CategoryNode[];
   availableAttributes?: Attribute[];
   availableTags?: Tag[];
+}
+
+/** The first few SKU codes in a product that match the search. */
+function MatchedSkus({ variants, query }: { variants: ProductVariant[] | undefined; query: string }) {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  const hits = (variants ?? []).filter((v) => !v.is_archived && v.sku.toLowerCase().includes(q));
+  if (hits.length === 0) return null;
+  return (
+    <div className="mt-0.5 font-mono text-[11px] font-medium text-slate-500">
+      {hits.slice(0, 3).map((v, i) => (
+        <span key={v.id}>{i > 0 && ", "}<Highlight text={v.sku} query={query} /></span>
+      ))}
+      {hits.length > 3 && ` +${hits.length - 3} more`}
+    </div>
+  );
 }
 
 export function ProductManagementClient({
@@ -373,6 +390,8 @@ export function ProductManagementClient({
                             Archived
                           </Badge>
                         )}
+                        {/* Why this row matched, visible before expanding it. */}
+                        {!isExpanded && <MatchedSkus variants={product.variants} query={searchQuery} />}
                       </TableCell>
                       <TableCell className="font-mono text-slate-500 py-3">/{product.slug}</TableCell>
                       <TableCell className="text-center py-3">
@@ -604,7 +623,7 @@ export function ProductManagementClient({
                                             className="cursor-pointer"
                                           />
                                         </TableCell>
-                                        <TableCell className="font-mono font-bold text-[#024AE5] py-2.5">{v.sku}</TableCell>
+                                        <TableCell className="font-mono font-bold text-[#024AE5] py-2.5"><Highlight text={v.sku} query={skuSearch || searchQuery} /></TableCell>
                                         {hasDiameter && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.diameter ?? "-"}</TableCell>}
                                         {hasFluteLength && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.flute_length ?? "-"}</TableCell>}
                                         {hasOverallLength && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.overall_length ?? "-"}</TableCell>}

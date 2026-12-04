@@ -49,3 +49,6 @@ next-env.d.ts
 # local scratch / debug output
 scratch*
 debug_log.txt
+
+# local MCP config
+.mcp.json
