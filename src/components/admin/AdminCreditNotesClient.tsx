@@ -1,11 +1,13 @@
 "use client";
+import { DocumentViewer } from "@/components/common/DocumentViewer";
 import { useProgressRouter } from "@/lib/progress";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { Download, Eye, FileDown, FileMinus2, Plus, Search, Settings } from "lucide-react";
 import { getCreditNoteFormData, type CreditNoteFormData } from "@/actions/credit-note";
+import { prefetchFormData } from "@/lib/use-form-data";
 import type { CreditNote } from "@/lib/credit-note";
 import { CreditNoteFormModal } from "@/components/admin/CreditNoteFormModal";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -19,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
 import { isWithinDateRange } from "@/lib/date-range";
 import { useUrlState } from "@/lib/use-url-state";
 import { downloadCsv } from "@/lib/csv";
@@ -47,18 +49,17 @@ export function AdminCreditNotesClient({
   const [search, setSearch] = useUrlState("q");
   const [treatment, setTreatment] = useUrlState("treatment", "all");
   const dates = useDateRangeFilter();
-  const [formData, setFormData] = useState<CreditNoteFormData | null>(initialFormData);
+  // Opened straight from an invoice (?invoice=) when the server already sent the form data.
+  const [formOpen, setFormOpen] = useState(!!initialFormData);
   const [viewing, setViewing] = useState<CreditNote | null>(null);
-  const [pending, startTransition] = useTransition();
-
-  const openForm = () =>
-    startTransition(async () => {
-      try {
-        setFormData(await getCreditNoteFormData());
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Unable to load invoices.");
-      }
-    });
+  // Warm the form data so "New Credit Note" opens ready.
+  useEffect(() => {
+    if (customer || loadError) return;
+    prefetchFormData(getCreditNoteFormData).catch((error) =>
+      toast.error(error instanceof Error ? error.message : "Unable to load invoices.")
+    );
+  }, [customer, loadError]);
+  const openForm = () => setFormOpen(true);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -108,9 +109,9 @@ export function AdminCreditNotesClient({
                   Settings
                 </Link>
               </Button>
-              <Button onClick={openForm} disabled={pending || !!loadError} className="gap-1.5">
+              <Button onClick={openForm} disabled={!!loadError} className="gap-1.5">
                 <Plus className="h-4 w-4" />
-                {pending ? "Loading…" : "New Credit Note"}
+                New Credit Note
               </Button>
             </>
           )}
@@ -121,20 +122,20 @@ export function AdminCreditNotesClient({
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Credit Notes</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Credit Notes</div>
           <div className="text-xl font-bold text-slate-900">{filtered.length}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Total Credited</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Total Credited</div>
           <div className="text-xl font-bold text-[#024AE5]">{inr(credited)}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">GST / Commercial</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">GST / Commercial</div>
           <div className="text-xl font-bold text-slate-900">{gstCount} <span className="text-slate-400 font-normal">/</span> {filtered.length - gstCount}</div>
         </Card>
         {!customer && (
           <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Units Restocked</div>
+            <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Units Restocked</div>
             <div className="text-xl font-bold text-emerald-700">{restocked}</div>
           </Card>
         )}
@@ -172,7 +173,7 @@ export function AdminCreditNotesClient({
             <TableHeader>
               <TableRow className="bg-slate-50/80">
                 {["Credit Note #", "Date", "Invoice / Customer", "Reason", "Treatment", "Amount", "Actions"].map((h) => (
-                  <TableHead key={h} className={`text-[11px] font-bold uppercase tracking-wider ${h === "Amount" || h === "Actions" ? "text-right" : ""}`}>{h}</TableHead>
+                  <TableHead key={h} className={`text-[12px] font-bold uppercase tracking-wider ${h === "Amount" || h === "Actions" ? "text-right" : ""}`}>{h}</TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -188,7 +189,7 @@ export function AdminCreditNotesClient({
                   <TableRow key={n.id} className="whitespace-nowrap">
                     <TableCell className="font-mono text-xs font-bold text-slate-900">
                       {n.credit_note_number}
-                      {n.numbering_mode === "manual" && <span className="ml-1.5 text-[10px] font-normal text-slate-400">manual</span>}
+                      {n.numbering_mode === "manual" && <span className="ml-1.5 text-[11px] font-normal text-slate-400">manual</span>}
                     </TableCell>
                     <TableCell className="text-xs text-slate-600">{fmtDate(n.credit_note_date)}</TableCell>
                     <TableCell className="text-xs max-w-[240px]">
@@ -198,7 +199,7 @@ export function AdminCreditNotesClient({
                     <TableCell className="text-xs text-slate-600 max-w-[260px] truncate" title={n.reason}>
                       {n.reason}
                       {!customer && unitsRestocked(n) > 0 && (
-                        <div className="text-[10px] text-emerald-700">{unitsRestocked(n)} units restocked</div>
+                        <div className="text-[11px] text-emerald-700">{unitsRestocked(n)} units restocked</div>
                       )}
                     </TableCell>
                     <TableCell><Badge variant="outline">{n.treatment === "gst" ? "GST" : "Commercial"}</Badge></TableCell>
@@ -218,30 +219,22 @@ export function AdminCreditNotesClient({
         <PaginationBar state={pager} noun="credit notes" />
       </div>
 
-      {formData && (
+      {formOpen && (
         <CreditNoteFormModal
-          data={formData}
+          data={initialFormData}
           notes={notes}
           initialInvoiceId={invoiceId}
-          onClose={() => setFormData(null)}
+          onClose={() => setFormOpen(false)}
           onIssued={(note) => {
-            setFormData(null);
+            setFormOpen(false);
             setViewing(note);
+            // Remaining quantities and the next number changed.
+            prefetchFormData(getCreditNoteFormData).catch(() => {});
             router.refresh();
           }}
         />
       )}
-      <Dialog open={!!viewing} onOpenChange={(open) => { if (!open) setViewing(null); }}>
-        <DialogContent className="flex h-[90vh] max-w-5xl flex-col">
-          <DialogHeader>
-            <DialogTitle>{viewing?.credit_note_number}</DialogTitle>
-            <DialogDescription>Credit against {viewing?.invoice_number}</DialogDescription>
-          </DialogHeader>
-          {viewing && (
-            <iframe title={`Credit note ${viewing.credit_note_number}`} src={`/api/credit-notes/${viewing.id}/pdf`} className="min-h-0 flex-1 rounded-lg border" />
-          )}
-        </DialogContent>
-      </Dialog>
+      <DocumentViewer doc={viewing ? { key: viewing.id, title: viewing.credit_note_number, subtitle: `Credit against ${viewing.invoice_number}`, src: `/api/credit-notes/${viewing.id}/pdf` } : null} onClose={() => setViewing(null)} />
     </div>
   );
 }

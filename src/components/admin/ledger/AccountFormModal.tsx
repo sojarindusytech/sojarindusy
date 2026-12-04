@@ -164,9 +164,9 @@ export function AccountFormModal({
                 </SelectContent>
               </Select>
             </div>
-            <p className="col-span-2 text-[11px] text-slate-500">Used by the Tally export. Match the ledger name your accountant uses in Tally.</p>
+            <p className="col-span-2 text-[12px] text-slate-500">Used by the Tally export. Match the ledger name your accountant uses in Tally.</p>
           </div>
-          {locksStructure && <p className="text-[11px] text-slate-500">This account is used by the app itself, so its code and type are fixed. You can rename it.</p>}
+          {locksStructure && <p className="text-[12px] text-slate-500">This account is used by the app itself, so its code and type are fixed. You can rename it.</p>}
         </div>
 
         <DialogFooter>

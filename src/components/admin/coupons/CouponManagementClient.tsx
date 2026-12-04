@@ -194,7 +194,7 @@ export function CouponManagementClient({ initialCoupons, options }: CouponManage
                 {["Code", "Discount", "Validity", "Uses", "Status", ""].map((h, i) => (
                   <TableHead
                     key={h || i}
-                    className={`px-3.5 py-2.5 text-[11px] font-semibold uppercase text-slate-600 ${i === 5 ? "text-right" : ""}`}
+                    className={`px-3.5 py-2.5 text-[12px] font-semibold uppercase text-slate-600 ${i === 5 ? "text-right" : ""}`}
                   >
                     {h}
                   </TableHead>
@@ -222,19 +222,19 @@ export function CouponManagementClient({ initialCoupons, options }: CouponManage
                     <TableRow key={c.id} className="border-b border-slate-100 text-xs hover:bg-slate-50">
                       <TableCell className="px-3.5 py-3 align-top">
                         <p className="font-mono text-sm font-bold text-slate-900">{c.code}</p>
-                        {c.description && <p className="mt-0.5 max-w-[260px] truncate text-[11px] text-slate-500">{c.description}</p>}
-                        <p className="mt-0.5 text-[11px] text-slate-400">{describeScope(c)}</p>
+                        {c.description && <p className="mt-0.5 max-w-[260px] truncate text-[12px] text-slate-500">{c.description}</p>}
+                        <p className="mt-0.5 text-[12px] text-slate-400">{describeScope(c)}</p>
                       </TableCell>
                       <TableCell className="px-3.5 py-3 align-top">
                         <p className="font-semibold text-slate-800">{describeDiscount(c)}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">
+                        <p className="mt-0.5 text-[12px] text-slate-500">
                           {c.minOrderValue > 0 ? `Min. order ${formatInr(c.minOrderValue)}` : "No minimum"}
                         </p>
                       </TableCell>
                       <TableCell className="px-3.5 py-3 align-top text-slate-700">{describeValidity(c)}</TableCell>
                       <TableCell className="px-3.5 py-3 align-top">
                         <p className="font-mono font-semibold text-slate-800">{describeUsage(c)}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">{describePerCustomer(c.maxUsesPerCustomer)}</p>
+                        <p className="mt-0.5 text-[12px] text-slate-500">{describePerCustomer(c.maxUsesPerCustomer)}</p>
                       </TableCell>
                       <TableCell className="px-3.5 py-3 align-top">
                         <Badge variant={status.badgeVariant} title={status.description}>
@@ -309,7 +309,7 @@ export function CouponManagementClient({ initialCoupons, options }: CouponManage
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <Card className="rounded-xl border border-slate-200 bg-white p-4 shadow-none">
-      <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">{label}</p>
       <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
     </Card>
   );

@@ -34,9 +34,9 @@ const inr0 = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 function Kpi({ label, value, hint, tone = "text-slate-900", href }: { label: string; value: string; hint: string; tone?: string; href?: string }) {
   const body = (
     <Card className="p-4 bg-white border border-slate-200 shadow-none rounded-xl h-full hover:border-[#024AE5]/40 transition-colors">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</div>
+      <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500">{label}</div>
       <div className={`text-2xl font-bold mt-1 ${tone}`}>{value}</div>
-      <div className="text-[11px] text-slate-500 mt-0.5">{hint}</div>
+      <div className="text-[12px] text-slate-500 mt-0.5">{hint}</div>
     </Card>
   );
   return href ? <Link href={href} className="block h-full">{body}</Link> : body;
@@ -67,7 +67,7 @@ export default async function AdminDashboardPage() {
     <div className="space-y-6 w-full">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#024AE5] to-[#013bb8] p-6 text-white">
         <div className="space-y-1.5">
-          <Badge className="bg-[#3C8B4F] text-white border-0 text-[11px]">
+          <Badge className="bg-[#3C8B4F] text-white border-0 text-[12px]">
             <ShieldCheck className="h-3 w-3 mr-1" /> Platform Owner Console
           </Badge>
           <h1 className="flex items-center gap-2.5 text-xl sm:text-2xl font-bold tracking-tight">
@@ -139,10 +139,10 @@ export default async function AdminDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[11px]">Order</TableHead>
-                  <TableHead className="text-[11px]">Customer</TableHead>
-                  <TableHead className="text-[11px] text-right">Amount</TableHead>
-                  <TableHead className="text-[11px]">Status</TableHead>
+                  <TableHead className="text-[12px]">Order</TableHead>
+                  <TableHead className="text-[12px]">Customer</TableHead>
+                  <TableHead className="text-[12px] text-right">Amount</TableHead>
+                  <TableHead className="text-[12px]">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -152,12 +152,12 @@ export default async function AdminDashboardPage() {
                     <TableRow key={o.id} className="whitespace-nowrap">
                       <TableCell className="text-xs">
                         <div className="font-mono font-semibold text-[#024AE5]">{o.order_number}</div>
-                        <div className="text-[10px] text-slate-400">{new Date(o.created_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</div>
+                        <div className="text-[11px] text-slate-400">{new Date(o.created_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</div>
                       </TableCell>
                       <TableCell className="text-xs max-w-[180px] truncate" title={o.company}>{o.company}</TableCell>
                       <TableCell className="text-xs text-right font-mono">{inr0(o.total_amount)}</TableCell>
                       <TableCell>
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border ${cfg?.badgeBg ?? ""} ${cfg?.badgeText ?? ""} ${cfg?.border ?? ""}`}>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border ${cfg?.badgeBg ?? ""} ${cfg?.badgeText ?? ""} ${cfg?.border ?? ""}`}>
                           {cfg?.label ?? o.status}
                         </span>
                       </TableCell>
@@ -179,7 +179,7 @@ export default async function AdminDashboardPage() {
             {ageing.topOverdue.slice(0, 4).map((c) => (
               <Link key={c.id} href={`/admin/party-ledger/${c.id}`} className="rounded-lg border border-slate-200 p-2.5 hover:border-[#024AE5]/50">
                 <div className="text-xs font-semibold text-slate-800 truncate">{c.name}</div>
-                <div className="text-[11px] text-rose-600">{inr0(c.overdue)} overdue</div>
+                <div className="text-[12px] text-rose-600">{inr0(c.overdue)} overdue</div>
               </Link>
             ))}
           </div>

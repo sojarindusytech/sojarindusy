@@ -184,7 +184,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedVariantIds, onSuccess
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-700">New GST %</Label>
               <GstRateSelect value={gstRate} onChange={setGstRate} defaultLabel="Clear (use Sales Settings default)" />
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <p className="text-[11px] text-slate-500 leading-tight">
                 Applied to every selected SKU and used on new invoices. Existing invoices are not changed.
               </p>
             </div>
@@ -199,7 +199,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedVariantIds, onSuccess
                 placeholder="e.g. 82090010"
                 className="h-9 text-xs border-slate-200"
               />
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <p className="text-[11px] text-slate-500 leading-tight">
                 4 to 8 digits. Leave blank to clear the HSN code on the selected SKUs.
               </p>
             </div>
@@ -218,7 +218,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedVariantIds, onSuccess
                 className="h-9 text-xs border-slate-200"
                 required
               />
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <p className="text-[11px] text-slate-500 leading-tight">
                 {QUANTITY_FIELDS[fieldToUpdate].hint}
               </p>
             </div>
@@ -234,13 +234,13 @@ export function BulkUpdateModal({ isOpen, onClose, selectedVariantIds, onSuccess
                 className="h-9 text-xs border-slate-200"
                 required
               />
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <p className="text-[11px] text-slate-500 leading-tight">
                 Positive values increase price (e.g. <code>10</code> adds 10%), negative values decrease price.
               </p>
             </div>
           )}
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="modal-actions flex justify-end gap-3 pt-4 border-t border-slate-100">
             <Button
               type="button"
               variant="outline"

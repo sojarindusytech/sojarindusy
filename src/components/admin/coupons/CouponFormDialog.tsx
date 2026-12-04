@@ -407,7 +407,7 @@ function CouponForm({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-4">
-      <legend className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">{title}</legend>
+      <legend className="mb-3 text-[12px] font-bold uppercase tracking-wider text-slate-500">{title}</legend>
       {children}
     </fieldset>
   );
@@ -437,9 +437,9 @@ function Field({
       )}
       {children}
       {error ? (
-        <p className="text-[11px] font-medium text-rose-600">{error}</p>
+        <p className="text-[12px] font-medium text-rose-600">{error}</p>
       ) : (
-        hint && <p className="text-[11px] text-slate-500">{hint}</p>
+        hint && <p className="text-[12px] text-slate-500">{hint}</p>
       )}
     </div>
   );
@@ -497,7 +497,7 @@ function Checkbox({
       />
       <span>
         <span className="block text-xs font-semibold text-slate-800">{label}</span>
-        {hint && <span className="block text-[11px] text-slate-500">{hint}</span>}
+        {hint && <span className="block text-[12px] text-slate-500">{hint}</span>}
       </span>
     </label>
   );

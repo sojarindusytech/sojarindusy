@@ -85,13 +85,13 @@ export function ProductCard({ product, categoryPath }: ProductCardProps) {
           {/* Floating Badges Overlay */}
           <div className="absolute top-3 inset-x-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
             {primaryCategory ? (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/95 backdrop-blur-xs text-slate-700 border border-slate-200/80 shadow-2xs truncate max-w-[60%]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-semibold bg-white/95 backdrop-blur-xs text-slate-700 border border-slate-200/80 shadow-2xs truncate max-w-[60%]">
                 {primaryCategory}
               </span>
             ) : (
               <span />
             )}
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#024AE5] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shadow-2xs">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#024AE5] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white shadow-2xs">
               <Package className="h-3 w-3" /> Product
             </span>
           </div>
@@ -122,7 +122,7 @@ export function ProductCard({ product, categoryPath }: ProductCardProps) {
                   <Badge
                     key={idx}
                     variant="outline"
-                    className="text-[10px] font-semibold tracking-wide bg-blue-50/70 text-[#024AE5] border-blue-200/80 px-2 py-0.5 rounded-md"
+                    className="text-[11px] font-semibold tracking-wide bg-blue-50/70 text-[#024AE5] border-blue-200/80 px-2 py-0.5 rounded-md"
                   >
                     {chip}
                   </Badge>

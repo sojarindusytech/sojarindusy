@@ -2,12 +2,26 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /** Placeholders shaped like the real catalogue cards, shown while a catalogue page loads. */
 
-export function BreadcrumbSkeleton({ parts = 3 }: { parts?: number }) {
+/** Same height as the real breadcrumb row (text-xs line, 16px); margin to match the page it stands in for. */
+export function BreadcrumbSkeleton({ parts = 3, className = "mb-6" }: { parts?: number; className?: string }) {
   return (
-    <div className="flex items-center gap-2 mb-6">
+    <div className={`flex h-4 items-center gap-2 ${className}`}>
       {Array.from({ length: parts }).map((_, i) => (
         <Skeleton key={i} className={`h-3 ${i === parts - 1 ? "w-24" : "w-12"}`} />
       ))}
+    </div>
+  );
+}
+
+/** Section title row used above category and product grids (icon + text-xl title, bottom rule). */
+export function SectionHeadingSkeleton({ badge = false }: { badge?: boolean }) {
+  return (
+    <div className="flex h-10 items-center justify-between border-b border-slate-200 pb-3">
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-5 w-5 rounded" />
+        <Skeleton className="h-6 w-56" />
+      </div>
+      {badge && <Skeleton className="h-6 w-28 bg-blue-100/70" />}
     </div>
   );
 }
@@ -82,20 +96,20 @@ export function ProductDetailSkeleton() {
   return (
     <div className="min-h-screen bg-white pb-20">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 pt-6">
-        <div className="mb-8"><BreadcrumbSkeleton parts={5} /></div>
+        <BreadcrumbSkeleton parts={5} className="mb-8" />
 
         {/* Hero: gallery left, title / badge / Download + Share / description right */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12 items-start">
           <div className="space-y-6">
             <Skeleton className="w-full aspect-square rounded-xl" />
-            <div className="flex gap-3">
-              {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 w-24 rounded-lg bg-slate-100" />)}
+            <div className="flex gap-4 pb-2">
+              {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 w-24 shrink-0 rounded-lg bg-slate-100" />)}
             </div>
           </div>
           <div className="flex flex-col">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
               <div className="flex-1 space-y-2.5">
-                <Skeleton className="h-8 w-4/5" />
+                <Skeleton className="h-8 sm:h-9 w-4/5" />
                 <Skeleton className="h-5 w-28 rounded-full bg-emerald-100/70" />
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -103,7 +117,7 @@ export function ProductDetailSkeleton() {
                 <Skeleton className="h-9 w-9 rounded-lg" />
               </div>
             </div>
-            <div className="space-y-2 max-w-xl">
+            <div className="space-y-2 max-w-xl mb-8">
               <Skeleton className="h-4 w-full bg-slate-100" />
               <Skeleton className="h-4 w-11/12 bg-slate-100" />
               <Skeleton className="h-4 w-4/5 bg-slate-100" />

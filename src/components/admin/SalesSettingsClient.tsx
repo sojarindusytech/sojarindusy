@@ -116,7 +116,7 @@ export function SalesSettingsClient({
     <div className="space-y-1.5">
       <Label htmlFor={k}>{label}</Label>
       <Input id={k} value={text(k)} onChange={(e) => set(k, e.target.value)} className="h-9 text-sm" {...props} />
-      {errors[k] && <p className="text-[11px] text-red-600">{errors[k]}</p>}
+      {errors[k] && <p className="text-[12px] text-red-600">{errors[k]}</p>}
     </div>
   );
 
@@ -124,7 +124,7 @@ export function SalesSettingsClient({
     <div className="space-y-1.5">
       <Label htmlFor={k}>{label}</Label>
       <Textarea id={k} rows={rows} value={text(k)} onChange={(e) => set(k, e.target.value)} className="text-sm" />
-      {errors[k] && <p className="text-[11px] text-red-600">{errors[k]}</p>}
+      {errors[k] && <p className="text-[12px] text-red-600">{errors[k]}</p>}
     </div>
   );
 
@@ -164,7 +164,7 @@ export function SalesSettingsClient({
         <div className="flex items-center gap-3">
           <div className="h-14 w-28 rounded-lg border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {url ? <img src={url} alt={label} className="max-h-full max-w-full object-contain" /> : <span className="text-[11px] text-slate-400">None</span>}
+            {url ? <img src={url} alt={label} className="max-h-full max-w-full object-contain" /> : <span className="text-[12px] text-slate-400">None</span>}
           </div>
           <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#024AE5] cursor-pointer">
             <Upload className="h-3.5 w-3.5" />
@@ -273,7 +273,7 @@ export function SalesSettingsClient({
                   ))}
               </SelectContent>
             </Select>
-            {errors.default_gst_rate && <p className="text-[11px] text-red-600">{errors.default_gst_rate}</p>}
+            {errors.default_gst_rate && <p className="text-[12px] text-red-600">{errors.default_gst_rate}</p>}
           </div>
         </div>
       </Card>
@@ -283,7 +283,7 @@ export function SalesSettingsClient({
 
         <div className="overflow-x-auto rounded-lg border border-slate-200">
           <table className="w-full min-w-[760px] text-xs">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+            <thead className="bg-slate-50 text-[12px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="text-left p-2.5 font-bold">Document</th>
                 <th className="text-left p-2.5 font-bold w-40">Prefix</th>
@@ -314,11 +314,11 @@ export function SalesSettingsClient({
                     <td className="p-2.5">
                       <span className={`font-mono font-bold ${tooLong ? "text-red-600" : "text-slate-900"}`}>{next}</span>
                       {tooLong && !err && (
-                        <p className="text-[11px] text-red-600 mt-0.5">
+                        <p className="text-[12px] text-red-600 mt-0.5">
                           GST allows at most {row.maxLength} characters (letters, digits, / and -). Shorten the prefix or use fewer digits.
                         </p>
                       )}
-                      {err && <p className="text-[11px] text-red-600 mt-0.5">{err}</p>}
+                      {err && <p className="text-[12px] text-red-600 mt-0.5">{err}</p>}
                     </td>
                   </tr>
                 );
@@ -342,7 +342,7 @@ export function SalesSettingsClient({
                 ))}
               </SelectContent>
             </Select>
-            {errors.po_manufacturer_id && <p className="text-[11px] text-red-600">{errors.po_manufacturer_id}</p>}
+            {errors.po_manufacturer_id && <p className="text-[12px] text-red-600">{errors.po_manufacturer_id}</p>}
           </div>
         </div>
       </Card>
@@ -354,7 +354,7 @@ export function SalesSettingsClient({
           {field("quote_payment_terms", "Default payment terms")}
           {field("quote_delivery_terms", "Default delivery terms")}
         </div>
-        <p className="text-[11px] text-slate-500">These prefill every new quotation and can be changed on each one.</p>
+        <p className="text-[12px] text-slate-500">These prefill every new quotation and can be changed on each one.</p>
       </Card>
 
       <Card className="p-5 space-y-4 shadow-none border-slate-200 rounded-xl">
@@ -365,7 +365,7 @@ export function SalesSettingsClient({
           {field("credit_note_pad", "Digits", { type: "number", min: 1, max: 8, step: 1 })}
         </div>
         <p className="text-xs text-slate-600">Next credit note: <span className="font-mono font-bold text-slate-900">{creditPreview}</span> · Restarts at 1 each April.</p>
-        <p className="text-[11px] text-slate-500">Choose Auto or Manual on each credit note. A manual number does not move this counter. Numbers use letters, numbers, / and - and must fit within 16 characters. Auto numbering skips numbers already used manually.</p>
+        <p className="text-[12px] text-slate-500">Choose Auto or Manual on each credit note. A manual number does not move this counter. Numbers use letters, numbers, / and - and must fit within 16 characters. Auto numbering skips numbers already used manually.</p>
       </Card>
 
       <Card className="p-5 space-y-3 shadow-none border-slate-200 rounded-xl">
@@ -390,7 +390,7 @@ export function SalesSettingsClient({
             );
           })}
         </div>
-        {errors.invoice_copies && <p className="text-[11px] text-red-600">{errors.invoice_copies}</p>}
+        {errors.invoice_copies && <p className="text-[12px] text-red-600">{errors.invoice_copies}</p>}
       </Card>
 
       <Card className="p-5 space-y-4 shadow-none border-slate-200 rounded-xl">
@@ -423,7 +423,7 @@ export function SalesSettingsClient({
           {field("ifsc", "IFSC")}
         </div>
         {area("bank_address", "Bank address", 2)}
-        <p className="text-[11px] text-slate-500">Printed on invoices. Add every bank account money goes into under Bank &amp; Cash Accounts below.</p>
+        <p className="text-[12px] text-slate-500">Printed on invoices. Add every bank account money goes into under Bank &amp; Cash Accounts below.</p>
       </Card>
 
       {moneyAccounts && <BankAccountsCard accounts={moneyAccounts} />}
@@ -433,14 +433,14 @@ export function SalesSettingsClient({
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-1">
             {field("books_locked_until", "Books locked up to", { type: "date" })}
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[12px] text-slate-500">
               Nothing dated on or before this date can be added, edited or cancelled (invoices, notes, payments, journals).
               Set it after the accountant closes a month or year. Leave blank to keep the books open.
             </p>
           </div>
           <div className="space-y-1">
             {field("tally_company_name", "Company name in Tally")}
-            <p className="text-[11px] text-slate-500">Used by the Tally export so the data goes into this company. Leave blank to use the company open in Tally.</p>
+            <p className="text-[12px] text-slate-500">Used by the Tally export so the data goes into this company. Leave blank to use the company open in Tally.</p>
           </div>
         </div>
       </Card>
@@ -459,7 +459,7 @@ export function SalesSettingsClient({
         </div>
         <div className="space-y-1">
           {area("debit_note_terms", "Debit note terms & conditions", 5)}
-          <p className="text-[11px] text-slate-500">Leave blank to print the invoice terms on debit notes.</p>
+          <p className="text-[12px] text-slate-500">Leave blank to print the invoice terms on debit notes.</p>
         </div>
         <div className="space-y-1">
           {area("receipt_terms", "Payment receipt note", 4)}

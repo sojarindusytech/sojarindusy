@@ -187,10 +187,10 @@ export function ResetPasswordForm({ allowed }: { allowed: boolean }) {
 
             {/* Live Password Rules Checklist */}
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
-              <p className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">
+              <p className="text-[12px] font-semibold text-slate-700 uppercase tracking-wider">
                 Security Requirements
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[12px]">
                 <div
                   className={`flex items-center gap-1.5 ${
                     passwordChecks.length ? "text-emerald-700 font-medium" : "text-slate-500"

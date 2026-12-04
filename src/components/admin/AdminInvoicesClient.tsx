@@ -1,12 +1,15 @@
 "use client";
+import { DocumentViewer } from "@/components/common/DocumentViewer";
 import { useProgressRouter } from "@/lib/progress";
 
 import { PageTitle } from "@/components/common/PageTitle";
-import { pdfViewerSrc } from "@/lib/pdf-viewer";
 import { useEffect, useMemo, useState } from "react";
+import { prefetchFormData } from "@/lib/use-form-data";
+import { getInvoiceFormData } from "@/actions/invoice";
+import { getDebitNoteFormData } from "@/actions/debit-note";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { Download, FileDown, Eye, FilePlus2, FileUp, HandCoins, Pencil, Receipt, Search, Settings, Ban } from "lucide-react";
+import { Download, FileDown, Eye, FilePlus2, FileUp, HandCoins, Pencil, ReceiptIndianRupee as Receipt, Search, Settings, Ban } from "lucide-react";
 import type { InvoiceListRow } from "@/actions/invoice";
 import { cancelInvoice, getInvoice } from "@/actions/invoice";
 import type { Invoice } from "@/types/database.types";
@@ -21,10 +24,10 @@ import { ConfirmActionDialog } from "@/components/common/ConfirmActionDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
 import { InvoiceFormModal } from "./InvoiceFormModal";
 import { PaymentFormModal } from "./PaymentFormModal";
 import { DebitNoteFormModal } from "./DebitNoteFormModal";
@@ -34,36 +37,6 @@ import { PaginationBar, usePagination } from "@/components/common/Pagination";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fmtDate = (iso: string) => iso.split("-").reverse().join("-");
-
-/** Paper-shaped placeholder shown over the iframe while the PDF renders server-side. */
-function PdfSkeleton() {
-  return (
-    <div className="absolute inset-0 z-10 overflow-hidden rounded-lg border border-slate-200 bg-white p-6 space-y-5" aria-busy="true" aria-label="Loading invoice">
-      <div className="flex justify-between gap-6">
-        <Skeleton className="h-14 w-28" />
-        <div className="space-y-2 flex flex-col items-end">
-          <Skeleton className="h-5 w-44" />
-          <Skeleton className="h-3 w-72 max-w-full" />
-          <Skeleton className="h-3 w-56 max-w-full" />
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <Skeleton className="h-24" />
-        <Skeleton className="h-24" />
-      </div>
-      <div className="space-y-2">
-        <Skeleton className="h-8" />
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-10 bg-slate-100" />
-        ))}
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <Skeleton className="h-20" />
-        <Skeleton className="h-20" />
-      </div>
-    </div>
-  );
-}
 
 export function AdminInvoicesClient({ initialInvoices, loadError = null }: { initialInvoices: InvoiceListRow[]; loadError?: string | null }) {
   const router = useProgressRouter();
@@ -75,6 +48,11 @@ export function AdminInvoicesClient({ initialInvoices, loadError = null }: { ini
   const [creating, setCreating] = useState(false);
   // "Record payment" from a row: the form opens with that invoice preselected. Its data is fetched ahead of the click.
   const [payingInvoiceId, setPayingInvoiceId] = useState<string | null>(null);
+  // Warm the create forms' data so they open ready.
+  useEffect(() => {
+    prefetchFormData(getInvoiceFormData).catch(() => {});
+    prefetchFormData(getDebitNoteFormData).catch(() => {});
+  }, []);
   const [paymentData, setPaymentData] = useState<PaymentFormData | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -85,8 +63,6 @@ export function AdminInvoicesClient({ initialInvoices, loadError = null }: { ini
   const [editing, setEditing] = useState<Invoice | null>(null);
   const [loadingEditId, setLoadingEditId] = useState<string | null>(null);
   const [viewing, setViewing] = useState<InvoiceListRow | null>(null);
-  // Id of the invoice whose PDF has finished loading; the skeleton shows until it matches.
-  const [loadedPdfId, setLoadedPdfId] = useState<string | null>(null);
   // Bumped after an edit so the iframe re-fetches the regenerated PDF.
   const [pdfVersion, setPdfVersion] = useState(0);
   const [cancelling, setCancelling] = useState<InvoiceListRow | null>(null);
@@ -177,19 +153,19 @@ export function AdminInvoicesClient({ initialInvoices, loadError = null }: { ini
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Invoices Issued</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Invoices Issued</div>
           <div className="text-xl font-bold text-slate-900">{issued.length}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Total Billed</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Total Billed</div>
           <div className="text-xl font-bold text-[#024AE5]">{inr(billed)}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Outstanding</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Outstanding</div>
           <div className="text-xl font-bold text-amber-700">{inr(outstanding)}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cancelled</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cancelled</div>
           <div className="text-xl font-bold text-slate-900">{filtered.length - issued.length}</div>
         </Card>
       </div>
@@ -235,16 +211,16 @@ export function AdminInvoicesClient({ initialInvoices, loadError = null }: { ini
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50/80">
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Invoice #</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Date</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Customer</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">PO</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Total</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Balance</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Payment</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Type</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Status</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Actions</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Invoice #</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Date</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Customer</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">PO</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Total</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Balance</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Payment</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Type</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Status</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -273,19 +249,19 @@ export function AdminInvoicesClient({ initialInvoices, loadError = null }: { ini
                     </TableCell>
                     <TableCell>
                       {inv.payment_status && inv.status !== "cancelled" ? (
-                        <Badge variant={inv.payment_status === "paid" ? "success" : inv.payment_status === "partial" ? "warning" : "outline"} className="text-[10px] whitespace-nowrap">
+                        <Badge variant={inv.payment_status === "paid" ? "success" : inv.payment_status === "partial" ? "warning" : "outline"} className="text-[11px] whitespace-nowrap">
                           {paymentStatusLabel(inv.payment_status)}
                         </Badge>
                       ) : "—"}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px]">{inv.gst_enabled ? "GST" : "Non-GST"}</Badge>
+                      <Badge variant="outline" className="text-[11px]">{inv.gst_enabled ? "GST" : "Non-GST"}</Badge>
                     </TableCell>
                     <TableCell>
                       {inv.status === "issued" ? (
-                        <Badge variant="success" className="text-[10px]">Issued</Badge>
+                        <Badge variant="success" className="text-[11px]">Issued</Badge>
                       ) : (
-                        <Badge variant="destructive" className="text-[10px]">Cancelled</Badge>
+                        <Badge variant="destructive" className="text-[11px]">Cancelled</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
@@ -356,42 +332,14 @@ export function AdminInvoicesClient({ initialInvoices, loadError = null }: { ini
           onSaved={(inv) => {
             setEditing(null);
             router.refresh();
-            // Re-show the PDF; clearing the loaded marker brings the skeleton back for the new render.
-            setLoadedPdfId(null);
+            // Re-show the PDF; the new version changes the viewer key, so its loader shows again.
             setPdfVersion((v) => v + 1);
             setViewing(inv);
           }}
         />
       )}
 
-      <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
-          <div className="flex items-start justify-between gap-3 pr-8">
-            <DialogHeader className="min-w-0">
-              <DialogTitle className="font-mono">{viewing?.invoice_number}</DialogTitle>
-              <DialogDescription>{viewing?.bill_to?.name}</DialogDescription>
-            </DialogHeader>
-            <Button asChild size="sm" variant="outline" className="gap-1.5 shrink-0">
-              <a href={`/api/invoices/${viewing?.id}/pdf?download=1`}>
-                <Download className="h-4 w-4" />
-                Download
-              </a>
-            </Button>
-          </div>
-          {viewing && (
-            <div className="relative flex-1 min-h-0">
-              {loadedPdfId !== viewing.id && <PdfSkeleton />}
-              <iframe
-                key={`${viewing.id}-${pdfVersion}`}
-                title={`Invoice ${viewing.invoice_number}`}
-                src={pdfViewerSrc(`/api/invoices/${viewing.id}/pdf?v=${pdfVersion}`)}
-                onLoad={() => setLoadedPdfId(viewing.id)}
-                className="h-full w-full rounded-lg border border-slate-200 bg-slate-50"
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <DocumentViewer doc={viewing ? { key: `${viewing.id}-${pdfVersion}`, title: viewing.invoice_number, subtitle: viewing.bill_to?.name, src: `/api/invoices/${viewing.id}/pdf?v=${pdfVersion}` } : null} onClose={() => setViewing(null)} />
 
       <ConfirmActionDialog
         open={!!cancelling}

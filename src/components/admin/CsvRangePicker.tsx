@@ -16,7 +16,7 @@ function LineField({ label, value, onCommit }: { label: string; value: number; o
 
   return (
     <div className="space-y-1">
-      <Label className="text-[11px] font-semibold text-slate-600">{label}</Label>
+      <Label className="text-[12px] font-semibold text-slate-600">{label}</Label>
       <Input
         type="number"
         min={1}
@@ -59,7 +59,7 @@ export function CsvRangePicker({ grid, range, dataRowCount, onChange }: Props) {
       <div className="bg-slate-50/80 px-4 py-2 border-b border-slate-200 space-y-3">
         <div>
           <span className="text-xs font-bold text-slate-700">Choose heading and data rows</span>
-          <span className="block text-[10px] text-slate-500">
+          <span className="block text-[11px] text-slate-500">
             Line numbers are the file&apos;s own. Click a line below to use it as the heading.
           </span>
         </div>
@@ -70,12 +70,12 @@ export function CsvRangePicker({ grid, range, dataRowCount, onChange }: Props) {
           <button
             type="button"
             onClick={() => update({ dataFrom: range.headerRow + 1, dataTo: grid.length })}
-            className="text-[11px] font-medium text-[#024AE5] hover:underline cursor-pointer pb-2"
+            className="text-[12px] font-medium text-[#024AE5] hover:underline cursor-pointer pb-2"
           >
             All rows after heading
           </button>
         </div>
-        <p className={cn("text-[11px] font-semibold", headerEmpty || dataRowCount === 0 ? "text-red-600" : "text-[#3C8B4F]")}>
+        <p className={cn("text-[12px] font-semibold", headerEmpty || dataRowCount === 0 ? "text-red-600" : "text-[#3C8B4F]")}>
           {headerEmpty
             ? `Row ${range.headerRow} is empty, so there are no column names. Pick another heading row.`
             : dataRowCount === 0
@@ -85,7 +85,7 @@ export function CsvRangePicker({ grid, range, dataRowCount, onChange }: Props) {
       </div>
 
       <div className="overflow-auto max-h-56">
-        <table className="w-full text-[11px] border-collapse">
+        <table className="w-full text-[12px] border-collapse">
           <tbody>
             {shown.map((cells, i) => {
               const line = i + 1;
@@ -105,7 +105,7 @@ export function CsvRangePicker({ grid, range, dataRowCount, onChange }: Props) {
                 >
                   <td className="sticky left-0 w-14 px-2 py-1 text-center border-r border-slate-200 bg-inherit text-slate-500 whitespace-nowrap">
                     {line}
-                    {isHeader && <span className="block text-[9px] uppercase tracking-wider text-[#024AE5]">Heading</span>}
+                    {isHeader && <span className="block text-[10px] uppercase tracking-wider text-[#024AE5]">Heading</span>}
                   </td>
                   {Array.from({ length: columns }, (_, c) => (
                     <td key={c} className="px-2 py-1 whitespace-nowrap max-w-[140px] truncate border-l border-slate-100">
@@ -118,7 +118,7 @@ export function CsvRangePicker({ grid, range, dataRowCount, onChange }: Props) {
           </tbody>
         </table>
         {grid.length > MAX_LINES && (
-          <p className="px-3 py-2 text-[10px] text-slate-400">
+          <p className="px-3 py-2 text-[11px] text-slate-400">
             Showing the first {MAX_LINES} of {grid.length} lines. You can still type a later row number above.
           </p>
         )}

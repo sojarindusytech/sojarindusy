@@ -255,7 +255,7 @@ export function EditSkuModal({ isOpen, onClose, variant, availableAttributes, av
                 placeholder="0"
                 className="h-9 text-xs border-slate-200"
               />
-              <p className="text-[10px] text-slate-400 leading-tight">Restock target level</p>
+              <p className="text-[11px] text-slate-400 leading-tight">Restock target level</p>
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-700 whitespace-nowrap">Trigger Quantity</Label>
@@ -268,7 +268,7 @@ export function EditSkuModal({ isOpen, onClose, variant, availableAttributes, av
                 placeholder="0"
                 className="h-9 text-xs border-slate-200"
               />
-              <p className="text-[10px] text-slate-400 leading-tight">Auto-order fires at or below this. 0 = off</p>
+              <p className="text-[11px] text-slate-400 leading-tight">Auto-order fires at or below this. 0 = off</p>
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-700 whitespace-nowrap">Minimum Order Quantity</Label>
@@ -281,12 +281,12 @@ export function EditSkuModal({ isOpen, onClose, variant, availableAttributes, av
                 placeholder="1"
                 className="h-9 text-xs border-slate-200"
               />
-              <p className="text-[10px] text-slate-400 leading-tight">Customer&apos;s minimum purchase quantity. Defaults to 1.</p>
+              <p className="text-[11px] text-slate-400 leading-tight">Customer&apos;s minimum purchase quantity. Defaults to 1.</p>
             </div>
           </div>
 
           {triggerMisconfigured ? (
-            <p className="text-[11px] text-red-600" role="alert">
+            <p className="text-[12px] text-red-600" role="alert">
               Minimum SKU Quantity must be greater than Trigger Quantity, otherwise
               auto-ordering cannot work for this SKU.
             </p>
@@ -295,7 +295,7 @@ export function EditSkuModal({ isOpen, onClose, variant, availableAttributes, av
           {/* Dynamic Specifications (if present from CSV) */}
           {Object.keys(customSpecs).length > 0 && (
             <div className="pt-2 border-t border-slate-100">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
+              <Label className="text-[12px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
                 Additional Specifications
               </Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -314,7 +314,7 @@ export function EditSkuModal({ isOpen, onClose, variant, availableAttributes, av
             </div>
           )}
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="modal-actions flex justify-end gap-3 pt-4 border-t border-slate-100">
             <Button
               type="button"
               variant="outline"

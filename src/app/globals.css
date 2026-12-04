@@ -7,6 +7,18 @@
   --font-heading: var(--font-skoda), "Skoda Pro", sans-serif;
   --font-helvetica: "Helvetica World", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-subheading: "Helvetica World", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Text scale one step larger than Tailwind's default (xs 12→13px, sm 14→15, base 16→17, lg 18→19, xl 20→21). */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.875rem;
 }
 
 @layer base {
@@ -179,9 +191,42 @@ button[data-variant="default"],
   background: #94a3b8;
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+/* Browsers without ::-webkit-scrollbar (Firefox). Chrome 121+ would otherwise let these standard
+   properties override the 5px custom bar above with its wider native one. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+}
+
+/* Modal layout (components/ui/dialog.tsx): the title and the button row sit outside the scrolling
+   .dialog-body, so only the middle scrolls. A DialogHeader at the top level owns the close button. */
+[role="dialog"] > .modal-header,
+[role="dialog"] > form > .modal-header {
+  flex-shrink: 0;
+  padding-right: 1.75rem;
+}
+[role="dialog"] > .modal-actions,
+[role="dialog"] > form > .modal-actions {
+  flex-shrink: 0;
+}
+.modal-header > .header-x {
+  display: none;
+}
+[role="dialog"] > .modal-header > .header-x,
+[role="dialog"] > form > .modal-header > .header-x {
+  display: block;
+}
+[role="dialog"]:has(> .modal-header, > form > .modal-header) > .dialog-x {
+  display: none;
+}
+/* A button row nested deeper than the layout can see still stays in view at the bottom of the body. */
+.dialog-body .modal-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background-color: #ffffff;
 }
 
 /* Page Transition & Tactile Feedback */

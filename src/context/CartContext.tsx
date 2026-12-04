@@ -16,6 +16,8 @@ export interface CartItem {
 
 interface CartContextType {
   items: CartItem[];
+  /** False until the saved cart has been read from localStorage (first client render). */
+  isLoaded: boolean;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeItem: (variantId: string) => void;
   updateQuantity: (variantId: string, quantity: number) => void;
@@ -113,6 +115,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     <CartContext.Provider
       value={{
         items,
+        isLoaded,
         addItem,
         removeItem,
         updateQuantity,

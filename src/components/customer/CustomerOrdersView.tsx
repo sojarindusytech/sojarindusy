@@ -1,4 +1,5 @@
 "use client";
+import { useUrlState } from "@/lib/use-url-state";
 
 import React, { useState } from "react";
 import { getOrderAmounts } from "@/lib/order-amounts";
@@ -9,6 +10,8 @@ import { Order, Profile, OrderItem } from "@/types/database.types";
 import { ORDER_STATUSES, ORDER_STATUS_CONFIG, OrderStatus } from "@/lib/constants";
 import { requestCustomerOrderReturn } from "@/actions/order";
 import { Card } from "@/components/ui/card";
+import { DateRangeFilter, useDateRangeFilter } from "@/components/common/DateRangeFilter";
+import { isWithinDateRange } from "@/lib/date-range";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,8 +34,7 @@ import {
   Filter,
   ArrowUpDown,
   RotateCcw,
-  Receipt,
-  Clock,
+  ReceiptIndianRupee as Receipt,
 } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -58,7 +60,16 @@ interface CustomerOrdersViewProps {
 
 export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>("ALL");
-  const [orderSearch, setOrderSearch] = useState("");
+  const [orderSearch, setOrderSearch] = useUrlState("q");
+  const dates = useDateRangeFilter();
+  const filtering = !!orderSearch || orderStatusFilter !== "ALL" || dates.range !== "all";
+  const clearFilters = () => {
+    setOrderSearch("");
+    setOrderStatusFilter("ALL");
+    dates.setRange("all");
+    dates.setFrom("");
+    dates.setTo("");
+  };
   const [sortBy, setSortBy] = useState<"DATE_DESC" | "DATE_ASC" | "AMOUNT_DESC" | "AMOUNT_ASC">("DATE_DESC");
   const [activeOrderDetails, setActiveOrderDetails] = useState<Order | null>(null);
   const [copiedAwb, setCopiedAwb] = useState<string | null>(null);
@@ -103,6 +114,7 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
       if (orderStatusFilter !== "ALL" && o.status !== orderStatusFilter) {
         return false;
       }
+      if (!isWithinDateRange(o.created_at, dates.range, dates.from, dates.to)) return false;
       if (orderSearch.trim()) {
         const q = orderSearch.toLowerCase();
         const matchNum = o.order_number?.toLowerCase().includes(q);
@@ -151,10 +163,10 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
 
   const steps = [
     { step: 1, label: "Placed", desc: "Order Logged" },
-    { step: 2, label: "Confirmed", desc: "Inventory Allocated" },
-    { step: 3, label: "Packaging", desc: "MIDC Warehouse" },
+    { step: 2, label: "Confirmed", desc: "Order accepted" },
+    { step: 3, label: "Packaging", desc: "Being packed" },
     { step: 4, label: "In Transit", desc: "Carrier Dispatched" },
-    { step: 5, label: "Delivered", desc: "Receipt Acknowledged" },
+    { step: 5, label: "Delivered", desc: "Received" },
   ];
 
   return (
@@ -193,9 +205,9 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
       </div>
 
       {/* Clean Filter & Search Toolbar with shadcn Dropdowns */}
-      <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-xs">
+      <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 flex flex-col md:flex-row items-stretch md:items-center gap-2.5 shadow-xs">
         {/* Search Bar */}
-        <div className="relative flex-1 max-w-full md:max-w-md">
+        <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
           <Input
             type="text"
@@ -215,13 +227,12 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
         </div>
 
         {/* Dropdowns & Reset Action */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+        <div className="grid grid-cols-2 gap-2.5 md:flex md:items-center">
           {/* Status Dropdown Filter */}
-          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
-            <Filter className="h-3.5 w-3.5 text-slate-400 shrink-0 hidden sm:block" />
             <Select value={orderStatusFilter} onValueChange={(val) => setOrderStatusFilter(val)}>
-              <SelectTrigger className="h-9 w-full sm:w-44 text-xs font-semibold bg-slate-50/50 border-slate-200 shadow-none">
-                <SelectValue placeholder="All Statuses" />
+              <SelectTrigger className="h-9 w-full md:w-44 text-xs font-semibold bg-slate-50/50 border-slate-200 shadow-none gap-2">
+                <Filter className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="flex-1 text-left"><SelectValue placeholder="All Statuses" /></span>
               </SelectTrigger>
               <SelectContent className="bg-white border-slate-200 shadow-lg text-xs">
                 <SelectItem value="ALL">All Statuses ({orders.length})</SelectItem>
@@ -232,14 +243,12 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                 ))}
               </SelectContent>
             </Select>
-          </div>
 
           {/* Sort By Dropdown */}
-          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
-            <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 shrink-0 hidden sm:block" />
             <Select value={sortBy} onValueChange={(val: any) => setSortBy(val)}>
-              <SelectTrigger className="h-9 w-full sm:w-44 text-xs font-semibold bg-slate-50/50 border-slate-200 shadow-none">
-                <SelectValue placeholder="Sort Orders" />
+              <SelectTrigger className="h-9 w-full md:w-44 text-xs font-semibold bg-slate-50/50 border-slate-200 shadow-none gap-2">
+                <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="flex-1 text-left"><SelectValue placeholder="Sort Orders" /></span>
               </SelectTrigger>
               <SelectContent className="bg-white border-slate-200 shadow-lg text-xs">
                 <SelectItem value="DATE_DESC">Date (Newest First)</SelectItem>
@@ -248,18 +257,18 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                 <SelectItem value="AMOUNT_ASC">Value (Low to High)</SelectItem>
               </SelectContent>
             </Select>
+
+          <div className="col-span-2 md:col-span-1">
+            <DateRangeFilter state={dates} />
           </div>
 
           {/* Reset Button */}
-          {(orderSearch || orderStatusFilter !== "ALL") && (
+          {filtering && (
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => {
-                setOrderSearch("");
-                setOrderStatusFilter("ALL");
-              }}
-              className="h-9 text-xs text-slate-500 hover:text-slate-800 gap-1 px-2.5 w-full sm:w-auto justify-center"
+              onClick={clearFilters}
+              className="col-span-2 h-9 text-xs text-slate-500 hover:text-slate-800 gap-1 px-2.5 justify-center"
               title="Reset search & filters"
             >
               <RotateCcw className="h-3 w-3" />
@@ -277,23 +286,20 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
           </div>
           <div className="space-y-1">
             <h3 className="text-sm font-bold text-slate-900">
-              {orderSearch || orderStatusFilter !== "ALL" ? "No matching orders found" : "No orders placed yet"}
+              {filtering ? "No matching orders found" : "No orders placed yet"}
             </h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              {orderSearch || orderStatusFilter !== "ALL"
-                ? "Try adjusting your search query or selecting a different status filter."
+              {filtering
+                ? "Try adjusting your search, status or date filter."
                 : "Your active industrial consignments and consignment tracking history will appear here once orders are placed."}
             </p>
           </div>
           <div className="pt-2 flex items-center justify-center gap-2">
-            {(orderSearch || orderStatusFilter !== "ALL") && (
+            {filtering && (
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  setOrderSearch("");
-                  setOrderStatusFilter("ALL");
-                }}
+                onClick={clearFilters}
                 className="text-xs border-slate-200 h-8 shadow-none cursor-pointer"
               >
                 Clear Filters
@@ -370,7 +376,7 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                         return (
                           <div key={s.step} className="flex flex-col items-center relative z-10">
                             <div
-                              className={`h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold border-2 transition-all ${
+                              className={`h-6 w-6 rounded-full flex items-center justify-center text-[11px] font-bold border-2 transition-all ${
                                 isCompleted
                                   ? "bg-[#024AE5] border-[#024AE5] text-white"
                                   : "bg-white border-slate-300 text-slate-400"
@@ -379,7 +385,7 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                               {isCompleted ? <Check className="h-3 w-3" /> : s.step}
                             </div>
                             <span
-                              className={`text-[11px] font-bold mt-1.5 ${
+                              className={`text-[12px] font-bold mt-1.5 ${
                                 isCurrent
                                   ? "text-[#024AE5]"
                                   : isCompleted
@@ -405,9 +411,9 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                       </div>
                       <div className="space-y-0.5">
                         <div className="text-xs font-bold text-slate-900 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                          <span>Consignment Returned & Inventory Restocked</span>
+                          <span>Order returned</span>
                           {ord.returned_at && (
-                            <span className="text-[10px] text-purple-700 bg-purple-100/80 px-1.5 py-0.2 rounded font-medium">
+                            <span className="text-[11px] text-purple-700 bg-purple-100/80 px-1.5 py-0.2 rounded font-medium">
                               Processed {new Date(ord.returned_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
                             </span>
                           )}
@@ -419,9 +425,6 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                         )}
                       </div>
                     </div>
-                    <span className="text-[11px] text-purple-700 font-semibold bg-white/70 px-2.5 py-1 rounded border border-purple-200 text-center shrink-0">
-                      Restocked to Inventory
-                    </span>
                   </div>
                 )}
 
@@ -436,7 +439,7 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                         <div className="text-xs font-bold text-slate-900 flex flex-wrap items-center gap-1.5 sm:gap-2">
                           <span>Carrier: {ord.courier_partner || "Direct Dispatch"}</span>
                           {ord.dispatched_at && (
-                            <span className="text-[10px] text-blue-700 bg-blue-100/80 px-1.5 py-0.2 rounded font-medium">
+                            <span className="text-[11px] text-blue-700 bg-blue-100/80 px-1.5 py-0.2 rounded font-medium">
                               Dispatched {new Date(ord.dispatched_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
                             </span>
                           )}
@@ -472,7 +475,7 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     ) : (
-                      <span className="text-[11px] text-blue-700 font-semibold bg-white/70 px-2.5 py-1 rounded border border-blue-200 text-center">
+                      <span className="text-[12px] text-blue-700 font-semibold bg-white/70 px-2.5 py-1 rounded border border-blue-200 text-center">
                         In Transit
                       </span>
                     )}
@@ -581,16 +584,8 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
             </DialogHeader>
 
             <div className="space-y-4 pt-2">
-              {activeOrderDetails.status !== ORDER_STATUSES.DELIVERED && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-xs text-blue-900 flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-[#024AE5] shrink-0" />
-                  <span>
-                    Your official GST Tax Invoice will appear here once this order is <strong>Delivered</strong>.
-                  </span>
-                </div>
-              )}
               <div className="bg-slate-50 p-3 sm:p-3.5 rounded-xl border border-slate-200 text-xs">
-                <span className="text-slate-400 block text-[10px] font-bold uppercase">
+                <span className="text-slate-400 block text-[11px] font-bold uppercase">
                   Delivery Destination
                 </span>
                 <p className="text-slate-800 font-medium mt-0.5">
@@ -619,7 +614,7 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                         <TableRow key={idx} className="text-xs">
                           <TableCell className="py-2.5">
                             <div className="font-bold text-slate-900">{item.name}</div>
-                            <div className="font-mono text-[11px] font-bold text-[#024AE5]">
+                            <div className="font-mono text-[12px] font-bold text-[#024AE5]">
                               <Highlight text={item.sku} query={orderSearch} />
                             </div>
                           </TableCell>
@@ -716,7 +711,7 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                   className="w-full text-xs p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#024AE5]/20 focus:border-[#024AE5]"
                 />
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="modal-actions flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <Button
                   type="button"
                   variant="ghost"

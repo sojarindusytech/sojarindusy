@@ -86,14 +86,14 @@ export function CsvDataPreviewTable({
           <span className="text-xs font-bold text-slate-700">
             Data Preview & Edit ({csvData.rows.length} Rows)
           </span>
-          <span className="text-[10px] text-slate-500 hidden sm:inline-block">
+          <span className="text-[11px] text-slate-500 hidden sm:inline-block">
             Click any cell to edit. Only checked rows and checked columns are imported.
           </span>
         </div>
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-[11px] font-medium text-[#024AE5] hover:text-[#023ecc] hover:underline cursor-pointer px-2 py-1"
+          className="text-[12px] font-medium text-[#024AE5] hover:text-[#023ecc] hover:underline cursor-pointer px-2 py-1"
         >
           {isExpanded ? "Hide Preview" : "Show Preview"}
         </button>
@@ -133,10 +133,10 @@ export function CsvDataPreviewTable({
                         <span className={cn(skipped && "line-through")}>{header}</span>
                       </label>
                       {skipped ? (
-                        <span className="text-[9px] text-blue-200 font-normal uppercase tracking-wider block">(skipped)</span>
+                        <span className="text-[10px] text-blue-200 font-normal uppercase tracking-wider block">(skipped)</span>
                       ) : (
                         columnMapping[header] && (
-                          <span className="text-[9px] text-blue-200 font-normal uppercase tracking-wider block">
+                          <span className="text-[10px] text-blue-200 font-normal uppercase tracking-wider block">
                             ({columnMapping[header]})
                           </span>
                         )

@@ -57,12 +57,12 @@ export function SearchableChecklist({
             className="h-8 pl-8 text-xs border-slate-200 bg-slate-50/60"
           />
         </div>
-        <span className="shrink-0 text-[11px] font-semibold text-slate-500">{selectedIds.length} selected</span>
+        <span className="shrink-0 text-[12px] font-semibold text-slate-500">{selectedIds.length} selected</span>
         {selectedIds.length > 0 && (
           <button
             type="button"
             onClick={() => onChange([])}
-            className="shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#024AE5] hover:bg-blue-50"
+            className="shrink-0 rounded px-1.5 py-0.5 text-[12px] font-semibold text-[#024AE5] hover:bg-blue-50"
           >
             Clear
           </button>
@@ -88,7 +88,7 @@ export function SearchableChecklist({
                 <span className={cn("block font-medium", item.muted ? "text-slate-400" : "text-slate-800")}>
                   {item.label}
                 </span>
-                {item.sublabel && <span className="block truncate text-[11px] text-slate-500">{item.sublabel}</span>}
+                {item.sublabel && <span className="block truncate text-[12px] text-slate-500">{item.sublabel}</span>}
               </span>
             </label>
           ))

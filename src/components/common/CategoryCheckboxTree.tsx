@@ -118,7 +118,7 @@ export function CategoryCheckboxTree({
             )}
             <span className="text-slate-800 text-xs truncate">{node.name}</span>
             {node.depth === 0 && (
-              <span className="text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded font-normal ml-1">
+              <span className="text-[11px] text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded font-normal ml-1">
                 Root
               </span>
             )}
@@ -137,9 +137,9 @@ export function CategoryCheckboxTree({
 
   return (
     <div className={cn("space-y-1 text-xs border border-slate-200 rounded-xl p-3 bg-white", className)}>
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-100 flex items-center justify-between">
+      <div className="text-[12px] font-semibold uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-100 flex items-center justify-between">
         <span>Categories Tree</span>
-        <span className="text-[10px] text-slate-400 font-normal">
+        <span className="text-[11px] text-slate-400 font-normal">
           {selectedIds.length} Selected
         </span>
       </div>

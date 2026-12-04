@@ -1,4 +1,5 @@
 "use client";
+import { useUrlState } from "@/lib/use-url-state";
 import { compareProductSeries } from "@/lib/series-order";
 
 import { Highlight } from "@/components/common/Highlight";
@@ -32,6 +33,8 @@ import {
 } from "@/components/ui/table";
 import {
   Package,
+  Boxes,
+  Tags,
   Plus,
   Search,
   Upload,
@@ -50,6 +53,9 @@ import {
   Sparkles,
   History,
   RotateCcw,
+  ArrowUpDown,
+  FolderTree,
+  Archive,
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -71,7 +77,7 @@ function MatchedSkus({ variants, query }: { variants: ProductVariant[] | undefin
   const hits = (variants ?? []).filter((v) => !v.is_archived && v.sku.toLowerCase().includes(q));
   if (hits.length === 0) return null;
   return (
-    <div className="mt-0.5 font-mono text-[11px] font-medium text-slate-500">
+    <div className="mt-0.5 font-mono text-[12px] font-medium text-slate-500">
       {hits.slice(0, 3).map((v, i) => (
         <span key={v.id}>{i > 0 && ", "}<Highlight text={v.sku} query={query} /></span>
       ))}
@@ -89,7 +95,11 @@ export function ProductManagementClient({
   const activeAttributes = availableAttributes || availableTags || [];
   const searchParams = useSearchParams();
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useUrlState("q");
+  const [familyAttr, setFamilyAttr] = useState("all");
+  const [familyStock, setFamilyStock] = useState<"all" | "in_stock" | "out_of_stock" | "no_skus">("all");
+  const [familyStatus, setFamilyStatus] = useState<"all" | "active" | "archived">("all");
+  const [familySort, setFamilySort] = useState<"series" | "newest" | "title" | "skus">("series");
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   useEffect(() => {
@@ -213,22 +223,53 @@ export function ProductManagementClient({
     return getDescendantIds(treeNodes, activeCategoryId);
   }, [activeCategoryId, treeNodes]);
 
+  // Attribute names used by any product, for the attribute filter.
+  const attributeNames = React.useMemo(
+    () =>
+      [...new Set(products.flatMap((p) => (p.attributes || p.tags || []).map((a) => a.name)))].sort((a, b) =>
+        a.localeCompare(b)
+      ),
+    [products]
+  );
+  const liveSkus = (p: Product) => p.variants?.filter((v) => !v.is_archived) ?? [];
+  const sellable = (v: ProductVariant) => (v.stock_quantity || 0) - (v.reserved_quantity || 0) > 0;
+
   const filteredProducts = products.filter((p) => {
     const query = searchQuery.toLowerCase().trim();
-    
-    let matchCat = true;
-    if (activeCategoryId !== "all") {
-      matchCat = p.categories?.some(c => activeCategoryAndDescendants.has(c.id)) || false;
-    }
 
-    if (!query) return matchCat;
-    
-    const matchTitle = p.title.toLowerCase().includes(query);
-    const matchDesc = p.short_description?.toLowerCase().includes(query);
-    const matchSku = p.variants?.some((v) => v.sku.toLowerCase().includes(query));
-    
-    return matchCat && (matchTitle || matchDesc || matchSku);
-  }).sort(compareProductSeries); // same brochure order as the shop
+    if (activeCategoryId !== "all" && !p.categories?.some(c => activeCategoryAndDescendants.has(c.id))) return false;
+    if (familyStatus === "active" && p.archived_at) return false;
+    if (familyStatus === "archived" && !p.archived_at) return false;
+    if (familyAttr !== "all" && !(p.attributes || p.tags || []).some((a) => a.name === familyAttr)) return false;
+
+    const skus = liveSkus(p);
+    if (familyStock === "no_skus" && skus.length > 0) return false;
+    if (familyStock === "in_stock" && !skus.some(sellable)) return false;
+    if (familyStock === "out_of_stock" && !skus.some((v) => !sellable(v))) return false;
+
+    if (!query) return true;
+    return (
+      p.title.toLowerCase().includes(query) ||
+      !!p.slug?.toLowerCase().includes(query) ||
+      !!p.short_description?.toLowerCase().includes(query) ||
+      !!p.variants?.some((v) => v.sku.toLowerCase().includes(query) || !!v.hsn_code?.toLowerCase().includes(query))
+    );
+  }).sort((a, b) => {
+    if (familySort === "newest") return (b.created_at ?? "").localeCompare(a.created_at ?? "");
+    if (familySort === "title") return a.title.localeCompare(b.title);
+    if (familySort === "skus") return liveSkus(b).length - liveSkus(a).length;
+    return compareProductSeries(a, b); // same brochure order as the shop
+  });
+
+  const filtering =
+    !!searchQuery.trim() || selectedPath.length > 0 || familyAttr !== "all" || familyStock !== "all" || familyStatus !== "all";
+  const clearFilters = () => {
+    setSearchQuery("");
+    setSelectedPath([]);
+    setFamilyAttr("all");
+    setFamilyStock("all");
+    setFamilyStatus("all");
+  };
 
   // KPI cards follow the search and category filters.
   const totalFamilies = filteredProducts.filter((p) => !p.archived_at).length;
@@ -291,51 +332,112 @@ export function ProductManagementClient({
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Product Families</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-slate-500">Product Families</p>
           <h3 className="text-2xl font-bold text-slate-900 mt-1">{totalFamilies}</h3>
         </Card>
         <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Active SKUs</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-slate-500">Active SKUs</p>
           <h3 className="text-2xl font-bold text-[#024AE5] mt-1">{totalSkus}</h3>
         </Card>
         <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Stock Units</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-slate-500">Total Stock Units</p>
           <h3 className="text-2xl font-bold text-[#3C8B4F] mt-1">{totalStock} Units</h3>
         </Card>
       </div>
 
-      {/* Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3 border border-slate-200 rounded-xl">
-        <div className="relative flex-1 w-full">
+      {/* Search & Filter Bar: one row on desktop (search takes what is left), stacked on small screens */}
+      <div className="bg-white p-3 border border-slate-200 rounded-xl">
+       <div className="flex flex-col xl:flex-row xl:items-center gap-2">
+        <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
-            placeholder="Search by SKU Code (e.g. SIH65), product title, or parameter..."
+            aria-label="Search products"
+            placeholder="Search product, slug, SKU code (e.g. SIH65) or HSN…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 h-9 text-xs bg-slate-50/60 border-slate-200"
           />
         </div>
-        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center xl:flex-nowrap">
           {dropdownsToRender.map((dropdown) => (
-            <div key={dropdown.level} className="w-full sm:w-[160px]">
-              <Select value={dropdown.selectedValue} onValueChange={(val) => handleCategorySelect(dropdown.level, val)}>
-                <SelectTrigger className="h-9 text-xs bg-slate-50/60 border-slate-200">
-                  <SelectValue placeholder="All Categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{dropdown.level === 0 ? "All Categories" : "All Subcategories"}</SelectItem>
-                  {dropdown.options.map((cat) => (
-                    <SelectItem key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <Select key={dropdown.level} value={dropdown.selectedValue} onValueChange={(val) => handleCategorySelect(dropdown.level, val)}>
+              <SelectTrigger className="h-9 text-xs bg-slate-50/60 border-slate-200 sm:w-40 gap-2" aria-label={dropdown.level === 0 ? "Category" : "Subcategory"}>
+                <FolderTree className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="flex-1 text-left"><SelectValue placeholder="All Categories" /></span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{dropdown.level === 0 ? "All Categories" : "All Subcategories"}</SelectItem>
+                {dropdown.options.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           ))}
-        </div>
-      </div>
 
+          {attributeNames.length > 0 && (
+            <Select value={familyAttr} onValueChange={setFamilyAttr}>
+              <SelectTrigger className="h-9 text-xs bg-slate-50/60 border-slate-200 sm:w-36 gap-2" aria-label="Attribute">
+                <Tags className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="flex-1 text-left"><SelectValue /></span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Attributes</SelectItem>
+                {attributeNames.map((n) => (
+                  <SelectItem key={n} value={n}>{n}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          <Select value={familyStock} onValueChange={(v) => setFamilyStock(v as typeof familyStock)}>
+            <SelectTrigger className="h-9 text-xs bg-slate-50/60 border-slate-200 sm:w-36 gap-2" aria-label="Stock">
+              <Boxes className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <span className="flex-1 text-left"><SelectValue /></span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Stock</SelectItem>
+              <SelectItem value="in_stock">Has stock</SelectItem>
+              <SelectItem value="out_of_stock">Has out-of-stock SKUs</SelectItem>
+              <SelectItem value="no_skus">No SKUs</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={familyStatus} onValueChange={(v) => setFamilyStatus(v as typeof familyStatus)}>
+            <SelectTrigger className="h-9 text-xs bg-slate-50/60 border-slate-200 sm:w-32 gap-2" aria-label="Status">
+              <Archive className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <span className="flex-1 text-left"><SelectValue /></span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="archived">Archived</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={familySort} onValueChange={(v) => setFamilySort(v as typeof familySort)}>
+            <SelectTrigger className="h-9 text-xs bg-slate-50/60 border-slate-200 sm:w-40 gap-2" aria-label="Sort">
+              <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <span className="flex-1 text-left"><SelectValue /></span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="series">Brochure order</SelectItem>
+              <SelectItem value="newest">Newest first</SelectItem>
+              <SelectItem value="title">Name (A–Z)</SelectItem>
+              <SelectItem value="skus">Most SKUs</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {filtering && (
+            <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 text-xs text-slate-500 hover:text-slate-800 gap-1 px-2.5">
+              <RotateCcw className="h-3 w-3" />
+              Reset
+            </Button>
+          )}
+        </div>
+       </div>
+      </div>
       {/* Products & SKU Matrix Cards */}
       <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm mt-6">
         <div className="overflow-x-auto [scrollbar-width:thin]">
@@ -378,7 +480,7 @@ export function ProductManagementClient({
                       <TableCell className="font-bold text-slate-900 py-3">
                         {product.series_no !== null && product.series_no !== undefined && (
                           <span
-                            className="mr-2 inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 border border-slate-200"
+                            className="mr-2 inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 border border-slate-200"
                             title="Brochure series number: the shop lists products in this order"
                           >
                             #{product.series_no}
@@ -386,7 +488,7 @@ export function ProductManagementClient({
                         )}
                         <span className={cn(archived && "text-slate-400")}><Highlight text={product.title} query={searchQuery} /></span>
                         {archived && (
-                          <Badge variant="outline" className="ml-2 text-[10px] text-amber-700 bg-amber-50 border-amber-200 font-semibold shadow-none">
+                          <Badge variant="outline" className="ml-2 text-[11px] text-amber-700 bg-amber-50 border-amber-200 font-semibold shadow-none">
                             Archived
                           </Badge>
                         )}
@@ -402,12 +504,12 @@ export function ProductManagementClient({
                       <TableCell className="text-center py-3">
                         <div className="flex flex-wrap items-center justify-center gap-1.5">
                           {product.tags?.slice(0, 2).map((t) => (
-                            <Badge key={t.id} variant="outline" className="text-[10px] text-slate-600 bg-white border-slate-200 font-semibold shadow-none">
+                            <Badge key={t.id} variant="outline" className="text-[11px] text-slate-600 bg-white border-slate-200 font-semibold shadow-none">
                               {t.name}
                             </Badge>
                           ))}
                           {product.tags && product.tags.length > 2 && (
-                            <Badge variant="outline" className="text-[10px] text-slate-400 font-semibold shadow-none">
+                            <Badge variant="outline" className="text-[11px] text-slate-400 font-semibold shadow-none">
                               +{product.tags.length - 2}
                             </Badge>
                           )}
@@ -462,7 +564,7 @@ export function ProductManagementClient({
 
                         // SKU & Dimension Search Query
                         if (skuSearch) {
-                          const matchesSku = v.sku?.toLowerCase().includes(skuSearch);
+                          const matchesSku = v.sku?.toLowerCase().includes(skuSearch) || v.hsn_code?.toLowerCase().includes(skuSearch);
                           const matchesSpecs = v.specifications && Object.values(v.specifications).some(val => 
                             String(val).toLowerCase().includes(skuSearch)
                           );
@@ -492,7 +594,7 @@ export function ProductManagementClient({
                         }
                       });
                       const dynamicSpecs = Array.from(customSpecKeys);
-                      const totalColumnCount = 6 + (hasDiameter ? 1 : 0) + (hasFluteLength ? 1 : 0) + (hasOverallLength ? 1 : 0) + (hasShankDiameter ? 1 : 0) + dynamicSpecs.length;
+                      const totalColumnCount = 7 + (hasDiameter ? 1 : 0) + (hasFluteLength ? 1 : 0) + (hasOverallLength ? 1 : 0) + (hasShankDiameter ? 1 : 0) + dynamicSpecs.length;
 
                       const totalActiveSkus = product.variants?.filter(v => !v.is_archived).length || 0;
 
@@ -500,33 +602,57 @@ export function ProductManagementClient({
                       <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-b-slate-200">
                         <TableCell colSpan={6} className="p-0">
                           <div className="px-3 sm:px-10 py-4 sm:py-5 space-y-4 shadow-inner border-t border-slate-100">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                              <div className="flex flex-wrap items-center gap-2.5">
-                                <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 mr-1">
+                            <div className="space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h4 className="text-[12px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                                   <Package className="h-3.5 w-3.5 text-slate-500" />
                                   SKU Inventory Matrix
+                                  <span className="normal-case tracking-normal font-medium text-slate-500">
+                                    · {filteredVariants.length} of {totalActiveSkus} SKUs
+                                  </span>
                                 </h4>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setBulkUpdatingProductId(product.id)}
+                                    disabled={!(selectedSkus[product.id]?.length > 0)}
+                                    className="h-8 text-xs border-slate-200"
+                                  >
+                                    Bulk Update ({selectedSkus[product.id]?.length || 0})
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    onClick={() => setAddingSkuProductId({ id: product.id, attributes: prodAttributes })}
+                                    className="h-8 text-xs bg-[#024AE5] hover:bg-[#024AE5]/90 text-white shadow-none"
+                                  >
+                                    <Plus className="h-3.5 w-3.5 mr-1" /> Add SKU
+                                  </Button>
+                                </div>
+                              </div>
 
-                                {/* Instant SKU Search Input */}
-                                <div className="relative">
+                              {/* Search takes the free width; filters keep their icon inside */}
+                              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                <div className="relative flex-1 min-w-0">
                                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
                                   <Input
                                     type="text"
-                                    placeholder="Search SKU or spec..."
+                                    aria-label="Search SKUs"
+                                    placeholder="Search SKU, HSN, size or spec…"
                                     value={skuSearchQueries[product.id] || ""}
                                     onChange={(e) => setSkuSearchQueries(prev => ({ ...prev, [product.id]: e.target.value }))}
-                                    className="pl-8 h-7 text-xs w-[170px] bg-white border-slate-200 shadow-none focus-visible:ring-1 focus-visible:ring-slate-400"
+                                    className="pl-8 h-9 text-xs w-full bg-white border-slate-200 shadow-none"
                                   />
                                 </div>
 
-                                {/* Attribute Series Filter */}
                                 {prodAttributes && prodAttributes.length > 0 && (
-                                  <Select 
-                                    value={activeFilter} 
+                                  <Select
+                                    value={activeFilter}
                                     onValueChange={(val) => setAttributeFilters(prev => ({ ...prev, [product.id]: val }))}
                                   >
-                                    <SelectTrigger className="h-7 text-xs border-slate-200 w-[135px] shadow-none bg-white">
-                                      <SelectValue placeholder="All Attributes" />
+                                    <SelectTrigger className="h-9 text-xs border-slate-200 w-full sm:w-44 shadow-none bg-white gap-2" aria-label="Attribute">
+                                      <Tags className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                      <span className="flex-1 text-left"><SelectValue placeholder="All Attributes" /></span>
                                     </SelectTrigger>
                                     <SelectContent>
                                       <SelectItem value="all" className="text-xs">All Attributes</SelectItem>
@@ -537,13 +663,13 @@ export function ProductManagementClient({
                                   </Select>
                                 )}
 
-                                {/* Stock Status Filter */}
-                                <Select 
-                                  value={stockFilter} 
+                                <Select
+                                  value={stockFilter}
                                   onValueChange={(val) => setSkuStockFilters(prev => ({ ...prev, [product.id]: val as any }))}
                                 >
-                                  <SelectTrigger className="h-7 text-xs border-slate-200 w-[125px] shadow-none bg-white">
-                                    <SelectValue placeholder="All Stock" />
+                                  <SelectTrigger className="h-9 text-xs border-slate-200 w-full sm:w-40 shadow-none bg-white gap-2" aria-label="Stock">
+                                    <Boxes className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                    <span className="flex-1 text-left"><SelectValue placeholder="All Stock" /></span>
                                   </SelectTrigger>
                                   <SelectContent>
                                     <SelectItem value="all" className="text-xs">All Stock</SelectItem>
@@ -551,29 +677,6 @@ export function ProductManagementClient({
                                     <SelectItem value="out_of_stock" className="text-xs text-rose-600 font-medium">Out of Stock</SelectItem>
                                   </SelectContent>
                                 </Select>
-
-                                <span className="text-[11px] text-slate-500 font-medium pl-1">
-                                  {filteredVariants.length} of {totalActiveSkus} SKUs
-                                </span>
-                              </div>
-
-                              <div className="flex gap-2">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => setBulkUpdatingProductId(product.id)}
-                                  disabled={!(selectedSkus[product.id]?.length > 0)}
-                                  className="h-7 text-xs border-slate-200"
-                                >
-                                  Bulk Update ({selectedSkus[product.id]?.length || 0})
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  onClick={() => setAddingSkuProductId({ id: product.id, attributes: prodAttributes })}
-                                  className="h-7 text-xs bg-[#024AE5] hover:bg-[#024AE5]/90 text-white shadow-none"
-                                >
-                                  <Plus className="h-3.5 w-3.5 mr-1" /> Add SKU
-                                </Button>
                               </div>
                             </div>
                             <div className="border border-slate-200 rounded-lg overflow-x-auto [scrollbar-width:thin] bg-white shadow-sm">
@@ -589,6 +692,7 @@ export function ProductManagementClient({
                                       />
                                     </TableHead>
                                     <TableHead className="font-bold text-slate-800 h-9">SKU CODE</TableHead>
+                                    <TableHead className="font-bold text-slate-800 h-9 text-center">HSN</TableHead>
                                     {hasDiameter && <TableHead className="font-bold text-slate-800 h-9 text-center">DIA(D)</TableHead>}
                                     {hasFluteLength && <TableHead className="font-bold text-slate-800 h-9 text-center">FLUTE(H)</TableHead>}
                                     {hasOverallLength && <TableHead className="font-bold text-slate-800 h-9 text-center">OVERALL(L)</TableHead>}
@@ -624,6 +728,9 @@ export function ProductManagementClient({
                                           />
                                         </TableCell>
                                         <TableCell className="font-mono font-bold text-[#024AE5] py-2.5"><Highlight text={v.sku} query={skuSearch || searchQuery} /></TableCell>
+                                        <TableCell className="text-center font-mono py-2.5 text-slate-600">
+                                          {v.hsn_code ? <Highlight text={v.hsn_code} query={skuSearch} /> : <span className="text-slate-300">—</span>}
+                                        </TableCell>
                                         {hasDiameter && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.diameter ?? "-"}</TableCell>}
                                         {hasFluteLength && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.flute_length ?? "-"}</TableCell>}
                                         {hasOverallLength && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.overall_length ?? "-"}</TableCell>}
@@ -637,25 +744,25 @@ export function ProductManagementClient({
                                         <TableCell className="text-center py-2.5">
                                           {v.stock_quantity > 0 ? (
                                             <span
-                                              className="inline-flex items-center text-[#3C8B4F] font-bold text-[11px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100"
+                                              className="inline-flex items-center text-[#3C8B4F] font-bold text-[12px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100"
                                               title={`On hand: ${v.stock_quantity} | Reserved for open orders: ${v.reserved_quantity ?? 0} | Available to sell: ${Math.max(0, v.stock_quantity - (v.reserved_quantity ?? 0))}`}
                                             >
                                               {v.stock_quantity} Units
                                             </span>
                                           ) : (
-                                            <span className="inline-flex items-center text-rose-600 font-bold text-[11px] bg-rose-50 px-2 py-0.5 rounded border border-rose-100">
+                                            <span className="inline-flex items-center text-rose-600 font-bold text-[12px] bg-rose-50 px-2 py-0.5 rounded border border-rose-100">
                                               Out of Stock
                                             </span>
                                           )}
                                           {(v.reserved_quantity ?? 0) > 0 && (
-                                            <div className="text-[10px] text-amber-700 font-medium mt-0.5 whitespace-nowrap">
+                                            <div className="text-[11px] text-amber-700 font-medium mt-0.5 whitespace-nowrap">
                                               {v.reserved_quantity} reserved · {Math.max(0, v.stock_quantity - (v.reserved_quantity ?? 0))} available
                                             </div>
                                           )}
                                         </TableCell>
                                         <TableCell className="text-center py-2.5">
                                           <span
-                                            className="inline-flex items-center text-slate-700 font-bold text-[11px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 whitespace-nowrap"
+                                            className="inline-flex items-center text-slate-700 font-bold text-[12px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 whitespace-nowrap"
                                             title={`Minimum SKU Quantity: ${v.min_quantity ?? 0} | Trigger Quantity: ${v.trigger_quantity ?? 0} | Minimum Order Quantity: ${v.min_order_quantity ?? 1}`}
                                           >
                                             {v.min_quantity ?? 0} / {v.trigger_quantity ?? 0} / {v.min_order_quantity ?? 1}

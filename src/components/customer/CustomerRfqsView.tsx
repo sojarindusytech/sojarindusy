@@ -1,10 +1,13 @@
 "use client";
+import { useUrlState } from "@/lib/use-url-state";
 
 import React, { useState } from "react";
 import { RFQ } from "@/types/database.types";
 import { RFQ_STATUS_CONFIG, RFQ_STATUSES } from "@/lib/constants";
 import { submitCustomerRfq } from "@/actions/rfq";
 import { Card } from "@/components/ui/card";
+import { DateRangeFilter, useDateRangeFilter } from "@/components/common/DateRangeFilter";
+import { isWithinDateRange } from "@/lib/date-range";
 import { IconAction } from "@/components/common/IconAction";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -69,13 +72,15 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Search & Filter State
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useUrlState("q");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const dates = useDateRangeFilter();
 
   const filteredRfqs = rfqs.filter((r) => {
     if (statusFilter !== "ALL" && r.status !== statusFilter) {
       return false;
     }
+    if (!isWithinDateRange(r.created_at, dates.range, dates.from, dates.to)) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const matchNum = r.rfq_number?.toLowerCase().includes(q);
@@ -149,9 +154,9 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
       </div>
 
       {/* Filter & Search Toolbar */}
-      <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-xs">
+      <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 flex flex-col md:flex-row items-stretch md:items-center gap-2.5 shadow-xs">
         {/* Search */}
-        <div className="relative flex-1 max-w-full md:max-w-md">
+        <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
           <Input
             type="text"
@@ -171,12 +176,11 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
         </div>
 
         {/* Dropdown Filters */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
-          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
-            <Filter className="h-3.5 w-3.5 text-slate-400 shrink-0 hidden sm:block" />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="h-9 w-full sm:w-44 text-xs font-semibold bg-slate-50/50 border-slate-200 shadow-none">
-                <SelectValue placeholder="All Statuses" />
+              <SelectTrigger className="h-9 w-full sm:w-48 text-xs font-semibold bg-slate-50/50 border-slate-200 shadow-none gap-2">
+                <Filter className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="flex-1 text-left"><SelectValue placeholder="All Statuses" /></span>
               </SelectTrigger>
               <SelectContent className="bg-white border-slate-200 shadow-lg text-xs">
                 <SelectItem value="ALL">All Statuses ({rfqs.length})</SelectItem>
@@ -187,17 +191,20 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
                 <SelectItem value="declined">Declined</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+            <DateRangeFilter state={dates} />
 
-          {(searchQuery || statusFilter !== "ALL") && (
+          {(searchQuery || statusFilter !== "ALL" || dates.range !== "all") && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => {
                 setSearchQuery("");
                 setStatusFilter("ALL");
+                dates.setRange("all");
+                dates.setFrom("");
+                dates.setTo("");
               }}
-              className="h-9 text-xs text-slate-500 hover:text-slate-800 gap-1 px-2.5 w-full sm:w-auto justify-center"
+              className="h-9 text-xs text-slate-500 hover:text-slate-800 gap-1 px-2.5 shrink-0"
             >
               <RotateCcw className="h-3 w-3" />
               <span>Reset</span>
@@ -229,9 +236,9 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
                     <div className="space-y-2">
                       <FileText className="h-8 w-8 text-slate-300 mx-auto" />
                       <p className="font-medium text-slate-700">
-                        {searchQuery || statusFilter !== "ALL" ? "No matching RFQs found." : "No Custom RFQs submitted yet."}
+                        {searchQuery || statusFilter !== "ALL" || dates.range !== "all" ? "No matching RFQs found." : "No Custom RFQs submitted yet."}
                       </p>
-                      <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
+                      <p className="text-[12px] text-slate-400 max-w-sm mx-auto">
                         Need custom solid carbide tools or non-standard fasteners? Click "Send New RFQ" above to get an engineering quote.
                       </p>
                     </div>
@@ -277,7 +284,7 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
                       </TableCell>
                       <TableCell>
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border ${cfg.badgeBg} ${cfg.badgeText} ${cfg.border}`}
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[12px] font-bold border ${cfg.badgeBg} ${cfg.badgeText} ${cfg.border}`}
                         >
                           {cfg.label}
                         </span>
@@ -372,7 +379,7 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-2.5 pt-3 border-t border-slate-100">
+            <div className="modal-actions flex flex-col sm:flex-row justify-end gap-2 sm:gap-2.5 pt-3 border-t border-slate-100">
               <Button
                 type="button"
                 variant="outline"
@@ -437,7 +444,7 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
               {/* Product Info Card */}
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs">
                 <div>
-                  <span className="text-slate-400 uppercase font-bold text-[10px] block">
+                  <span className="text-slate-400 uppercase font-bold text-[11px] block">
                     Product / Tooling Description
                   </span>
                   <p className="font-bold text-slate-900 text-sm mt-0.5">
@@ -447,7 +454,7 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
 
                 <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200/60">
                   <div>
-                    <span className="text-slate-400 uppercase font-bold text-[10px] block">
+                    <span className="text-slate-400 uppercase font-bold text-[11px] block">
                       Estimated Quantity
                     </span>
                     <span className="font-semibold text-slate-800">
@@ -455,7 +462,7 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 uppercase font-bold text-[10px] block">
+                    <span className="text-slate-400 uppercase font-bold text-[11px] block">
                       Target Delivery Date
                     </span>
                     <span className="font-semibold text-slate-800">
@@ -472,10 +479,10 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
 
                 {selectedRfq.specifications && (
                   <div className="pt-2 border-t border-slate-200/60">
-                    <span className="text-slate-400 uppercase font-bold text-[10px] block">
+                    <span className="text-slate-400 uppercase font-bold text-[11px] block">
                       Technical Specifications & Tolerances
                     </span>
-                    <p className="text-slate-700 whitespace-pre-wrap mt-0.5 font-mono text-[11px] bg-white p-2.5 rounded border border-slate-200">
+                    <p className="text-slate-700 whitespace-pre-wrap mt-0.5 font-mono text-[12px] bg-white p-2.5 rounded border border-slate-200">
                       {selectedRfq.specifications}
                     </p>
                   </div>
@@ -483,7 +490,7 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
 
                 {selectedRfq.drawing_url && (
                   <div className="pt-2 border-t border-slate-200/60">
-                    <span className="text-slate-400 uppercase font-bold text-[10px] block">
+                    <span className="text-slate-400 uppercase font-bold text-[11px] block">
                       Engineering Drawing Link
                     </span>
                     <a
@@ -501,7 +508,7 @@ export function CustomerRfqsView({ initialRfqs }: CustomerRfqsViewProps) {
               {/* Commercial Quote Status Card */}
               {selectedRfq.quoted_amount ? (
                 <div className="p-4 bg-emerald-50/80 rounded-xl border border-emerald-200 space-y-2 text-xs">
-                  <span className="text-emerald-800 uppercase font-bold text-[10px] block">
+                  <span className="text-emerald-800 uppercase font-bold text-[11px] block">
                     Official Factory Quotation
                   </span>
                   <div className="font-mono font-bold text-emerald-950 text-xl">

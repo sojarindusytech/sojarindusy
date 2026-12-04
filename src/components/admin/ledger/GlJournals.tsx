@@ -71,12 +71,12 @@ export function GlJournals({ rows, error, formData }: { rows: JournalRow[]; erro
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-bold text-slate-900">{j.voucher_number}</span>
-                    <Badge variant={j.voucher_type === "opening" ? "outline" : "secondary"} className="text-[10px]">{j.voucher_type === "opening" ? "Opening balance" : "Journal"}</Badge>
+                    <Badge variant={j.voucher_type === "opening" ? "outline" : "secondary"} className="text-[11px]">{j.voucher_type === "opening" ? "Opening balance" : "Journal"}</Badge>
                     <span className="text-xs text-slate-500 tabular-nums">{fmtDate(j.entry_date)}</span>
-                    {j.cancelled && <Badge variant="destructive" className="text-[10px]" title={j.reversal_reason ?? undefined}>Cancelled</Badge>}
+                    {j.cancelled && <Badge variant="destructive" className="text-[11px]" title={j.reversal_reason ?? undefined}>Cancelled</Badge>}
                   </div>
                   {j.narration && <p className="text-xs text-slate-600 mt-1">{j.narration}</p>}
-                  {j.cancelled && j.reversal_reason && <p className="text-[11px] text-red-700 mt-0.5">Reason: {j.reversal_reason}</p>}
+                  {j.cancelled && j.reversal_reason && <p className="text-[12px] text-red-700 mt-0.5">Reason: {j.reversal_reason}</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold tabular-nums">₹{amount(j.total)}</span>
@@ -92,7 +92,7 @@ export function GlJournals({ rows, error, formData }: { rows: JournalRow[]; erro
                       <tr key={i} className="border-t border-slate-50">
                         <td className={`py-1 ${l.credit ? "pl-8" : ""} text-slate-800`}>
                           {l.account}{l.party ? <span className="text-slate-500"> · {l.party}</span> : null}
-                          {l.bill_ref ? <span className="font-mono text-[11px] text-slate-400"> ({l.bill_ref})</span> : null}
+                          {l.bill_ref ? <span className="font-mono text-[12px] text-slate-400"> ({l.bill_ref})</span> : null}
                         </td>
                         <td className="py-1 text-right tabular-nums w-28">{l.debit ? `${amount(l.debit)} Dr` : ""}</td>
                         <td className="py-1 text-right tabular-nums w-28">{l.credit ? `${amount(l.credit)} Cr` : ""}</td>

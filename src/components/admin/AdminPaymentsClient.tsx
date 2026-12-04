@@ -1,8 +1,8 @@
 "use client";
+import { DocumentViewer } from "@/components/common/DocumentViewer";
 import { useProgressRouter } from "@/lib/progress";
 
 import { PageTitle } from "@/components/common/PageTitle";
-import { pdfViewerSrc } from "@/lib/pdf-viewer";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import toast from "react-hot-toast";
 import { Ban, Download, FileDown, Eye, HandCoins, Search, Wallet } from "lucide-react";
@@ -19,11 +19,10 @@ import { IconAction } from "@/components/common/IconAction";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -56,8 +55,6 @@ export function AdminPaymentsClient({ initialPayments, loadError = null }: { ini
 
   const [creating, setCreating] = useState(false);
   const [viewing, setViewing] = useState<Payment | null>(null);
-  // Id of the receipt whose PDF has finished loading; the skeleton shows until it matches.
-  const [loadedPdfId, setLoadedPdfId] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<Payment | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const [pending, startTransition] = useTransition();
@@ -152,19 +149,19 @@ export function AdminPaymentsClient({ initialPayments, loadError = null }: { ini
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Amount Received</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Amount Received</div>
           <div className="text-xl font-bold text-[#024AE5]">{inr(stats.total)}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">eCom / Offline</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">eCom / Offline</div>
           <div className="text-sm font-bold text-slate-900">{inr(stats.ecom)} <span className="text-slate-400 font-normal">/</span> {inr(stats.offline)}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Receipts</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Receipts</div>
           <div className="text-xl font-bold text-slate-900">{stats.count}</div>
         </Card>
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Advances Held</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">Advances Held</div>
           <div className="text-xl font-bold text-amber-600">{inr(stats.advances)}</div>
         </Card>
       </div>
@@ -206,16 +203,16 @@ export function AdminPaymentsClient({ initialPayments, loadError = null }: { ini
           <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow className="bg-slate-50/80 whitespace-nowrap">
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Receipt #</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Date</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Received From</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Mode</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Reference</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Channel</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Applied To</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Amount</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider">Status</TableHead>
-                <TableHead className="text-[11px] font-bold uppercase tracking-wider text-right">Actions</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Receipt #</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Date</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Received From</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Mode</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Reference</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Channel</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Applied To</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Amount</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider">Status</TableHead>
+                <TableHead className="text-[12px] font-bold uppercase tracking-wider text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -237,11 +234,11 @@ export function AdminPaymentsClient({ initialPayments, loadError = null }: { ini
                     <TableCell className="text-xs text-slate-800 font-medium max-w-[200px] truncate" title={p.payer_name}>{p.payer_name}</TableCell>
                     <TableCell className="text-xs text-slate-600">{modeLabel(p.mode).replace(/ \(.*\)$/, "")}</TableCell>
                     <TableCell className="text-xs text-slate-500 max-w-[140px] truncate" title={p.reference ?? undefined}>{p.reference || "—"}</TableCell>
-                    <TableCell><Badge variant="outline" className="text-[10px]">{channelLabel(p.channel)}</Badge></TableCell>
+                    <TableCell><Badge variant="outline" className="text-[11px]">{channelLabel(p.channel)}</Badge></TableCell>
                     <TableCell className="text-xs text-slate-600 max-w-[200px] truncate" title={appliedTo(p)}>{appliedTo(p)}</TableCell>
                     <TableCell className="text-xs font-bold text-[#024AE5] text-right">{inr(p.amount)}</TableCell>
                     <TableCell>
-                      {p.status === "received" ? <Badge variant="success" className="text-[10px]">Received</Badge> : <Badge variant="destructive" className="text-[10px]" title={p.cancel_reason ?? undefined}>Cancelled</Badge>}
+                      {p.status === "received" ? <Badge variant="success" className="text-[11px]">Received</Badge> : <Badge variant="destructive" className="text-[11px]" title={p.cancel_reason ?? undefined}>Cancelled</Badge>}
                     </TableCell>
                     <TableCell className="text-right">
                       <IconAction label="View receipt" onClick={() => setViewing(p)}><Eye /></IconAction>
@@ -272,40 +269,7 @@ export function AdminPaymentsClient({ initialPayments, loadError = null }: { ini
         />
       )}
 
-      <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
-          <div className="flex items-start justify-between gap-3 pr-8">
-            <DialogHeader className="min-w-0">
-              <DialogTitle className="font-mono">{viewing?.receipt_number}</DialogTitle>
-              <DialogDescription>{viewing?.payer_name}</DialogDescription>
-            </DialogHeader>
-            <Button asChild size="sm" variant="outline" className="gap-1.5 shrink-0">
-              <a href={`/api/payments/${viewing?.id}/pdf?download=1`}>
-                <Download className="h-4 w-4" />
-                Download
-              </a>
-            </Button>
-          </div>
-          {viewing && (
-            <div className="relative flex-1 min-h-0">
-              {loadedPdfId !== viewing.id && (
-                <div className="absolute inset-0 z-10 rounded-lg border border-slate-200 bg-white p-6 space-y-5" aria-busy="true" aria-label="Loading receipt">
-                  <Skeleton className="h-14 w-28" />
-                  <Skeleton className="h-24" />
-                  {Array.from({ length: 4 }).map((_, i) => (<Skeleton key={i} className="h-10 bg-slate-100" />))}
-                </div>
-              )}
-              <iframe
-                key={viewing.id}
-                title={`Receipt ${viewing.receipt_number}`}
-                src={pdfViewerSrc(`/api/payments/${viewing.id}/pdf`)}
-                onLoad={() => setLoadedPdfId(viewing.id)}
-                className="h-full w-full rounded-lg border border-slate-200 bg-slate-50"
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <DocumentViewer doc={viewing ? { key: viewing.id, title: viewing.receipt_number, subtitle: viewing.payer_name, src: `/api/payments/${viewing.id}/pdf` } : null} onClose={() => setViewing(null)} />
 
       <AlertDialog open={!!cancelling} onOpenChange={(o) => { if (!o) { setCancelling(null); setCancelReason(""); } }}>
         <AlertDialogContent>

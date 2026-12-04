@@ -1,5 +1,8 @@
 "use client";
 import { useProgressRouter } from "@/lib/progress";
+import { DateRangeFilter, useDateRangeFilter } from "@/components/common/DateRangeFilter";
+import { isWithinDateRange } from "@/lib/date-range";
+import { useUrlState } from "@/lib/use-url-state";
 
 import { safeHttpUrl } from "@/lib/url";
 import { Highlight } from "@/components/common/Highlight";
@@ -51,8 +54,10 @@ interface OrderManagementClientProps {
 export function OrderManagementClient({ initialOrders }: OrderManagementClientProps) {
   const router = useProgressRouter();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  // Kept in the URL so a filtered list survives reload and Back.
+  const [searchQuery, setSearchQuery] = useUrlState("q");
+  const [statusFilter, setStatusFilter] = useUrlState("status", "ALL");
+  const dates = useDateRangeFilter();
 
   useEffect(() => {
     setOrders(initialOrders);
@@ -107,6 +112,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
       if (statusFilter !== "ALL" && ord.status !== statusFilter) {
         return false;
       }
+      if (!isWithinDateRange(ord.created_at, dates.range, dates.from, dates.to)) return false;
 
       // Search query
       if (searchQuery.trim()) {
@@ -125,7 +131,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
 
       return true;
     });
-  }, [orders, searchQuery, statusFilter]);
+  }, [orders, searchQuery, statusFilter, dates.range, dates.from, dates.to]);
 
   // Metrics summary: the cards follow the filters
   const metrics = useMemo(() => {
@@ -160,7 +166,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Total Orders</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider">Total Orders</span>
             <Boxes className="h-4 w-4 text-[#024AE5]" />
           </div>
           <div className="text-xl font-bold text-slate-900">{metrics.total}</div>
@@ -168,7 +174,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
 
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Pending Review</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider">Pending Review</span>
             <Clock className="h-4 w-4 text-amber-500" />
           </div>
           <div className="text-xl font-bold text-amber-600">{metrics.pending}</div>
@@ -176,7 +182,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
 
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Confirmed</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider">Confirmed</span>
             <CheckCircle2 className="h-4 w-4 text-blue-500" />
           </div>
           <div className="text-xl font-bold text-blue-600">{metrics.confirmed}</div>
@@ -184,7 +190,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
 
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Processing</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider">Processing</span>
             <Package className="h-4 w-4 text-amber-500" />
           </div>
           <div className="text-xl font-bold text-slate-900">{metrics.processing}</div>
@@ -192,7 +198,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
 
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">In Transit</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider">In Transit</span>
             <Truck className="h-4 w-4 text-indigo-500" />
           </div>
           <div className="text-xl font-bold text-indigo-600">{metrics.shipped}</div>
@@ -200,7 +206,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
 
         <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Total Value</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider">Total Value</span>
             <TrendingUp className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="text-lg font-bold text-emerald-700 font-mono">
@@ -238,6 +244,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
               ))}
             </SelectContent>
           </Select>
+          <DateRangeFilter state={dates} />
         </div>
       </Card>
 
@@ -291,7 +298,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                             <Pencil className="h-3 w-3" />
                           </button>
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">
+                        <div className="text-[12px] text-slate-400 mt-0.5">
                           {new Date(ord.created_at).toLocaleDateString("en-IN", {
                             day: "2-digit",
                             month: "short",
@@ -305,11 +312,11 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                         <div className="font-bold text-xs text-slate-800">
                           {ord.customer_details?.company_name || "Enterprise Account"}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
+                        <div className="text-[12px] text-slate-500 mt-0.5">
                           {ord.customer_details?.contact_name || ord.customer_details?.email}
                         </div>
                         {ord.customer_details?.gstin && (
-                          <div className="text-[10px] font-mono text-slate-400">
+                          <div className="text-[11px] font-mono text-slate-400">
                             GSTIN: {ord.customer_details.gstin}
                           </div>
                         )}
@@ -320,7 +327,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                         <div className="text-xs text-slate-700 font-medium max-w-[200px] truncate">
                           {itemsList[0]?.name || "Industrial Hardware"}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">
+                        <div className="text-[12px] text-slate-400 mt-0.5">
                           {itemsList.length > 1
                             ? `+${itemsList.length - 1} more items (${totalUnits} total units)`
                             : `${totalUnits} units`}
@@ -332,7 +339,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                         <div className="font-mono font-bold text-xs text-slate-900">
                           ₹{Number(ord.total_amount).toLocaleString("en-IN")}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[11px] text-slate-400">
                           Incl. GST
                         </div>
                       </TableCell>
@@ -340,7 +347,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                       {/* Status */}
                       <TableCell>
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border ${statusCfg.badgeBg} ${statusCfg.badgeText} ${statusCfg.border}`}
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[12px] font-bold border ${statusCfg.badgeBg} ${statusCfg.badgeText} ${statusCfg.border}`}
                         >
                           {statusCfg.label}
                         </span>
@@ -355,7 +362,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                               <span>Returned & Restocked</span>
                             </div>
                             {ord.return_reason && (
-                              <div className="text-[11px] text-slate-500 truncate max-w-[160px]" title={ord.return_reason}>
+                              <div className="text-[12px] text-slate-500 truncate max-w-[160px]" title={ord.return_reason}>
                                 {ord.return_reason}
                               </div>
                             )}
@@ -367,7 +374,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                               <span>{ord.courier_partner || "Carrier Assigned"}</span>
                             </div>
                             {ord.awb_number && (
-                              <div className="text-[11px] font-mono font-bold text-slate-600">
+                              <div className="text-[12px] font-mono font-bold text-slate-600">
                                 AWB: {ord.awb_number}
                               </div>
                             )}
@@ -376,7 +383,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                                 href={safeHttpUrl(ord.tracking_url)!}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[10px] text-[#024AE5] hover:underline flex items-center gap-0.5 font-bold"
+                                className="text-[11px] text-[#024AE5] hover:underline flex items-center gap-0.5 font-bold"
                               >
                                 <span>Track Live</span>
                                 <ExternalLink className="h-2.5 w-2.5" />
@@ -384,7 +391,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                             )}
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-400 italic">Not dispatched</span>
+                          <span className="text-[12px] text-slate-400 italic">Not dispatched</span>
                         )}
                       </TableCell>
 
@@ -470,7 +477,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                     <div className="font-bold text-purple-950 flex items-center gap-2">
                       <span>Consignment Returned & Inventory Restocked</span>
                       {viewOrder.returned_at && (
-                        <span className="text-[10px] text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded font-medium">
+                        <span className="text-[11px] text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded font-medium">
                           {new Date(viewOrder.returned_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                         </span>
                       )}
@@ -493,7 +500,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                       <div className="font-bold text-slate-900">
                         {viewOrder.courier_partner || "Manual Transport / Direct Dispatch"}
                       </div>
-                      <div className="text-[11px] text-slate-600 flex flex-wrap items-center gap-2 mt-0.5">
+                      <div className="text-[12px] text-slate-600 flex flex-wrap items-center gap-2 mt-0.5">
                         {viewOrder.awb_number && <span>AWB / LR: <strong>{viewOrder.awb_number}</strong></span>}
                         {viewOrder.dispatched_at && <span>Dispatched: {new Date(viewOrder.dispatched_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}</span>}
                         {viewOrder.delivered_at && <span>Delivered: {new Date(viewOrder.delivered_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}</span>}
@@ -517,7 +524,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
               {/* Client & Shipping Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3 sm:p-3.5 rounded-xl border border-slate-200">
                 <div>
-                  <span className="text-slate-400 block text-[10px] font-bold uppercase">
+                  <span className="text-slate-400 block text-[11px] font-bold uppercase">
                     Client Details
                   </span>
                   <div className="font-bold text-slate-900">
@@ -528,27 +535,27 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                   </div>
                   <div className="text-slate-500">{viewOrder.customer_details?.email}</div>
                   {viewOrder.customer_details?.gstin && (
-                    <div className="font-mono text-[11px] text-slate-700 font-semibold mt-0.5">
+                    <div className="font-mono text-[12px] text-slate-700 font-semibold mt-0.5">
                       GSTIN: {viewOrder.customer_details.gstin}
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <span className="text-slate-400 block text-[10px] font-bold uppercase">
+                  <span className="text-slate-400 block text-[11px] font-bold uppercase">
                     Delivery Destination
                   </span>
                   <div className="text-slate-700 leading-relaxed font-medium">
                     {viewOrder.shipping_address}
                   </div>
                   {viewOrder.notes && (
-                    <div className="mt-2 text-slate-600 italic bg-white p-1.5 rounded border border-slate-200 text-[11px] whitespace-pre-line">
+                    <div className="mt-2 text-slate-600 italic bg-white p-1.5 rounded border border-slate-200 text-[12px] whitespace-pre-line">
                       <span className="not-italic font-semibold text-slate-500">Customer note: </span>
                       {viewOrder.notes}
                     </div>
                   )}
                   {viewOrder.admin_notes && (
-                    <div className="mt-2 text-amber-900 bg-amber-50 p-1.5 rounded border border-amber-200 text-[11px] whitespace-pre-line">
+                    <div className="mt-2 text-amber-900 bg-amber-50 p-1.5 rounded border border-amber-200 text-[12px] whitespace-pre-line">
                       <span className="font-semibold">Internal notes: </span>
                       {viewOrder.admin_notes}
                     </div>
@@ -573,7 +580,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                         <TableRow key={idx} className="text-xs">
                           <TableCell className="py-2.5">
                             <div className="font-bold text-slate-800">{item.name}</div>
-                            <div className="font-mono text-[11px] font-bold text-[#024AE5]">
+                            <div className="font-mono text-[12px] font-bold text-[#024AE5]">
                               <Highlight text={item.sku} query={searchQuery} />
                             </div>
                           </TableCell>
@@ -617,7 +624,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                 </div>
               </div>
 
-              <div className="flex justify-end pt-2 border-t border-slate-100">
+              <div className="modal-actions flex justify-end pt-2 border-t border-slate-100">
                 <Button
                   size="sm"
                   variant="outline"

@@ -17,9 +17,9 @@ const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateStr
 function Stat({ label, value, hint, tone = "text-slate-900" }: { label: string; value: string; hint?: string; tone?: string }) {
   return (
     <Card className="p-3.5 bg-white border border-slate-200 shadow-none rounded-xl">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">{label}</div>
+      <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-1">{label}</div>
       <div className={`text-xl font-bold ${tone}`}>{value}</div>
-      {hint && <div className="text-[11px] text-slate-500 mt-0.5">{hint}</div>}
+      {hint && <div className="text-[12px] text-slate-500 mt-0.5">{hint}</div>}
     </Card>
   );
 }
@@ -40,7 +40,7 @@ function Section({ id, title, onExport, children }: { id?: string; title: string
   );
 }
 
-const th = "text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 py-1.5 pr-3";
+const th = "text-left text-[12px] font-semibold uppercase tracking-wider text-slate-500 py-1.5 pr-3";
 const td = "py-1.5 pr-3 text-xs text-slate-700";
 const tdNum = "py-1.5 pr-3 text-xs text-slate-900 text-right font-mono whitespace-nowrap";
 
@@ -60,13 +60,13 @@ export function MonthlyBars({ months }: { months: SalesReport["months"] }) {
         return (
           <div key={m.month} className="group relative flex-1 h-full flex flex-col justify-end items-center min-w-0">
             {/* Hover target is the whole column, wider and taller than the bar itself. */}
-            <div className="pointer-events-none absolute bottom-full mb-1 hidden group-hover:block z-10 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] shadow-md">
+            <div className="pointer-events-none absolute bottom-full mb-1 hidden group-hover:block z-10 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 py-1 text-[12px] shadow-md">
               <div className="font-semibold text-slate-900">{monthLabel(m.month)}</div>
               <div className="text-slate-600">Net {inr0(m.net)}</div>
               <div className="text-slate-500">{m.invoices} invoices{m.credited ? ` · credits ${inr0(m.credited)}` : ""}</div>
             </div>
             <div className="w-full max-w-[28px] rounded-t-[4px] bg-[#024AE5] group-hover:bg-[#023ecc]" style={{ height: `${pct}%`, minHeight: m.net > 0 ? 2 : 0 }} />
-            <div className="absolute -bottom-5 text-[10px] text-slate-500 truncate max-w-full">{monthLabel(m.month)}</div>
+            <div className="absolute -bottom-5 text-[11px] text-slate-500 truncate max-w-full">{monthLabel(m.month)}</div>
           </div>
         );
       })}
@@ -189,7 +189,7 @@ export function ReportsClient({ report }: { report: SalesReport }) {
                 {products.map((p) => (
                   <tr key={p.key} className="border-t border-slate-100">
                     <td className={`${td} max-w-[260px]`}>
-                      <div className="font-mono text-[11px] text-slate-900">{p.sku ?? "—"}</div>
+                      <div className="font-mono text-[12px] text-slate-900">{p.sku ?? "—"}</div>
                       <div className="truncate text-slate-500" title={p.name}>{p.name}</div>
                     </td>
                     <td className={tdNum}>{p.quantity}</td>
@@ -266,7 +266,7 @@ export function ReportsClient({ report }: { report: SalesReport }) {
               <tbody>
                 {lowStock.map((s) => (
                   <tr key={s.sku} className="border-t border-slate-100">
-                    <td className={td}><span className="font-mono text-[11px] text-slate-900">{s.sku}</span> <span className="text-slate-500">{s.product}</span></td>
+                    <td className={td}><span className="font-mono text-[12px] text-slate-900">{s.sku}</span> <span className="text-slate-500">{s.product}</span></td>
                     <td className={tdNum}>{s.stock}</td>
                     <td className={tdNum}>{s.reserved}</td>
                     <td className={`${tdNum} ${s.stock - s.reserved <= 0 ? "text-rose-600 font-semibold" : "text-amber-700"}`}>{s.stock - s.reserved}</td>

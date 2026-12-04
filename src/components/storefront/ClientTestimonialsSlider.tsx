@@ -470,10 +470,10 @@ export function ClientTestimonialsSlider() {
                           <h3 className="font-bold text-slate-900 text-sm sm:text-base font-skoda leading-tight truncate">
                             {testimonial.name}
                           </h3>
-                          <p className="text-[11px] sm:text-xs text-slate-500 font-subheading mt-0.5 line-clamp-1">
+                          <p className="text-[12px] sm:text-xs text-slate-500 font-subheading mt-0.5 line-clamp-1">
                             {testimonial.role}
                           </p>
-                          <p className="text-[10px] sm:text-[11px] text-slate-400 font-subheading truncate">
+                          <p className="text-[11px] sm:text-[12px] text-slate-400 font-subheading truncate">
                             {testimonial.company}
                           </p>
                         </div>

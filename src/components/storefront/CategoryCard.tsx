@@ -36,9 +36,9 @@ export function CategoryCard({ category, href, subCount }: { category: Category;
         <div className="flex flex-1 flex-col items-center p-3.5 text-center">
           <h3 className="text-sm font-bold text-slate-900 transition-colors group-hover:text-[#024AE5]">{category.name}</h3>
           {category.description && (
-            <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500">{category.description}</p>
+            <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-slate-500">{category.description}</p>
           )}
-          <span className="mt-auto pt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 group-hover:text-[#024AE5]">
+          <span className="mt-auto pt-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-slate-600 group-hover:text-[#024AE5]">
             Explore
             <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
           </span>

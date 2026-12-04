@@ -54,27 +54,27 @@ export function FontThemeSelector() {
                 Theme & Typography
               </span>
             </div>
-            <span className="text-[10px] text-slate-400 font-medium">Live Switch</span>
+            <span className="text-[11px] text-slate-400 font-medium">Live Switch</span>
           </div>
 
           {/* Color Palette Display */}
           <div className="mb-3 rounded-lg bg-slate-50 p-2.5 border border-slate-100 space-y-1.5">
-            <span className="text-[11px] font-semibold text-slate-700 block">
+            <span className="text-[12px] font-semibold text-slate-700 block">
               Active Color System
             </span>
-            <div className="grid grid-cols-2 gap-2 text-[10px]">
+            <div className="grid grid-cols-2 gap-2 text-[11px]">
               <div className="flex items-center gap-1.5">
                 <span className="h-3.5 w-3.5 rounded-md bg-[#024AE5] shadow-xs" />
                 <div>
                   <span className="font-semibold block text-slate-800">#024AE5</span>
-                  <span className="text-slate-400 text-[9px]">Primary Blue</span>
+                  <span className="text-slate-400 text-[10px]">Primary Blue</span>
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="h-3.5 w-3.5 rounded-md bg-[#3C8B4F] shadow-xs" />
                 <div>
                   <span className="font-semibold block text-slate-800">#3C8B4F</span>
-                  <span className="text-slate-400 text-[9px]">Brand Green</span>
+                  <span className="text-slate-400 text-[10px]">Brand Green</span>
                 </div>
               </div>
             </div>
@@ -82,7 +82,7 @@ export function FontThemeSelector() {
 
           {/* Font Selector List */}
           <div className="space-y-1">
-            <span className="text-[11px] font-semibold text-slate-700 block mb-1">
+            <span className="text-[12px] font-semibold text-slate-700 block mb-1">
               Select Typography
             </span>
             {fontOptions.map((opt) => {
@@ -102,7 +102,7 @@ export function FontThemeSelector() {
                 >
                   <div>
                     <p className="font-semibold">{opt.name}</p>
-                    <p className="text-[10px] text-slate-400 font-normal">
+                    <p className="text-[11px] text-slate-400 font-normal">
                       {opt.description}
                     </p>
                   </div>

@@ -114,7 +114,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                       <div className="p-4 flex flex-col items-center text-center flex-1">
                         <CardTitle className="text-sm font-bold text-slate-900 group-hover:text-[#024AE5] transition-colors">{sub.name}</CardTitle>
                         {sub.description && (
-                          <p className="text-[11px] text-slate-500 mt-2 line-clamp-2 leading-relaxed">{sub.description}</p>
+                          <p className="text-[12px] text-slate-500 mt-2 line-clamp-2 leading-relaxed">{sub.description}</p>
                         )}
                       </div>
                     </Card>

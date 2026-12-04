@@ -1,4 +1,5 @@
 "use client";
+import { useUrlState } from "@/lib/use-url-state";
 import { pressable } from "@/lib/a11y";
 
 import { downloadCsv } from "@/lib/csv";
@@ -106,7 +107,7 @@ type SortDirection = "asc" | "desc";
 
 export function CustomerManagementClient({ initialCustomers }: CustomerManagementClientProps) {
   const [customers, setCustomers] = useState<Profile[]>(initialCustomers);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useUrlState("q");
   const [selectedUserType, setSelectedUserType] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [isPending, startTransition] = useTransition();
@@ -547,7 +548,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">
                 Total Customers
               </p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{totalCount}</h3>
@@ -556,7 +557,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               <Users className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">Active business accounts</p>
+          <p className="text-[12px] text-slate-500 mt-2">Active business accounts</p>
         </Card>
 
         {/* Online Customers */}
@@ -579,7 +580,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">
                 Online Customers
               </p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{platformCount}</h3>
@@ -588,7 +589,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               <Globe className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">Web portal registered accounts</p>
+          <p className="text-[12px] text-slate-500 mt-2">Web portal registered accounts</p>
         </Card>
 
         {/* Offline Clients */}
@@ -611,7 +612,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">
                 Offline Clients
               </p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{offlineCount}</h3>
@@ -620,7 +621,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               <Store className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">Direct ERP & ledger billing accounts</p>
+          <p className="text-[12px] text-slate-500 mt-2">Direct ERP & ledger billing accounts</p>
         </Card>
 
         {/* Pending Approvals */}
@@ -643,7 +644,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-slate-500">
                 Pending Approval
               </p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{pendingCount}</h3>
@@ -652,7 +653,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               <Clock className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">
+          <p className="text-[12px] text-slate-500 mt-2">
             {pendingCount > 0 ? "Requires review" : "All accounts verified"}
           </p>
         </Card>
@@ -747,7 +748,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               {/* Customer & Company (24%) */}
               <TableHead
                 onClick={() => handleSort("name")}
-                className="w-[24%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
+                className="w-[24%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
               >
                 <div className="flex items-center gap-1">
                   Customer & Company
@@ -756,14 +757,14 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               </TableHead>
 
               {/* Contact Details (20%) */}
-              <TableHead className="w-[17%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5">
+              <TableHead className="w-[17%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5">
                 Contact Details
               </TableHead>
 
               {/* Registered Date (12%) */}
               <TableHead
                 onClick={() => handleSort("date")}
-                className="w-[12%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
+                className="w-[12%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
               >
                 <div className="flex items-center gap-1">
                   Registered On
@@ -774,7 +775,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               {/* User Type (11%) */}
               <TableHead
                 onClick={() => handleSort("type")}
-                className="w-[11%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
+                className="w-[11%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
               >
                 <div className="flex items-center gap-1">
                   Type
@@ -785,7 +786,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               {/* Approval Status (11%) */}
               <TableHead
                 onClick={() => handleSort("status")}
-                className="w-[11%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
+                className="w-[11%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
               >
                 <div className="flex items-center gap-1">
                   Status
@@ -796,7 +797,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               {/* Location (10%) */}
               <TableHead
                 onClick={() => handleSort("location")}
-                className="w-[10%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
+                className="w-[10%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 cursor-pointer select-none hover:text-slate-900"
               >
                 <div className="flex items-center gap-1">
                   Location
@@ -805,7 +806,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               </TableHead>
 
               {/* Actions (15%) */}
-              <TableHead className="w-[15%] text-[11px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 text-right">
+              <TableHead className="w-[15%] text-[12px] font-semibold text-slate-600 tracking-wider uppercase py-2.5 px-3.5 text-right">
                 Actions
               </TableHead>
             </TableRow>
@@ -853,12 +854,12 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                           <div className="font-medium text-xs text-slate-900 truncate">
                             {customer.title} {customer.first_name} {customer.last_name}
                           </div>
-                          <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+                          <div className="text-[12px] text-slate-500 flex items-center gap-1 mt-0.5 truncate">
                             <Building2 className="h-3 w-3 text-slate-400 shrink-0" />
                             <span className="truncate">{customer.company_name}</span>
                           </div>
                           {customer.gstin && (
-                            <span className="inline-block mt-0.5 text-[9px] font-mono text-slate-500 bg-slate-50 px-1 py-0.2 rounded border border-slate-200">
+                            <span className="inline-block mt-0.5 text-[10px] font-mono text-slate-500 bg-slate-50 px-1 py-0.2 rounded border border-slate-200">
                               GST: {customer.gstin}
                             </span>
                           )}
@@ -880,7 +881,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                             {customer.email}
                           </a>
                         </div>
-                        <div className="flex items-center gap-1.5 text-slate-500 text-[11px] truncate">
+                        <div className="flex items-center gap-1.5 text-slate-500 text-[12px] truncate">
                           <Phone className="h-3 w-3 text-slate-400 shrink-0" />
                           <a
                             href={telHref(customer.mobile)}
@@ -905,11 +906,11 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                     {/* Customer Channel */}
                     <TableCell className="py-2.5 px-3.5 whitespace-nowrap">
                       {userType === "online" || userType === "platform_user" ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-[#024AE5] border border-blue-200/60">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[12px] font-medium bg-blue-50 text-[#024AE5] border border-blue-200/60">
                           <Globe className="h-3 w-3 text-[#024AE5]" /> Online
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[12px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                           <Store className="h-3 w-3 text-emerald-600" /> Offline
                         </span>
                       )}
@@ -918,23 +919,23 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                     {/* Approval Status */}
                     <TableCell className="py-2.5 px-3.5 whitespace-nowrap">
                       {approvalStatus === APPROVAL_STATUSES.APPROVED && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[12px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Approved
                         </span>
                       )}
                       {approvalStatus === APPROVAL_STATUSES.PENDING && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/60">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[12px] font-medium bg-amber-50 text-amber-700 border border-amber-200/60">
                           <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" /> Pending
                         </span>
                       )}
                       {approvalStatus === APPROVAL_STATUSES.REJECTED && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/60">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[12px] font-medium bg-rose-50 text-rose-700 border border-rose-200/60">
                           <span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Rejected
                         </span>
                       )}
                       {isInactive && (
                         <span
-                          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200"
+                          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[12px] font-medium bg-slate-100 text-slate-600 border border-slate-200"
                           title="Deleted while having orders or documents: login blocked, history kept"
                         >
                           <span className="h-1.5 w-1.5 rounded-full bg-slate-400" /> Inactive
@@ -1290,7 +1291,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-slate-900">Add Customer</h2>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[12px] text-slate-500">
                     Step {addModalStep} of 2 • {addModalStep === 1 ? "User Details" : "Company & Credit Terms"}
                   </p>
                 </div>
@@ -1414,7 +1415,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
                         <Label className="text-xs">Landline</Label>
-                        <span className="text-[10px] leading-none text-slate-400">Optional</span>
+                        <span className="text-[11px] leading-none text-slate-400">Optional</span>
                       </div>
                       <Input
                         name="landline"
@@ -1486,7 +1487,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
                       <Label className="text-xs">GSTIN</Label>
-                      <span className="text-[10px] leading-none text-slate-400">Optional</span>
+                      <span className="text-[11px] leading-none text-slate-400">Optional</span>
                     </div>
                     <Input
                       name="gstin"
@@ -1512,7 +1513,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
                       <Label className="text-xs">Additional Address</Label>
-                      <span className="text-[10px] leading-none text-slate-400">Optional</span>
+                      <span className="text-[11px] leading-none text-slate-400">Optional</span>
                     </div>
                     <Input
                       name="additional_address"
@@ -1568,7 +1569,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
 
                   {/* Credit Terms for Offline Customers */}
                   <div className="pt-2 border-t border-slate-100 space-y-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 block">
+                    <span className="text-[12px] font-semibold uppercase tracking-wider text-slate-600 block">
                       Credit Parameters (Offline Account)
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1660,7 +1661,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
             <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-4">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-slate-700">Account Type:</span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-white text-slate-700 border border-slate-200">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[12px] font-medium bg-white text-slate-700 border border-slate-200">
                   {viewingCustomer.user_type === USER_TYPES.OFFLINE_USER ? (
                     <>
                       <Store className="h-3 w-3 text-slate-500" /> Offline

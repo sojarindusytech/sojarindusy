@@ -19,7 +19,6 @@ import {
   Eye,
   Building2,
   ShieldCheck,
-  Clock,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -77,39 +76,39 @@ export function CustomerOverviewView({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="p-4 bg-white border border-slate-200 shadow-none rounded-xl space-y-2">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Active Shipments</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider">Active Shipments</span>
             <Truck className="h-4 w-4 text-indigo-600" />
           </div>
           <div className="text-xl font-bold text-indigo-700">
             {activeOrders.length} {activeOrders.length === 1 ? "Consignment" : "Consignments"}
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[12px] text-slate-500">
             {activeOrders.filter((o) => o.status === ORDER_STATUSES.SHIPPED).length} currently in live transit
           </p>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200 shadow-none rounded-xl space-y-2">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Lifetime Procurements</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider">Lifetime Procurements</span>
             <TrendingUp className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="text-xl font-bold text-emerald-700 font-mono">
             ₹{totalSpent.toLocaleString("en-IN")}
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[12px] text-slate-500">
             Across {orders.length} total purchase orders
           </p>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200 shadow-none rounded-xl space-y-2">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Completed Deliveries</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider">Completed Deliveries</span>
             <Boxes className="h-4 w-4 text-[#024AE5]" />
           </div>
           <div className="text-xl font-bold text-slate-900 font-mono">
             {deliveredOrders.length} {deliveredOrders.length === 1 ? "Order" : "Orders"}
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[12px] text-slate-500">
             Receipt acknowledged & verified
           </p>
         </Card>
@@ -180,7 +179,7 @@ export function CustomerOverviewView({
                         <span className="font-mono text-xs font-bold text-[#024AE5]">
                           #{ord.order_number}
                         </span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[12px] text-slate-400">
                           {new Date(ord.created_at).toLocaleDateString("en-IN", {
                             day: "2-digit",
                             month: "short",
@@ -191,7 +190,7 @@ export function CustomerOverviewView({
 
                       <div className="flex items-center gap-2">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border ${statusCfg.badgeBg} ${statusCfg.badgeText} ${statusCfg.border}`}
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[12px] font-bold border ${statusCfg.badgeBg} ${statusCfg.badgeText} ${statusCfg.border}`}
                         >
                           {statusCfg.label}
                         </span>
@@ -220,7 +219,7 @@ export function CustomerOverviewView({
                             href={ord.tracking_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[#024AE5] hover:underline text-[11px] font-bold flex items-center gap-1"
+                            className="text-[#024AE5] hover:underline text-[12px] font-bold flex items-center gap-1"
                           >
                             <span>Track</span>
                             <ExternalLink className="h-3 w-3" />
@@ -230,7 +229,7 @@ export function CustomerOverviewView({
                           variant="ghost"
                           size="sm"
                           onClick={() => setActiveOrderDetails(ord)}
-                          className="text-slate-700 hover:text-slate-900 text-[11px] font-semibold gap-1 h-7 px-2"
+                          className="text-slate-700 hover:text-slate-900 text-[12px] font-semibold gap-1 h-7 px-2"
                         >
                           <Eye className="h-3 w-3" />
                           <span>{ord.status === ORDER_STATUSES.DELIVERED ? "Invoice" : "Details"}</span>
@@ -272,17 +271,17 @@ export function CustomerOverviewView({
 
             <div className="space-y-2 text-xs">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Company Name</span>
+                <span className="text-[11px] uppercase font-bold text-slate-400 block">Company Name</span>
                 <span className="font-semibold text-slate-900">{profile?.company_name || "Enterprise Client"}</span>
               </div>
 
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">GSTIN / Tax ID</span>
+                <span className="text-[11px] uppercase font-bold text-slate-400 block">GSTIN / Tax ID</span>
                 <span className="font-mono font-semibold text-slate-900">{profile?.gstin || "Not specified"}</span>
               </div>
 
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Delivery Site</span>
+                <span className="text-[11px] uppercase font-bold text-slate-400 block">Delivery Site</span>
                 <p className="text-slate-600 truncate mt-0.5">
                   {profile?.city ? `${profile.city}, ${profile.state || "Maharashtra"}` : "Industrial Facility"}
                 </p>
@@ -345,16 +344,8 @@ export function CustomerOverviewView({
             </DialogHeader>
 
             <div className="space-y-4 pt-2">
-              {activeOrderDetails.status !== ORDER_STATUSES.DELIVERED && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-xs text-blue-900 flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-[#024AE5] shrink-0" />
-                  <span>
-                    Your official GST Tax Invoice will appear here once this order is <strong>Delivered</strong>.
-                  </span>
-                </div>
-              )}
               <div className="bg-slate-50 p-3 sm:p-3.5 rounded-xl border border-slate-200 text-xs">
-                <span className="text-slate-400 block text-[10px] font-bold uppercase">
+                <span className="text-slate-400 block text-[11px] font-bold uppercase">
                   Delivery Destination
                 </span>
                 <p className="text-slate-800 font-medium mt-0.5">
@@ -378,7 +369,7 @@ export function CustomerOverviewView({
                         <TableRow key={idx} className="text-xs">
                           <TableCell className="py-2.5">
                             <div className="font-bold text-slate-900">{item.name}</div>
-                            <div className="font-mono text-[11px] font-bold text-[#024AE5]">
+                            <div className="font-mono text-[12px] font-bold text-[#024AE5]">
                               {item.sku}
                             </div>
                           </TableCell>
@@ -421,7 +412,7 @@ export function CustomerOverviewView({
                 </div>
               </div>
 
-              <div className="flex justify-end pt-2 border-t border-slate-100">
+              <div className="modal-actions flex justify-end pt-2 border-t border-slate-100">
                 <Button
                   size="sm"
                   variant="outline"
