@@ -1,5 +1,6 @@
 "use client";
 import { compareProductSeries } from "@/lib/series-order";
+import { compareProductSeries } from "@/lib/series-order";
 
 import { Highlight } from "@/components/common/Highlight";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -184,7 +185,7 @@ export function ProductManagementClient({
   const getDescendantIds = (nodes: CategoryNode[], targetId: string): Set<string> => {
     const ids = new Set<string>();
     let targetNode: CategoryNode | null = null;
-    
+
     const findNode = (n: CategoryNode[]) => {
       for (const node of n) {
         if (node.id === targetId) targetNode = node;
@@ -215,131 +216,132 @@ export function ProductManagementClient({
 
   const filteredProducts = products.filter((p) => {
     const query = searchQuery.toLowerCase().trim();
-    
+
     let matchCat = true;
     if (activeCategoryId !== "all") {
       matchCat = p.categories?.some(c => activeCategoryAndDescendants.has(c.id)) || false;
     }
 
     if (!query) return matchCat;
-    
+
     const matchTitle = p.title.toLowerCase().includes(query);
     const matchDesc = p.short_description?.toLowerCase().includes(query);
     const matchSku = p.variants?.some((v) => v.sku.toLowerCase().includes(query));
-    
+
     return matchCat && (matchTitle || matchDesc || matchSku);
   }).sort(compareProductSeries); // same brochure order as the shop
+}).sort(compareProductSeries); // same brochure order as the shop
 
-  // KPI cards follow the search and category filters.
-  const totalFamilies = filteredProducts.filter((p) => !p.archived_at).length;
-  const totalSkus = filteredProducts.reduce((acc, p) => acc + (p.variants?.filter(v => !v.is_archived).length || 0), 0);
-  const totalStock = filteredProducts.reduce(
-    (acc, p) => acc + (p.variants?.filter(v => !v.is_archived).reduce((vAcc, v) => vAcc + (v.stock_quantity || 0), 0) || 0),
-    0
-  );
+// KPI cards follow the search and category filters.
+const totalFamilies = filteredProducts.filter((p) => !p.archived_at).length;
+const totalSkus = filteredProducts.reduce((acc, p) => acc + (p.variants?.filter(v => !v.is_archived).length || 0), 0);
+const totalStock = filteredProducts.reduce(
+  (acc, p) => acc + (p.variants?.filter(v => !v.is_archived).reduce((vAcc, v) => vAcc + (v.stock_quantity || 0), 0) || 0),
+  0
+);
 
-  // Generate cascading dropdown data
-  const dropdownsToRender: { level: number; options: CategoryNode[]; selectedValue: string }[] = [];
-  let currentOptions = treeNodes;
-  let currentPathLevel = 0;
-  
-  while (currentOptions && currentOptions.length > 0) {
-    const selectedValue = selectedPath[currentPathLevel] || "all";
-    dropdownsToRender.push({ level: currentPathLevel, options: currentOptions, selectedValue });
-    
-    if (selectedValue === "all") {
-      break;
-    }
-    
-    const selectedNode = currentOptions.find(n => n.id === selectedValue);
-    if (selectedNode && selectedNode.children && selectedNode.children.length > 0) {
-      currentOptions = selectedNode.children;
-      currentPathLevel++;
-    } else {
-      break;
-    }
+// Generate cascading dropdown data
+const dropdownsToRender: { level: number; options: CategoryNode[]; selectedValue: string }[] = [];
+let currentOptions = treeNodes;
+let currentPathLevel = 0;
+
+while (currentOptions && currentOptions.length > 0) {
+  const selectedValue = selectedPath[currentPathLevel] || "all";
+  dropdownsToRender.push({ level: currentPathLevel, options: currentOptions, selectedValue });
+
+  if (selectedValue === "all") {
+    break;
   }
 
-  const handleCategorySelect = (level: number, value: string) => {
-    const newPath = [...selectedPath].slice(0, level);
-    if (value !== "all") {
-      newPath.push(value);
-    }
-    setSelectedPath(newPath);
-  };
+  const selectedNode = currentOptions.find(n => n.id === selectedValue);
+  if (selectedNode && selectedNode.children && selectedNode.children.length > 0) {
+    currentOptions = selectedNode.children;
+    currentPathLevel++;
+  } else {
+    break;
+  }
+}
 
-  return (
-    <div className="space-y-6 w-full max-w-full">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
-          <PageTitle icon={Package}>Products</PageTitle>
-        </div>
+const handleCategorySelect = (level: number, value: string) => {
+  const newPath = [...selectedPath].slice(0, level);
+  if (value !== "all") {
+    newPath.push(value);
+  }
+  setSelectedPath(newPath);
+};
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <Button
-            size="sm"
-            onClick={() => setIsUploadModalOpen(true)}
-            className="w-full sm:w-auto justify-center h-9 px-4 text-xs bg-[#024AE5] text-white hover:bg-[#023ecc] gap-2 font-bold cursor-pointer shadow-xs"
-          >
-            <Plus className="h-4 w-4 stroke-[2.5]" />
-            <span>Add New Product</span>
-          </Button>
-        </div>
+return (
+  <div className="space-y-6 w-full max-w-full">
+    {/* Page Header */}
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <PageTitle icon={Package}>Products</PageTitle>
       </div>
 
-      {/* KPI Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Product Families</p>
-          <h3 className="text-2xl font-bold text-slate-900 mt-1">{totalFamilies}</h3>
-        </Card>
-        <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Active SKUs</p>
-          <h3 className="text-2xl font-bold text-[#024AE5] mt-1">{totalSkus}</h3>
-        </Card>
-        <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Stock Units</p>
-          <h3 className="text-2xl font-bold text-[#3C8B4F] mt-1">{totalStock} Units</h3>
-        </Card>
+      <div className="flex items-center gap-3 w-full sm:w-auto">
+        <Button
+          size="sm"
+          onClick={() => setIsUploadModalOpen(true)}
+          className="w-full sm:w-auto justify-center h-9 px-4 text-xs bg-[#024AE5] text-white hover:bg-[#023ecc] gap-2 font-bold cursor-pointer shadow-xs"
+        >
+          <Plus className="h-4 w-4 stroke-[2.5]" />
+          <span>Add New Product</span>
+        </Button>
       </div>
+    </div>
 
-      {/* Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3 border border-slate-200 rounded-xl">
-        <div className="relative flex-1 w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input
-            placeholder="Search by SKU Code (e.g. SIH65), product title, or parameter..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 h-9 text-xs bg-slate-50/60 border-slate-200"
-          />
-        </div>
-        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-          {dropdownsToRender.map((dropdown) => (
-            <div key={dropdown.level} className="w-full sm:w-[160px]">
-              <Select value={dropdown.selectedValue} onValueChange={(val) => handleCategorySelect(dropdown.level, val)}>
-                <SelectTrigger className="h-9 text-xs bg-slate-50/60 border-slate-200">
-                  <SelectValue placeholder="All Categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{dropdown.level === 0 ? "All Categories" : "All Subcategories"}</SelectItem>
-                  {dropdown.options.map((cat) => (
-                    <SelectItem key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ))}
-        </div>
+    {/* KPI Stats */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Product Families</p>
+        <h3 className="text-2xl font-bold text-slate-900 mt-1">{totalFamilies}</h3>
+      </Card>
+      <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Active SKUs</p>
+        <h3 className="text-2xl font-bold text-[#024AE5] mt-1">{totalSkus}</h3>
+      </Card>
+      <Card className="border border-slate-200 bg-white shadow-none rounded-xl p-4">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Stock Units</p>
+        <h3 className="text-2xl font-bold text-[#3C8B4F] mt-1">{totalStock} Units</h3>
+      </Card>
+    </div>
+
+    {/* Search & Filter Bar */}
+    <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3 border border-slate-200 rounded-xl">
+      <div className="relative flex-1 w-full">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Input
+          placeholder="Search by SKU Code (e.g. SIH65), product title, or parameter..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-9 h-9 text-xs bg-slate-50/60 border-slate-200"
+        />
       </div>
+      <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+        {dropdownsToRender.map((dropdown) => (
+          <div key={dropdown.level} className="w-full sm:w-[160px]">
+            <Select value={dropdown.selectedValue} onValueChange={(val) => handleCategorySelect(dropdown.level, val)}>
+              <SelectTrigger className="h-9 text-xs bg-slate-50/60 border-slate-200">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{dropdown.level === 0 ? "All Categories" : "All Subcategories"}</SelectItem>
+                {dropdown.options.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ))}
+      </div>
+    </div>
 
-      {/* Products & SKU Matrix Cards */}
-      <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm mt-6">
-        <div className="overflow-x-auto [scrollbar-width:thin]">
-          <Table className="min-w-[850px] w-full text-xs">
+    {/* Products & SKU Matrix Cards */}
+    <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm mt-6">
+      <div className="overflow-x-auto [scrollbar-width:thin]">
+        <Table className="min-w-[850px] w-full text-xs">
           <TableHeader className="bg-slate-50 border-b border-slate-200">
             <TableRow className="hover:bg-slate-50">
               <TableHead className="w-10 text-center"></TableHead>
@@ -450,7 +452,7 @@ export function ProductManagementClient({
                         // Series / Attribute filter
                         if (activeFilter !== "all") {
                           const attrMatch = (v.specifications as any)?.Attribute === activeFilter ||
-                                            (v.specifications as any)?.Tag === activeFilter;
+                            (v.specifications as any)?.Tag === activeFilter;
                           if (!attrMatch) return false;
                         }
 
@@ -463,7 +465,7 @@ export function ProductManagementClient({
                         // SKU & Dimension Search Query
                         if (skuSearch) {
                           const matchesSku = v.sku?.toLowerCase().includes(skuSearch);
-                          const matchesSpecs = v.specifications && Object.values(v.specifications).some(val => 
+                          const matchesSpecs = v.specifications && Object.values(v.specifications).some(val =>
                             String(val).toLowerCase().includes(skuSearch)
                           );
                           const matchesDims = [v.diameter, v.flute_length, v.overall_length, v.shank_diameter]
@@ -474,7 +476,7 @@ export function ProductManagementClient({
 
                         return true;
                       });
-                      
+
                       // Compute dynamic dimension and custom specification columns
                       const hasDiameter = filteredVariants.some(v => v.diameter != null);
                       const hasFluteLength = filteredVariants.some(v => v.flute_length != null);
@@ -497,184 +499,184 @@ export function ProductManagementClient({
                       const totalActiveSkus = product.variants?.filter(v => !v.is_archived).length || 0;
 
                       return (
-                      <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-b-slate-200">
-                        <TableCell colSpan={6} className="p-0">
-                          <div className="px-3 sm:px-10 py-4 sm:py-5 space-y-4 shadow-inner border-t border-slate-100">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                              <div className="flex flex-wrap items-center gap-2.5">
-                                <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 mr-1">
-                                  <Package className="h-3.5 w-3.5 text-slate-500" />
-                                  SKU Inventory Matrix
-                                </h4>
+                        <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-b-slate-200">
+                          <TableCell colSpan={6} className="p-0">
+                            <div className="px-3 sm:px-10 py-4 sm:py-5 space-y-4 shadow-inner border-t border-slate-100">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                  <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 mr-1">
+                                    <Package className="h-3.5 w-3.5 text-slate-500" />
+                                    SKU Inventory Matrix
+                                  </h4>
 
-                                {/* Instant SKU Search Input */}
-                                <div className="relative">
-                                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
-                                  <Input
-                                    type="text"
-                                    placeholder="Search SKU or spec..."
-                                    value={skuSearchQueries[product.id] || ""}
-                                    onChange={(e) => setSkuSearchQueries(prev => ({ ...prev, [product.id]: e.target.value }))}
-                                    className="pl-8 h-7 text-xs w-[170px] bg-white border-slate-200 shadow-none focus-visible:ring-1 focus-visible:ring-slate-400"
-                                  />
-                                </div>
+                                  {/* Instant SKU Search Input */}
+                                  <div className="relative">
+                                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                                    <Input
+                                      type="text"
+                                      placeholder="Search SKU or spec..."
+                                      value={skuSearchQueries[product.id] || ""}
+                                      onChange={(e) => setSkuSearchQueries(prev => ({ ...prev, [product.id]: e.target.value }))}
+                                      className="pl-8 h-7 text-xs w-[170px] bg-white border-slate-200 shadow-none focus-visible:ring-1 focus-visible:ring-slate-400"
+                                    />
+                                  </div>
 
-                                {/* Attribute Series Filter */}
-                                {prodAttributes && prodAttributes.length > 0 && (
-                                  <Select 
-                                    value={activeFilter} 
-                                    onValueChange={(val) => setAttributeFilters(prev => ({ ...prev, [product.id]: val }))}
+                                  {/* Attribute Series Filter */}
+                                  {prodAttributes && prodAttributes.length > 0 && (
+                                    <Select
+                                      value={activeFilter}
+                                      onValueChange={(val) => setAttributeFilters(prev => ({ ...prev, [product.id]: val }))}
+                                    >
+                                      <SelectTrigger className="h-7 text-xs border-slate-200 w-[135px] shadow-none bg-white">
+                                        <SelectValue placeholder="All Attributes" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="all" className="text-xs">All Attributes</SelectItem>
+                                        {prodAttributes.map(t => (
+                                          <SelectItem key={t.id} value={t.name} className="text-xs">{t.name}</SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                  )}
+
+                                  {/* Stock Status Filter */}
+                                  <Select
+                                    value={stockFilter}
+                                    onValueChange={(val) => setSkuStockFilters(prev => ({ ...prev, [product.id]: val as any }))}
                                   >
-                                    <SelectTrigger className="h-7 text-xs border-slate-200 w-[135px] shadow-none bg-white">
-                                      <SelectValue placeholder="All Attributes" />
+                                    <SelectTrigger className="h-7 text-xs border-slate-200 w-[125px] shadow-none bg-white">
+                                      <SelectValue placeholder="All Stock" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                      <SelectItem value="all" className="text-xs">All Attributes</SelectItem>
-                                      {prodAttributes.map(t => (
-                                        <SelectItem key={t.id} value={t.name} className="text-xs">{t.name}</SelectItem>
-                                      ))}
+                                      <SelectItem value="all" className="text-xs">All Stock</SelectItem>
+                                      <SelectItem value="in_stock" className="text-xs text-emerald-700 font-medium">In Stock (&gt;0)</SelectItem>
+                                      <SelectItem value="out_of_stock" className="text-xs text-rose-600 font-medium">Out of Stock</SelectItem>
                                     </SelectContent>
                                   </Select>
-                                )}
 
-                                {/* Stock Status Filter */}
-                                <Select 
-                                  value={stockFilter} 
-                                  onValueChange={(val) => setSkuStockFilters(prev => ({ ...prev, [product.id]: val as any }))}
-                                >
-                                  <SelectTrigger className="h-7 text-xs border-slate-200 w-[125px] shadow-none bg-white">
-                                    <SelectValue placeholder="All Stock" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="all" className="text-xs">All Stock</SelectItem>
-                                    <SelectItem value="in_stock" className="text-xs text-emerald-700 font-medium">In Stock (&gt;0)</SelectItem>
-                                    <SelectItem value="out_of_stock" className="text-xs text-rose-600 font-medium">Out of Stock</SelectItem>
-                                  </SelectContent>
-                                </Select>
+                                  <span className="text-[11px] text-slate-500 font-medium pl-1">
+                                    {filteredVariants.length} of {totalActiveSkus} SKUs
+                                  </span>
+                                </div>
 
-                                <span className="text-[11px] text-slate-500 font-medium pl-1">
-                                  {filteredVariants.length} of {totalActiveSkus} SKUs
-                                </span>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setBulkUpdatingProductId(product.id)}
+                                    disabled={!(selectedSkus[product.id]?.length > 0)}
+                                    className="h-7 text-xs border-slate-200"
+                                  >
+                                    Bulk Update ({selectedSkus[product.id]?.length || 0})
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    onClick={() => setAddingSkuProductId({ id: product.id, attributes: prodAttributes })}
+                                    className="h-7 text-xs bg-[#024AE5] hover:bg-[#024AE5]/90 text-white shadow-none"
+                                  >
+                                    <Plus className="h-3.5 w-3.5 mr-1" /> Add SKU
+                                  </Button>
+                                </div>
                               </div>
-
-                              <div className="flex gap-2">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => setBulkUpdatingProductId(product.id)}
-                                  disabled={!(selectedSkus[product.id]?.length > 0)}
-                                  className="h-7 text-xs border-slate-200"
-                                >
-                                  Bulk Update ({selectedSkus[product.id]?.length || 0})
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  onClick={() => setAddingSkuProductId({ id: product.id, attributes: prodAttributes })}
-                                  className="h-7 text-xs bg-[#024AE5] hover:bg-[#024AE5]/90 text-white shadow-none"
-                                >
-                                  <Plus className="h-3.5 w-3.5 mr-1" /> Add SKU
-                                </Button>
-                              </div>
-                            </div>
-                            <div className="border border-slate-200 rounded-lg overflow-x-auto [scrollbar-width:thin] bg-white shadow-sm">
-                              <Table className="w-full text-xs min-w-[700px]">
-                                <TableHeader className="bg-slate-100/50">
-                                  <TableRow className="hover:bg-slate-100/50 border-b-slate-200">
-                                    <TableHead className="w-10 text-center px-2">
-                                      <input
-                                        type="checkbox"
-                                        checked={(filteredVariants.length > 0 && filteredVariants.every(v => selectedSkus[product.id]?.includes(v.id))) || false}
-                                        onChange={(e) => handleSelectAllSkus(product.id, filteredVariants, e.target.checked)}
-                                        className="cursor-pointer"
-                                      />
-                                    </TableHead>
-                                    <TableHead className="font-bold text-slate-800 h-9">SKU CODE</TableHead>
-                                    {hasDiameter && <TableHead className="font-bold text-slate-800 h-9 text-center">DIA(D)</TableHead>}
-                                    {hasFluteLength && <TableHead className="font-bold text-slate-800 h-9 text-center">FLUTE(H)</TableHead>}
-                                    {hasOverallLength && <TableHead className="font-bold text-slate-800 h-9 text-center">OVERALL(L)</TableHead>}
-                                    {hasShankDiameter && <TableHead className="font-bold text-slate-800 h-9 text-center">SHANK(D2)</TableHead>}
-                                    {dynamicSpecs.map(spec => (
-                                      <TableHead key={spec} className="font-bold text-slate-800 h-9 text-center uppercase">{spec}</TableHead>
-                                    ))}
-                                    <TableHead className="font-bold text-slate-800 h-9 text-center">LIST PRICE</TableHead>
-                                    <TableHead className="font-bold text-slate-800 h-9 text-center">STOCK</TableHead>
-                                    <TableHead
-                                      className="font-bold text-slate-800 h-9 text-center whitespace-nowrap"
-                                      title="Minimum SKU Quantity / Trigger Quantity / Minimum Order Quantity"
-                                    >
-                                      MIN / TRIGGER / MOQ
-                                    </TableHead>
-                                    <TableHead className="font-bold text-slate-800 h-9 text-right pr-4">ACTIONS</TableHead>
-                                  </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                  {filteredVariants.length === 0 ? (
-                                    <TableRow>
-                                      <TableCell colSpan={totalColumnCount} className="text-center py-5 text-slate-500 font-medium">No SKUs match the current filter.</TableCell>
+                              <div className="border border-slate-200 rounded-lg overflow-x-auto [scrollbar-width:thin] bg-white shadow-sm">
+                                <Table className="w-full text-xs min-w-[700px]">
+                                  <TableHeader className="bg-slate-100/50">
+                                    <TableRow className="hover:bg-slate-100/50 border-b-slate-200">
+                                      <TableHead className="w-10 text-center px-2">
+                                        <input
+                                          type="checkbox"
+                                          checked={(filteredVariants.length > 0 && filteredVariants.every(v => selectedSkus[product.id]?.includes(v.id))) || false}
+                                          onChange={(e) => handleSelectAllSkus(product.id, filteredVariants, e.target.checked)}
+                                          className="cursor-pointer"
+                                        />
+                                      </TableHead>
+                                      <TableHead className="font-bold text-slate-800 h-9">SKU CODE</TableHead>
+                                      {hasDiameter && <TableHead className="font-bold text-slate-800 h-9 text-center">DIA(D)</TableHead>}
+                                      {hasFluteLength && <TableHead className="font-bold text-slate-800 h-9 text-center">FLUTE(H)</TableHead>}
+                                      {hasOverallLength && <TableHead className="font-bold text-slate-800 h-9 text-center">OVERALL(L)</TableHead>}
+                                      {hasShankDiameter && <TableHead className="font-bold text-slate-800 h-9 text-center">SHANK(D2)</TableHead>}
+                                      {dynamicSpecs.map(spec => (
+                                        <TableHead key={spec} className="font-bold text-slate-800 h-9 text-center uppercase">{spec}</TableHead>
+                                      ))}
+                                      <TableHead className="font-bold text-slate-800 h-9 text-center">LIST PRICE</TableHead>
+                                      <TableHead className="font-bold text-slate-800 h-9 text-center">STOCK</TableHead>
+                                      <TableHead
+                                        className="font-bold text-slate-800 h-9 text-center whitespace-nowrap"
+                                        title="Minimum SKU Quantity / Trigger Quantity / Minimum Order Quantity"
+                                      >
+                                        MIN / TRIGGER / MOQ
+                                      </TableHead>
+                                      <TableHead className="font-bold text-slate-800 h-9 text-right pr-4">ACTIONS</TableHead>
                                     </TableRow>
-                                  ) : (
-                                    filteredVariants.map((v) => (
-                                      <TableRow key={v.id} className="hover:bg-slate-50/60 border-b-slate-100">
-                                        <TableCell className="text-center px-2">
-                                          <input
-                                            type="checkbox"
-                                            checked={selectedSkus[product.id]?.includes(v.id) || false}
-                                            onChange={(e) => handleSelectSku(product.id, v.id, e.target.checked)}
-                                            className="cursor-pointer"
-                                          />
-                                        </TableCell>
-                                        <TableCell className="font-mono font-bold text-[#024AE5] py-2.5"><Highlight text={v.sku} query={skuSearch || searchQuery} /></TableCell>
-                                        {hasDiameter && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.diameter ?? "-"}</TableCell>}
-                                        {hasFluteLength && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.flute_length ?? "-"}</TableCell>}
-                                        {hasOverallLength && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.overall_length ?? "-"}</TableCell>}
-                                        {hasShankDiameter && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.shank_diameter ?? "-"}</TableCell>}
-                                        {dynamicSpecs.map(spec => (
-                                          <TableCell key={spec} className="text-center font-medium py-2.5 text-slate-600">
-                                            {(v.specifications as any)?.[spec] ?? "-"}
-                                          </TableCell>
-                                        ))}
-                                        <TableCell className="text-center font-mono font-semibold py-2.5 text-slate-900">₹{v.list_price.toFixed(2)}</TableCell>
-                                        <TableCell className="text-center py-2.5">
-                                          {v.stock_quantity > 0 ? (
-                                            <span
-                                              className="inline-flex items-center text-[#3C8B4F] font-bold text-[11px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100"
-                                              title={`On hand: ${v.stock_quantity} | Reserved for open orders: ${v.reserved_quantity ?? 0} | Available to sell: ${Math.max(0, v.stock_quantity - (v.reserved_quantity ?? 0))}`}
-                                            >
-                                              {v.stock_quantity} Units
-                                            </span>
-                                          ) : (
-                                            <span className="inline-flex items-center text-rose-600 font-bold text-[11px] bg-rose-50 px-2 py-0.5 rounded border border-rose-100">
-                                              Out of Stock
-                                            </span>
-                                          )}
-                                          {(v.reserved_quantity ?? 0) > 0 && (
-                                            <div className="text-[10px] text-amber-700 font-medium mt-0.5 whitespace-nowrap">
-                                              {v.reserved_quantity} reserved · {Math.max(0, v.stock_quantity - (v.reserved_quantity ?? 0))} available
-                                            </div>
-                                          )}
-                                        </TableCell>
-                                        <TableCell className="text-center py-2.5">
-                                          <span
-                                            className="inline-flex items-center text-slate-700 font-bold text-[11px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 whitespace-nowrap"
-                                            title={`Minimum SKU Quantity: ${v.min_quantity ?? 0} | Trigger Quantity: ${v.trigger_quantity ?? 0} | Minimum Order Quantity: ${v.min_order_quantity ?? 1}`}
-                                          >
-                                            {v.min_quantity ?? 0} / {v.trigger_quantity ?? 0} / {v.min_order_quantity ?? 1}
-                                          </span>
-                                        </TableCell>
-                                        <TableCell className="text-right pr-4">
-                                          <IconAction label="View stock audit log" onClick={() => setViewingStockLogVariant({ variant: v, productTitle: product.title })}><History /></IconAction>
-                                          <IconAction label="Edit SKU" tone="primary" onClick={() => setEditingSku({ variant: v, attributes: (product.attributes || product.tags || []) })}><Edit2 /></IconAction>
-                                          <IconAction label="Delete or archive SKU" tone="danger" onClick={() => setConfirmDelete({ kind: "sku", id: v.id, name: v.sku })}><Trash2 /></IconAction>
-                                        </TableCell>
+                                  </TableHeader>
+                                  <TableBody>
+                                    {filteredVariants.length === 0 ? (
+                                      <TableRow>
+                                        <TableCell colSpan={totalColumnCount} className="text-center py-5 text-slate-500 font-medium">No SKUs match the current filter.</TableCell>
                                       </TableRow>
-                                    ))
-                                  )}
-                                </TableBody>
-                              </Table>
+                                    ) : (
+                                      filteredVariants.map((v) => (
+                                        <TableRow key={v.id} className="hover:bg-slate-50/60 border-b-slate-100">
+                                          <TableCell className="text-center px-2">
+                                            <input
+                                              type="checkbox"
+                                              checked={selectedSkus[product.id]?.includes(v.id) || false}
+                                              onChange={(e) => handleSelectSku(product.id, v.id, e.target.checked)}
+                                              className="cursor-pointer"
+                                            />
+                                          </TableCell>
+                                          <TableCell className="font-mono font-bold text-[#024AE5] py-2.5"><Highlight text={v.sku} query={skuSearch || searchQuery} /></TableCell>
+                                          {hasDiameter && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.diameter ?? "-"}</TableCell>}
+                                          {hasFluteLength && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.flute_length ?? "-"}</TableCell>}
+                                          {hasOverallLength && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.overall_length ?? "-"}</TableCell>}
+                                          {hasShankDiameter && <TableCell className="text-center font-medium py-2.5 text-slate-600">{v.shank_diameter ?? "-"}</TableCell>}
+                                          {dynamicSpecs.map(spec => (
+                                            <TableCell key={spec} className="text-center font-medium py-2.5 text-slate-600">
+                                              {(v.specifications as any)?.[spec] ?? "-"}
+                                            </TableCell>
+                                          ))}
+                                          <TableCell className="text-center font-mono font-semibold py-2.5 text-slate-900">₹{v.list_price.toFixed(2)}</TableCell>
+                                          <TableCell className="text-center py-2.5">
+                                            {v.stock_quantity > 0 ? (
+                                              <span
+                                                className="inline-flex items-center text-[#3C8B4F] font-bold text-[11px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100"
+                                                title={`On hand: ${v.stock_quantity} | Reserved for open orders: ${v.reserved_quantity ?? 0} | Available to sell: ${Math.max(0, v.stock_quantity - (v.reserved_quantity ?? 0))}`}
+                                              >
+                                                {v.stock_quantity} Units
+                                              </span>
+                                            ) : (
+                                              <span className="inline-flex items-center text-rose-600 font-bold text-[11px] bg-rose-50 px-2 py-0.5 rounded border border-rose-100">
+                                                Out of Stock
+                                              </span>
+                                            )}
+                                            {(v.reserved_quantity ?? 0) > 0 && (
+                                              <div className="text-[10px] text-amber-700 font-medium mt-0.5 whitespace-nowrap">
+                                                {v.reserved_quantity} reserved · {Math.max(0, v.stock_quantity - (v.reserved_quantity ?? 0))} available
+                                              </div>
+                                            )}
+                                          </TableCell>
+                                          <TableCell className="text-center py-2.5">
+                                            <span
+                                              className="inline-flex items-center text-slate-700 font-bold text-[11px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 whitespace-nowrap"
+                                              title={`Minimum SKU Quantity: ${v.min_quantity ?? 0} | Trigger Quantity: ${v.trigger_quantity ?? 0} | Minimum Order Quantity: ${v.min_order_quantity ?? 1}`}
+                                            >
+                                              {v.min_quantity ?? 0} / {v.trigger_quantity ?? 0} / {v.min_order_quantity ?? 1}
+                                            </span>
+                                          </TableCell>
+                                          <TableCell className="text-right pr-4">
+                                            <IconAction label="View stock audit log" onClick={() => setViewingStockLogVariant({ variant: v, productTitle: product.title })}><History /></IconAction>
+                                            <IconAction label="Edit SKU" tone="primary" onClick={() => setEditingSku({ variant: v, attributes: (product.attributes || product.tags || []) })}><Edit2 /></IconAction>
+                                            <IconAction label="Delete or archive SKU" tone="danger" onClick={() => setConfirmDelete({ kind: "sku", id: v.id, name: v.sku })}><Trash2 /></IconAction>
+                                          </TableCell>
+                                        </TableRow>
+                                      ))
+                                    )}
+                                  </TableBody>
+                                </Table>
+                              </div>
                             </div>
-                          </div>
-                        </TableCell>
-                      </TableRow>
+                          </TableCell>
+                        </TableRow>
                       );
                     })()}
                   </React.Fragment>
@@ -683,110 +685,110 @@ export function ProductManagementClient({
             )}
           </TableBody>
         </Table>
-        </div>
       </div>
+    </div>
 
-      {/* Add Product / CSV Upload Dialog Modal */}
-      <ProductUploadModal
-        isOpen={isUploadModalOpen}
+    {/* Add Product / CSV Upload Dialog Modal */}
+    <ProductUploadModal
+      isOpen={isUploadModalOpen}
+      onClose={() => {
+        setIsUploadModalOpen(false);
+        refreshProducts();
+      }}
+      treeNodes={treeNodes}
+      availableTags={availableTags}
+    />
+
+    {editingProduct && (
+      <ProductEditModal
+        isOpen={true}
         onClose={() => {
-          setIsUploadModalOpen(false);
+          setEditingProduct(null);
           refreshProducts();
         }}
+        product={editingProduct}
         treeNodes={treeNodes}
-        availableTags={availableTags}
+        availableAttributes={activeAttributes}
+        availableTags={activeAttributes}
       />
+    )}
 
-      {editingProduct && (
-        <ProductEditModal
-          isOpen={true}
-          onClose={() => {
-            setEditingProduct(null);
-            refreshProducts();
-          }}
-          product={editingProduct}
-          treeNodes={treeNodes}
-          availableAttributes={activeAttributes}
-          availableTags={activeAttributes}
-        />
-      )}
-
-      {addingSkuProductId && (
-        <AddSkuModal
-          isOpen={true}
-          onClose={() => {
-            setAddingSkuProductId(null);
-            refreshProducts();
-          }}
-          productId={addingSkuProductId.id}
-          availableAttributes={addingSkuProductId.attributes}
-          availableTags={addingSkuProductId.attributes}
-        />
-      )}
-
-      {editingSku && (
-        <EditSkuModal
-          isOpen={true}
-          onClose={() => {
-            setEditingSku(null);
-            refreshProducts();
-          }}
-          variant={editingSku.variant}
-          availableAttributes={editingSku.attributes}
-          availableTags={editingSku.attributes}
-        />
-      )}
-
-      {appendingSkuProductId && (
-        <AppendSkuModal
-          isOpen={true}
-          onClose={() => {
-            setAppendingSkuProductId(null);
-            refreshProducts();
-          }}
-          productId={appendingSkuProductId.id}
-          availableAttributes={appendingSkuProductId.attributes}
-          availableTags={appendingSkuProductId.attributes}
-        />
-      )}
-
-      {bulkUpdatingProductId && (
-        <BulkUpdateModal
-          isOpen={true}
-          onClose={() => {
-            setBulkUpdatingProductId(null);
-            setSelectedSkus(prev => ({ ...prev, [bulkUpdatingProductId]: [] }));
-          }}
-          selectedVariantIds={selectedSkus[bulkUpdatingProductId] || []}
-          onSuccess={() => {
-            refreshProducts();
-          }}
-        />
-      )}
-
-      {viewingStockLogVariant && (
-        <SkuStockLogModal
-          isOpen={true}
-          onClose={() => setViewingStockLogVariant(null)}
-          variant={viewingStockLogVariant.variant}
-          productTitle={viewingStockLogVariant.productTitle}
-          onStockUpdated={() => refreshProducts()}
-        />
-      )}
-
-      <ConfirmActionDialog
-        open={!!confirmDelete}
-        onOpenChange={(open) => !open && setConfirmDelete(null)}
-        title={confirmDelete?.kind === "sku" ? `Delete SKU ${confirmDelete.name}?` : `Delete "${confirmDelete?.name ?? ""}"?`}
-        description={
-          confirmDelete?.kind === "sku"
-            ? "If this SKU has stock history it is archived instead: hidden from the store, its logs kept."
-            : "Deletes the product family and all its SKUs. If it has orders, invoices, quotes or stock history it is archived instead: hidden from the store and new documents, history kept, and you can restore it later."
-        }
-        confirmLabel={confirmDelete?.kind === "sku" ? "Delete SKU" : "Delete or archive"}
-        busyLabel="Deleting…"
-        onConfirm={() => (confirmDelete?.kind === "sku" ? runDeleteSku(confirmDelete.id) : runDeleteProduct(confirmDelete!.id))}
+    {addingSkuProductId && (
+      <AddSkuModal
+        isOpen={true}
+        onClose={() => {
+          setAddingSkuProductId(null);
+          refreshProducts();
+        }}
+        productId={addingSkuProductId.id}
+        availableAttributes={addingSkuProductId.attributes}
+        availableTags={addingSkuProductId.attributes}
       />
-    </div>
-  );
+    )}
+
+    {editingSku && (
+      <EditSkuModal
+        isOpen={true}
+        onClose={() => {
+          setEditingSku(null);
+          refreshProducts();
+        }}
+        variant={editingSku.variant}
+        availableAttributes={editingSku.attributes}
+        availableTags={editingSku.attributes}
+      />
+    )}
+
+    {appendingSkuProductId && (
+      <AppendSkuModal
+        isOpen={true}
+        onClose={() => {
+          setAppendingSkuProductId(null);
+          refreshProducts();
+        }}
+        productId={appendingSkuProductId.id}
+        availableAttributes={appendingSkuProductId.attributes}
+        availableTags={appendingSkuProductId.attributes}
+      />
+    )}
+
+    {bulkUpdatingProductId && (
+      <BulkUpdateModal
+        isOpen={true}
+        onClose={() => {
+          setBulkUpdatingProductId(null);
+          setSelectedSkus(prev => ({ ...prev, [bulkUpdatingProductId]: [] }));
+        }}
+        selectedVariantIds={selectedSkus[bulkUpdatingProductId] || []}
+        onSuccess={() => {
+          refreshProducts();
+        }}
+      />
+    )}
+
+    {viewingStockLogVariant && (
+      <SkuStockLogModal
+        isOpen={true}
+        onClose={() => setViewingStockLogVariant(null)}
+        variant={viewingStockLogVariant.variant}
+        productTitle={viewingStockLogVariant.productTitle}
+        onStockUpdated={() => refreshProducts()}
+      />
+    )}
+
+    <ConfirmActionDialog
+      open={!!confirmDelete}
+      onOpenChange={(open) => !open && setConfirmDelete(null)}
+      title={confirmDelete?.kind === "sku" ? `Delete SKU ${confirmDelete.name}?` : `Delete "${confirmDelete?.name ?? ""}"?`}
+      description={
+        confirmDelete?.kind === "sku"
+          ? "If this SKU has stock history it is archived instead: hidden from the store, its logs kept."
+          : "Deletes the product family and all its SKUs. If it has orders, invoices, quotes or stock history it is archived instead: hidden from the store and new documents, history kept, and you can restore it later."
+      }
+      confirmLabel={confirmDelete?.kind === "sku" ? "Delete SKU" : "Delete or archive"}
+      busyLabel="Deleting…"
+      onConfirm={() => (confirmDelete?.kind === "sku" ? runDeleteSku(confirmDelete.id) : runDeleteProduct(confirmDelete!.id))}
+    />
+  </div>
+);
 }
