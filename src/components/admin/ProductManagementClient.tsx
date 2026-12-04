@@ -384,7 +384,7 @@ export function ProductManagementClient({
                             #{product.series_no}
                           </span>
                         )}
-                        <span className={cn(archived && "text-slate-400")}>{product.title}</span>
+                        <span className={cn(archived && "text-slate-400")}><Highlight text={product.title} query={searchQuery} /></span>
                         {archived && (
                           <Badge variant="outline" className="ml-2 text-[10px] text-amber-700 bg-amber-50 border-amber-200 font-semibold shadow-none">
                             Archived
