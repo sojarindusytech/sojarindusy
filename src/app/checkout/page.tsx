@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { createCustomerOrder } from "@/actions/order";
+import { confirmCheckoutPayment, getCheckoutPaymentOptions, startCheckoutPayment } from "@/actions/online-payment";
 import { getCurrentUserProfile } from "@/actions/auth";
 import { Profile } from "@/types/database.types";
 import { Card } from "@/components/ui/card";
@@ -21,6 +22,7 @@ import {
   CheckCircle2,
   ArrowLeft,
   Loader2,
+  Lock,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -46,6 +48,10 @@ export default function CheckoutPage() {
   const [poNumber, setPoNumber] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
+  // How this order is paid. "online" = Razorpay now; "credit" = purchase order on credit terms.
+  const [payOptions, setPayOptions] = useState({ online: false, mustPayOnline: false, hasCredit: false });
+  const [payMethod, setPayMethod] = useState<"online" | "credit">("credit");
   const coupon = useCheckoutCoupon(items, applyPriceChanges);
   const isAdmin = profile?.role === "admin" || profile?.role === "platform_owner";
   const isApproved = !profile || isAdmin || profile.approval_status === "approved";
@@ -62,7 +68,12 @@ export default function CheckoutPage() {
     async function loadUser() {
       let redirecting = false;
       try {
-        const { user, profile: userProfile } = await getCurrentUserProfile();
+        const [{ user, profile: userProfile }, options] = await Promise.all([
+          getCurrentUserProfile(),
+          getCheckoutPaymentOptions().catch(() => ({ online: false, mustPayOnline: false, hasCredit: false })),
+        ]);
+        setPayOptions(options);
+        setPayMethod(options.online ? "online" : "credit");
         if (!user) {
           // Keep the skeleton up while leaving, instead of flashing the checkout form.
           redirecting = true;
@@ -106,16 +117,22 @@ export default function CheckoutPage() {
     ]
       .filter(Boolean)
       .join(" | ");
+    const orderItems = items.map((item) => ({
+      variantId: item.variantId,
+      quantity: item.quantity,
+      unit_price: item.unitPrice,
+      specifications: item.specifications,
+    }));
+
+    if (payMethod === "online") {
+      await payOnline(orderItems, notesSummary);
+      return;
+    }
 
     let result: Awaited<ReturnType<typeof createCustomerOrder>>;
     try {
       result = await createCustomerOrder({
-        items: items.map((item) => ({
-          variantId: item.variantId,
-          quantity: item.quantity,
-          unit_price: item.unitPrice,
-          specifications: item.specifications,
-        })),
+        items: orderItems,
         shippingAddress: deliveryAddress,
         notes: notesSummary || undefined,
         idempotencyKey: checkoutAttemptId,
@@ -131,23 +148,110 @@ export default function CheckoutPage() {
     setIsSubmitting(false);
 
     if (result.success) {
-      setCheckoutAttemptId(crypto.randomUUID());
-      clearCart();
-      toast.success(`Purchase Order #${result.orderNumber} placed successfully!`);
-      router.push("/dashboard");
+      orderPlaced(result.orderNumber ?? "", `Purchase Order #${result.orderNumber} placed successfully!`);
+      return;
+    }
+    orderRefused(result.code, result.error, result.priceChanges);
+  };
+
+  const orderPlaced = (orderNumber: string, message: string) => {
+    setCheckoutAttemptId(crypto.randomUUID());
+    clearCart();
+    toast.success(message);
+    router.push(orderNumber ? `/dashboard/orders?q=${encodeURIComponent(orderNumber)}` : "/dashboard/orders");
+  };
+
+  const orderRefused = (code: string | undefined, error: string | undefined, priceChanges?: { variantId: string; newPrice: number }[]) => {
+    if (code === "PRICE_CHANGED" && priceChanges?.length) {
+      // Show the customer the current prices before they confirm again.
+      applyPriceChanges(priceChanges);
+    } else if (code === "COUPON_CHANGED" && coupon.appliedCode) {
+      // The admin edited the coupon: show the new discount before they confirm again.
+      coupon.apply(coupon.appliedCode);
+    } else if (code?.startsWith("COUPON_")) {
+      coupon.reject(error || "This coupon can no longer be used.");
+    } else if (code === "PAYMENT_REQUIRED") {
+      setPayMethod("online");
+    }
+    toast.error(error || "We couldn't place your order. Please try again.");
+  };
+
+  /** Razorpay: open a gateway order for the cart, then place the order once the payment is confirmed. */
+  const payOnline = async (orderItems: { variantId: string; quantity: number; unit_price: number; specifications?: Record<string, unknown> }[], notes: string) => {
+    const attemptId = checkoutAttemptId;
+    let started: Awaited<ReturnType<typeof startCheckoutPayment>>;
+    try {
+      const [res] = await Promise.all([
+        startCheckoutPayment({
+          items: orderItems.map((i) => ({ variantId: i.variantId, quantity: i.quantity, unitPrice: i.unit_price, specifications: i.specifications })),
+          shippingAddress: deliveryAddress,
+          notes: notes || null,
+          couponCode: coupon.appliedCode,
+          idempotencyKey: attemptId,
+        }),
+        loadRazorpayScript(),
+      ]);
+      started = res;
+    } catch {
+      setIsSubmitting(false);
+      toast.error("Connection problem. Please try again; you will not be charged twice.");
+      return;
+    }
+    if (!started.ok) {
+      setIsSubmitting(false);
+      orderRefused(started.code, started.message, started.priceChanges);
+      return;
+    }
+    if (started.orderNumber) {
+      setIsSubmitting(false);
+      orderPlaced(started.orderNumber, `Payment received. Order #${started.orderNumber} placed.`);
+      return;
+    }
+    if (!window.Razorpay) {
+      setIsSubmitting(false);
+      toast.error("The payment window could not load. Check your connection and try again.");
       return;
     }
 
-    if (result.code === "PRICE_CHANGED" && result.priceChanges?.length) {
-      // Show the customer the current prices before they confirm again.
-      applyPriceChanges(result.priceChanges);
-    } else if (result.code === "COUPON_CHANGED" && coupon.appliedCode) {
-      // The admin edited the coupon: show the new discount before they confirm again.
-      coupon.apply(coupon.appliedCode);
-    } else if (result.code?.startsWith("COUPON_")) {
-      coupon.reject(result.error || "This coupon can no longer be used.");
-    }
-    toast.error(result.error || "We couldn't place your order. Please try again.");
+    const rzp = new window.Razorpay({
+      key: started.keyId,
+      order_id: started.rzpOrderId,
+      amount: started.amountPaise,
+      currency: "INR",
+      name: "Sojar Solutions",
+      description: "Order payment",
+      prefill: {
+        name: profile ? `${profile.first_name ?? ""} ${profile.last_name ?? ""}`.trim() : undefined,
+        email: userEmail || undefined,
+        contact: profile?.mobile || undefined,
+      },
+      notes: { checkout_attempt: attemptId },
+      theme: { color: "#024AE5" },
+      modal: {
+        ondismiss: () => setIsSubmitting(false),
+      },
+      handler: async (resp: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+        setIsConfirming(true);
+        try {
+          const done = await confirmCheckoutPayment(resp);
+          if (done.ok) {
+            orderPlaced(done.orderNumber, `Payment received. Order #${done.orderNumber} placed.`);
+            return;
+          }
+          if (done.refunded) setCheckoutAttemptId(crypto.randomUUID());
+          toast.error(done.message, { duration: 10_000 });
+        } catch {
+          toast.error("Your payment is being confirmed. If money was taken, your order will appear in a few minutes.", { duration: 10_000 });
+        } finally {
+          setIsConfirming(false);
+          setIsSubmitting(false);
+        }
+      },
+    });
+    rzp.on("payment.failed", (r: { error?: { description?: string } }) => {
+      toast.error(r.error?.description || "The payment failed. You have not been charged; please try again.");
+    });
+    rzp.open();
   };
 
   // Same layout as the page below, so nothing jumps when it fills in. Also covers the first
@@ -435,6 +539,35 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
+              {/* How to pay: only when the customer has a choice */}
+              {payOptions.online && !payOptions.mustPayOnline && (
+                <fieldset className="space-y-2 pt-3 border-t border-slate-100" disabled={isSubmitting}>
+                  <legend className="text-xs font-semibold text-slate-900 mb-2">Payment</legend>
+                  {([
+                    ["online", "Pay now", "UPI, cards or net banking via Razorpay"],
+                    ["credit", "Pay later on credit terms", "Billed with the invoice as per your credit terms"],
+                  ] as const).map(([value, title, hint]) => (
+                    <label
+                      key={value}
+                      className={`flex items-start gap-2.5 rounded-lg border p-3 cursor-pointer ${payMethod === value ? "border-[#024AE5] bg-blue-50/40" : "border-slate-200"}`}
+                    >
+                      <input
+                        type="radio"
+                        name="payMethod"
+                        value={value}
+                        checked={payMethod === value}
+                        onChange={() => setPayMethod(value)}
+                        className="mt-0.5"
+                      />
+                      <span>
+                        <span className="block text-xs font-semibold text-slate-900">{title}</span>
+                        <span className="block text-[11px] text-slate-500">{hint}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+
               {/* Place Order Button */}
               <Button
                 type="submit"
@@ -444,18 +577,25 @@ export default function CheckoutPage() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Processing Order...</span>
+                    <span>{isConfirming ? "Confirming payment..." : payMethod === "online" ? "Opening payment..." : "Processing Order..."}</span>
+                  </>
+                ) : payMethod === "online" ? (
+                  <>
+                    <Lock className="h-4 w-4" />
+                    <span>Pay {formatInr(totals.total)} securely</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="h-4 w-4" />
-                    <span>Confirm & Place Order</span>
+                    <span>{payOptions.online ? "Place Order on Credit Terms" : "Confirm & Place Order"}</span>
                   </>
                 )}
               </Button>
 
               <p className="text-[11px] text-slate-400 text-center leading-relaxed">
-                By placing this order, you authorize Sojar Solutions to process and allocate inventory as per B2B procurement terms.
+                {payMethod === "online"
+                  ? "Payments are processed securely by Razorpay. If an order can't be placed after payment, the amount is refunded automatically."
+                  : "By placing this order, you authorize Sojar Solutions to process and allocate inventory as per B2B procurement terms."}
               </p>
             </Card>
           </div>
@@ -463,4 +603,31 @@ export default function CheckoutPage() {
       </div>
     </div>
   );
+}
+
+// ---- Razorpay Checkout.js -------------------------------------------------------------------
+
+type RazorpayInstance = { open: () => void; on: (event: string, cb: (r: { error?: { description?: string } }) => void) => void };
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance;
+  }
+}
+
+let razorpayScript: Promise<void> | null = null;
+/** Loads checkout.js once, on the first "Pay" click (not on every checkout view). */
+function loadRazorpayScript(): Promise<void> {
+  if (typeof window === "undefined" || window.Razorpay) return Promise.resolve();
+  razorpayScript ??= new Promise<void>((resolve) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      razorpayScript = null; // allow a retry
+      resolve();
+    };
+    document.body.appendChild(s);
+  });
+  return razorpayScript;
 }

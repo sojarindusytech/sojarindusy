@@ -9,12 +9,14 @@ interface AdminLayoutClientProps {
   userName?: string;
   userEmail?: string;
   children: React.ReactNode;
+  sidebarCollapsed?: boolean;
 }
 
 export function AdminLayoutClient({
   userName,
   userEmail,
   children,
+  sidebarCollapsed,
 }: AdminLayoutClientProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
@@ -28,6 +30,7 @@ export function AdminLayoutClient({
     <div className="flex min-h-screen bg-white">
       {/* Sidebar Navigation: Desktop persistent sidebar + Mobile slide-out drawer */}
       <AdminSidebar
+        initialCollapsed={sidebarCollapsed}
         isMobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
       />

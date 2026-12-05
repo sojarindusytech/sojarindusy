@@ -7,6 +7,7 @@ import { requireAdmin, requireApprovedCustomer, requireUser, guardOrError } from
 import { Order } from "@/types/database.types";
 import { OrderStatus, ORDER_STATUSES, ORDER_STATUS_CONFIG } from "@/lib/constants";
 import { placeCustomerOrder } from "@/lib/server/checkout/place-order";
+import { paymentOptionsFor } from "@/lib/server/checkout/online-payment";
 import type { PriceChange } from "@/lib/server/checkout/cart";
 import { transitionOrderStatus, renameOrder } from "@/lib/server/rpc";
 import { createNotification, notifyAll } from "@/lib/server/notifications";
@@ -52,6 +53,11 @@ export async function createCustomerOrder(payload: CreateOrderPayload): Promise<
   const guard = await guardOrError(requireApprovedCustomer);
   if (!guard.ctx) {
     return { success: false, code: "ACCOUNT_NOT_APPROVED", error: "Your account must be approved before placing an order." };
+  }
+
+  // Pay-later orders are for customers with credit terms; the rest pay online (when it is switched on).
+  if ((await paymentOptionsFor(guard.ctx.userId)).mustPayOnline) {
+    return { success: false, code: "PAYMENT_REQUIRED", error: "Please pay online to place this order." };
   }
 
   try {

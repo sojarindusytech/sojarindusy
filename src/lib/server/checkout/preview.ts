@@ -22,6 +22,8 @@ export interface CheckoutPreview {
   couponError: { code: string; message: string } | null;
   priceChanges: PriceChange[];
   unavailable: string[];
+  /** Lines under the SKU minimum order quantity (place_order refuses them). */
+  belowMinimum: { sku: string; min: number }[];
 }
 
 /** The most lines a preview or an order may have. */
@@ -69,6 +71,7 @@ export async function previewCheckout(params: {
     couponError: null,
     priceChanges: cart.priceChanges,
     unavailable: cart.unavailable,
+    belowMinimum: cart.belowMinimum,
   };
 
   if (!params.couponCode?.trim()) return preview;

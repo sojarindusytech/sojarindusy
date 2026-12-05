@@ -5,7 +5,7 @@
  */
 import type { LedgerAccount, LedgerAccountKind, LedgerAccountType } from "@/types/database.types";
 
-export type VoucherType = "invoice" | "credit_note" | "debit_note" | "receipt" | "supplier_payment" | "journal" | "opening";
+export type VoucherType = "invoice" | "credit_note" | "debit_note" | "receipt" | "refund" | "supplier_payment" | "journal" | "opening";
 export type BillType = "new" | "against" | "advance" | "on_account";
 
 export const VOUCHER_LABELS: Record<VoucherType, string> = {
@@ -13,6 +13,7 @@ export const VOUCHER_LABELS: Record<VoucherType, string> = {
   credit_note: "Credit Note",
   debit_note: "Debit Note",
   receipt: "Receipt",
+  refund: "Refund",
   supplier_payment: "Payment Made",
   journal: "Journal",
   opening: "Opening Balance",
@@ -250,6 +251,7 @@ export const TALLY_VOUCHER_TYPES: Record<VoucherType, string> = {
   credit_note: "Credit Note",
   debit_note: "Debit Note",
   receipt: "Receipt",
+  refund: "Payment",
   supplier_payment: "Payment",
   journal: "Journal",
   opening: "Journal",

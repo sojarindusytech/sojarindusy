@@ -429,3 +429,51 @@ export const cancelSupplierPayment = (id: string, reason: string, actorId: strin
     p_reason: reason,
     p_actor: actorId,
   });
+
+// ---- Online payments and refunds (20261205_razorpay) -------------------------------------------
+
+export interface RefundRow {
+  id: string;
+  request_id: string;
+  refund_number: string;
+  payment_id: string;
+  user_id: string | null;
+  order_id: string | null;
+  credit_note_id: string | null;
+  amount: number;
+  reason: string;
+  method: "razorpay" | "manual";
+  rzp_refund_id: string | null;
+  status: "pending" | "processed" | "failed";
+  error: string | null;
+  refund_date: string;
+  processed_at: string | null;
+  created_at: string;
+}
+
+/** Receipt for a captured Razorpay payment (an advance). Idempotent per intent. */
+export const recordGatewayPayment = (intentId: string, rzpPaymentId: string, amount: number) =>
+  callRpc<Payment>("record_gateway_payment", { p_intent: intentId, p_rzp_payment_id: rzpPaymentId, p_amount: amount });
+
+export interface RecordRefundPayload {
+  request_id: string;
+  payment_id: string;
+  amount: number;
+  reason: string;
+  method: "razorpay" | "manual";
+  order_id?: string | null;
+  credit_note_id?: string | null;
+}
+
+/** actorId null = the system (an order that could not be placed after payment). */
+export const recordRefund = (payload: RecordRefundPayload, actorId: string | null) =>
+  callRpc<{ refund: RefundRow; created: boolean }>("record_refund", { p_input: payload, p_actor: actorId });
+
+export const setRefundStatus = (refundId: string, status: "processed" | "failed" | "pending", rzpRefundId: string | null, error: string | null) =>
+  callRpc<RefundRow>("set_refund_status", { p_id: refundId, p_status: status, p_rzp_refund_id: rzpRefundId, p_error: error });
+
+/** Settles an order's invoice from its online payment. Safe to repeat; failures are logged, never thrown. */
+export async function applyOrderAdvance(invoiceId: string): Promise<void> {
+  const { error } = await callRpc<number>("apply_order_advance", { p_invoice_id: invoiceId });
+  if (error) console.error("[applyOrderAdvance]", invoiceId, error.code);
+}

@@ -43,7 +43,7 @@ beforeAll(async () => {
  */
 async function reset() {
   await t.db.exec(`
-    TRUNCATE public.payment_allocations, public.payments, public.debit_notes;
+    TRUNCATE public.advance_applications, public.refunds, public.payment_intents, public.payment_allocations, public.payments, public.debit_notes;
     UPDATE public.sales_settings
        SET debit_note_prefix = 'SI/DN', debit_note_fy = NULL, debit_note_next_number = 1, debit_note_pad = 2
      WHERE id = true;

@@ -1,4 +1,5 @@
 import { fetchCustomerPayments } from "@/actions/payment";
+import { fetchMyRefunds } from "@/actions/refund";
 import { CustomerPaymentsView } from "@/components/customer/CustomerPaymentsView";
 import type { Metadata } from "next";
 
@@ -10,6 +11,6 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function CustomerPaymentsPage() {
-  const payments = await fetchCustomerPayments();
-  return <CustomerPaymentsView payments={payments} />;
+  const [payments, refunds] = await Promise.all([fetchCustomerPayments(), fetchMyRefunds()]);
+  return <CustomerPaymentsView payments={payments} refunds={refunds} />;
 }

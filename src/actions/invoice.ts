@@ -15,6 +15,7 @@ import {
   postInvoiceStock,
   reverseInvoiceStock,
   repostInvoiceStock,
+  applyOrderAdvance,
   type StockLine,
 } from "@/lib/server/rpc";
 import { shortageMessage, stockErrorMessage } from "@/lib/server/stock-errors";
@@ -548,7 +549,10 @@ export async function createInvoiceFromOrder(orderId: string): Promise<Result<{ 
     const db = createAdminClient();
 
     const { data: existing } = await (db.from("invoices") as any).select("*").eq("order_id", orderId).maybeSingle();
-    if (existing) return { success: true, invoice: existing as Invoice };
+    if (existing) {
+      await applyOrderAdvance((existing as Invoice).id);
+      return { success: true, invoice: existing as Invoice };
+    }
 
     const settings = await loadSalesSettings();
     if (!settings) return { success: false, error: "Sales settings are not configured." };
@@ -618,6 +622,8 @@ export async function createInvoiceFromOrder(orderId: string): Promise<Result<{ 
       lines,
     });
 
+    // An order paid online: its receipt (an advance until now) settles this invoice.
+    if (result.success) await applyOrderAdvance(result.invoice.id);
     return result;
   } catch (err) {
     console.error("[createInvoiceFromOrder] Exception:", err);

@@ -34,7 +34,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await t.db.exec(`
-    TRUNCATE public.payment_allocations, public.payments, public.debit_notes;
+    TRUNCATE public.advance_applications, public.refunds, public.payment_intents, public.payment_allocations, public.payments, public.debit_notes;
     UPDATE public.sales_settings SET receipt_prefix = 'SI/RCPT', receipt_fy = NULL, receipt_next_number = 1, receipt_pad = 2 WHERE id = true;
   `);
 });
