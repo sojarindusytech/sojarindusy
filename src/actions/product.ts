@@ -71,6 +71,11 @@ export async function createFullProduct(payload: CreateProductPayload): Promise<
   if ("error" in series) return { error: series.error };
 
   const slug = payload.slug ? await generateSlug(payload.slug) : await generateSlug(title);
+  if (!slug) return { error: "Enter a URL slug (letters, numbers and hyphens)." };
+  {
+    const { data: clash } = await (supabase.from("categories") as any).select("id").eq("slug", slug).maybeSingle();
+    if (clash) return { error: `"${slug}" is a category's slug. Choose a different one.` };
+  }
 
   // Skip SKUs repeated in the file or already in the catalogue; upload the rest. Checked before the
   // product is created, so a file of nothing but duplicates leaves no empty product behind.
