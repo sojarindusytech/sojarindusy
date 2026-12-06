@@ -2,6 +2,7 @@ import { fetchCategoriesTree } from "@/actions/category";
 import { Navbar } from "./Navbar";
 import { getCurrentUserProfile } from "@/actions/auth";
 import { isAdminRole } from "@/lib/auth-guard";
+import { withEnquiryCategories } from "@/lib/enquiry-products";
 
 export async function GlobalHeader() {
   const [{ treeNodes }, { user, profile }] = await Promise.all([
@@ -18,7 +19,7 @@ export async function GlobalHeader() {
 
   return (
     <Navbar
-      categories={treeNodes}
+      categories={withEnquiryCategories(treeNodes, (c) => ({ ...c, parent_id: null, is_active: true, depth: 0, children: [] }))}
       user={user}
       isAdmin={isAdmin}
       isManufacturer={isManufacturer}

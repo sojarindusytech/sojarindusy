@@ -7,6 +7,8 @@ import { notFound } from "next/navigation";
 import { ProductDetailsClient } from "@/components/storefront/ProductDetailsClient";
 import { CategoryView } from "@/components/storefront/CategoryView";
 import { Category } from "@/types/database.types";
+import { ENQUIRY_PRODUCTS } from "@/lib/enquiry-products";
+import { EnquiryProductPage } from "@/components/storefront/EnquiryProductPage";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,10 @@ export default async function CatchAllProductPage({
   if (!targetSlug) {
     notFound();
   }
+
+  // 0. Made-to-order products with a fixed content page and an enquiry form
+  const enquiryProduct = ENQUIRY_PRODUCTS[targetSlug];
+  if (enquiryProduct) return <EnquiryProductPage product={enquiryProduct} />;
 
   // 1. Check if the target slug is a Product
   const viewer = await getStorefrontViewer();

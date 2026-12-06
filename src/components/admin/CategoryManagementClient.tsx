@@ -493,7 +493,7 @@ export function CategoryManagementClient({
               </DialogDescription>
             </DialogHeader>
 
-          <div className="p-4 space-y-4 max-h-[calc(100vh-10rem)] overflow-y-auto custom-scrollbar">
+          <div className="py-4 pl-4 pr-2.5 mr-1.5 space-y-4 max-h-[calc(100vh-10rem)] overflow-y-auto custom-scrollbar">
             {formError && (
               <div className="flex items-start gap-2 rounded-lg border border-rose-500/20 bg-rose-50 p-2.5 text-xs text-rose-800">
                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />

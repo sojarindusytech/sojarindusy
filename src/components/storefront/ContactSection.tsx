@@ -24,11 +24,15 @@ interface FormErrors {
   privacy?: string;
 }
 
-export function ContactSection() {
+/**
+ * Storefront contact form. `compact` renders only the form (for the Enquiry Now popup);
+ * `initialMessage` pre-fills the message, e.g. with the product being asked about.
+ */
+export function ContactSection({ compact = false, initialMessage = "" }: { compact?: boolean; initialMessage?: string } = {}) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [mobile, setMobile] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialMessage);
   const [privacyAgreed, setPrivacyAgreed] = useState(false);
 
   // Validation & UI State
@@ -63,7 +67,7 @@ export function ContactSection() {
     setFullName("");
     setEmail("");
     setMobile("");
-    setMessage("");
+    setMessage(initialMessage);
     setCaptchaInput("");
     setIsVerified(false);
     setPrivacyAgreed(false);
@@ -311,10 +315,11 @@ export function ContactSection() {
   return (
     <div className="w-full space-y-16">
       {/* Top Two-Column Contact Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      {/* compact: no grid. Its 11 column gaps (11 x 64px) alone are wider than a popup. */}
+      <div className={compact ? undefined : "grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start"}>
         {/* Left Form: Connect With Us */}
-        <div className="lg:col-span-7 space-y-8">
-          <div>
+        <div className={compact ? "space-y-6" : "lg:col-span-7 space-y-8"}>
+          <div className={compact ? "hidden" : undefined}>
             <h2 className="font-skoda text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
               Connect With Us
             </h2>
@@ -353,7 +358,7 @@ export function ContactSection() {
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
               {/* Honeypot: hidden from people and screen readers; bots that fill it are dropped server-side. */}
-              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+              <div aria-hidden="true" className="absolute h-0 w-0 overflow-hidden opacity-0 pointer-events-none">
                 <label htmlFor="contact-website">Website</label>
                 <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
               </div>
@@ -592,6 +597,7 @@ export function ContactSection() {
         </div>
 
         {/* Right Details: Contact Details */}
+        {!compact && (
         <div className="lg:col-span-5 space-y-8 lg:pl-4">
           <h2 className="font-skoda text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
             Contact Details
@@ -654,9 +660,11 @@ export function ContactSection() {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {/* Embedded Google Map Section */}
+      {!compact && (
       <div className="space-y-4 pt-4 border-t border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 className="font-skoda text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
@@ -706,6 +714,7 @@ export function ContactSection() {
           />
         </div>
       </div>
+      )}
     </div>
   );
 }

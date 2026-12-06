@@ -23,11 +23,13 @@ interface EditSkuModalProps {
   isOpen: boolean;
   onClose: () => void;
   variant: ProductVariant;
+  /** Called with the saved SKU, so a list showing it can update without reloading. */
+  onSaved?: (variant: ProductVariant) => void;
   availableAttributes?: { id: string; name: string }[];
   availableTags?: { id: string; name: string }[];
 }
 
-export function EditSkuModal({ isOpen, onClose, variant, availableAttributes, availableTags }: EditSkuModalProps) {
+export function EditSkuModal({ isOpen, onClose, variant, onSaved, availableAttributes, availableTags }: EditSkuModalProps) {
   const activeAttributes = availableAttributes || availableTags || [];
   const [sku, setSku] = useState(variant.sku);
   const [diameter, setDiameter] = useState(variant.diameter?.toString() || "");
@@ -92,7 +94,7 @@ export function EditSkuModal({ isOpen, onClose, variant, availableAttributes, av
       delete specs.Tag;
     }
 
-    const result = await updateSingleSku(variant.id, {
+    const saved = {
       sku,
       diameter: diameter ? parseFloat(diameter) : null,
       flute_length: fluteLength ? parseFloat(fluteLength) : null,
@@ -106,13 +108,15 @@ export function EditSkuModal({ isOpen, onClose, variant, availableAttributes, av
       gst_rate: gstRate === "" ? null : Number(gstRate),
       hsn_code: hsnCode.trim() || null,
       specifications: specs,
-    });
+    };
+    const result = await updateSingleSku(variant.id, saved);
     setIsLoading(false);
 
     if (result.error) {
       toast.error(result.error);
     } else {
       toast.success("SKU updated successfully.");
+      onSaved?.({ ...variant, ...saved, sku: saved.sku.trim(), hsn_code: saved.hsn_code } as ProductVariant);
       onClose();
     }
   };
