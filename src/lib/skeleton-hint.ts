@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
+import { ENQUIRY_PRODUCTS } from "@/lib/enquiry-products";
 
 /**
  * Which placeholder the next catalogue page should show. A /products/... address can be a
@@ -15,7 +16,7 @@ import { usePathname } from "next/navigation";
  * placeholder for the category one just before the page arrived. A Back / Forward or typed
  * address doesn't match, so it gets the default placeholder.
  */
-export type SkeletonHint = "categories" | "products" | "product";
+export type SkeletonHint = "categories" | "products" | "product" | "enquiry";
 
 let hint: { kind: SkeletonHint; path: string } | null = null;
 const listeners = new Set<() => void>();
@@ -24,8 +25,11 @@ const listeners = new Set<() => void>();
 const normalize = (path: string) => (path.split(/[?#]/)[0].replace(/\/+$/, "") || "/");
 
 export function setSkeletonHint(kind: string | null | undefined, href?: string) {
-  const valid = kind === "categories" || kind === "products" || kind === "product";
-  const next = valid && href ? { kind: kind as SkeletonHint, path: normalize(new URL(href, window.location.href).pathname) } : null;
+  const path = href ? normalize(new URL(href, window.location.href).pathname) : "";
+  // Enquiry pages are known by their address, whatever link (card, menu, breadcrumb) led there.
+  if (path.startsWith("/products/") && ENQUIRY_PRODUCTS[path.split("/").pop()!]) kind = "enquiry";
+  const valid = kind === "categories" || kind === "products" || kind === "product" || kind === "enquiry";
+  const next = valid && path ? { kind: kind as SkeletonHint, path } : null;
   if (next?.kind === hint?.kind && next?.path === hint?.path) return;
   hint = next;
   listeners.forEach((l) => l());
