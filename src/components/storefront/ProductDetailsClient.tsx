@@ -852,7 +852,7 @@ export function ProductDetailsClient({
                         </th>
                       )}
 
-                      {/* FLUTE LENGTH (l) Filter Dropdown */}
+                      {/* FLUTE LENGTH (H) Filter Dropdown */}
                       {hasFluteLength && (
                         <th className="px-2 py-2 text-center align-middle min-w-[105px]">
                           {availableFluteLengths.length > 0 ? (
@@ -1036,7 +1036,7 @@ export function ProductDetailsClient({
                         </th>
                       )}
 
-                      {/* FLUTE LENGTH (l) */}
+                      {/* FLUTE LENGTH (H) */}
                       {hasFluteLength && (
                         <th
                           onClick={() => handleSortClick("flute_length")}
@@ -1044,7 +1044,7 @@ export function ProductDetailsClient({
                           title="Sort by Flute Length"
                         >
                           <div className="flex items-center justify-center gap-1.5">
-                            <span>FLUTE LENGTH (l)</span>
+                            <span>FLUTE LENGTH (H)</span>
                             {sortKey === "flute_length" ? (
                               sortDir === "asc" ? (
                                 <ArrowUp className="h-3.5 w-3.5 text-blue-400" />
@@ -1317,7 +1317,7 @@ export function ProductDetailsClient({
                                       ...(v.specifications || {}),
                                       ...(activeAttributeName ? { Series: activeAttributeName } : {}),
                                       ...(v.diameter != null ? { "Dia (D)": `${v.diameter}mm` } : {}),
-                                      ...(v.flute_length != null ? { "Flute Length (l)": `${v.flute_length}mm` } : {}),
+                                      ...(v.flute_length != null ? { "Flute Length (H)": `${v.flute_length}mm` } : {}),
                                       ...(v.overall_length != null ? { "Overall Length (L)": `${v.overall_length}mm` } : {}),
                                       ...(v.shank_diameter != null ? { "Shank Dia (d)": `${v.shank_diameter}mm` } : {}),
                                     };
