@@ -1,8 +1,9 @@
 "use client";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect } from "react";
+import { CATALOG_BODY } from "@/components/storefront/CatalogHeader";
 import {
-  BreadcrumbSkeleton,
+  CatalogHeaderSkeleton,
   CategoryGridSkeleton,
   LoadingAnnouncement,
   ProductDetailSkeleton,
@@ -19,6 +20,12 @@ import { useSkeletonHint } from "@/lib/skeleton-hint";
  */
 export default function CatalogPathLoading() {
   const hint = useSkeletonHint();
+  // The placeholder is about one screen tall. If the old page was scrolled down, the browser keeps
+  // that scroll, the page is now short, so the view lands on the footer. Next.js only scrolls up on
+  // some link clicks, never on Back / Forward. Start the placeholder at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   if (hint === "product") {
     return (
@@ -36,17 +43,8 @@ export default function CatalogPathLoading() {
     <div className="min-h-screen bg-slate-50">
       <LoadingAnnouncement label="Loading…" />
       <div aria-hidden="true">
-        <div className="bg-white border-b border-slate-200">
-          <div className="container mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6">
-            <BreadcrumbSkeleton parts={4} className="mb-8" />
-            <Skeleton className="h-10 w-2/3" />
-            <div className="mt-4 max-w-2xl space-y-2">
-              <Skeleton className="h-5 w-full bg-slate-100" />
-              <Skeleton className="h-5 w-4/5 bg-slate-100" />
-            </div>
-          </div>
-        </div>
-        <div className="container mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-10">
+        <CatalogHeaderSkeleton parts={4} />
+        <div className={CATALOG_BODY}>
           {showCategories && (
             <div className="space-y-4">
               <SectionHeadingSkeleton />
@@ -54,8 +52,8 @@ export default function CatalogPathLoading() {
             </div>
           )}
           {showProducts && (
-            <div className="space-y-6 pt-2">
-              <SectionHeadingSkeleton badge />
+            <div className="space-y-4 sm:space-y-6">
+              <SectionHeadingSkeleton />
               <ProductGridSkeleton count={6} />
             </div>
           )}

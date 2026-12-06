@@ -72,7 +72,7 @@ function splitModal(children: React.ReactNode): React.ReactNode {
     <>
       {head}
       {body.length > 0 && (
-        <div className="dialog-body flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain -mx-1 px-1 py-0.5">{body}</div>
+        <div className="dialog-body flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain -ml-1 pl-1 -mr-2.5 pr-2.5 py-0.5">{body}</div>
       )}
       {foot}
     </>
@@ -94,7 +94,7 @@ const DialogContent = React.forwardRef<
       {...props}
     >
       {/\bp-0\b/.test(className ?? "") ? children : splitModal(children)}
-      <DialogPrimitive.Close className="dialog-x absolute right-4 top-4 rounded-sm opacity-70 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none disabled:pointer-events-none data-[state=open]:bg-slate-100 text-slate-500">
+      <DialogPrimitive.Close className="dialog-x absolute right-3.5 top-4 rounded-md p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#024AE5]/40 disabled:pointer-events-none">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
@@ -114,13 +114,13 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "modal-header relative flex flex-col space-y-1.5 text-center sm:text-left border-b border-slate-100 pb-3",
+      "modal-header flex flex-col space-y-1.5 text-center sm:text-left border-b border-slate-100 pb-3",
       className
     )}
     {...props}
   >
     {children}
-    <DialogPrimitive.Close className="header-x absolute -right-1 top-0.5 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none text-slate-500">
+    <DialogPrimitive.Close className="header-x absolute right-3.5 top-4 rounded-md p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#024AE5]/40">
       <X className="h-4 w-4" />
       <span className="sr-only">Close</span>
     </DialogPrimitive.Close>

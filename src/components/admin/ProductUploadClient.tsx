@@ -5,7 +5,8 @@ import { MAX_SLUG_LENGTH, toSlug } from "@/lib/slug";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useRef, useTransition, useEffect } from "react";
-import { CategoryNode, Attribute, Tag, Product, ProductImage, ProductDocument } from "@/types/database.types";
+import { CategoryNode, Attribute, Tag, Product, ProductImage, ProductDocument, ProductVariant } from "@/types/database.types";
+import { SeriesSkuTable } from "@/components/admin/SeriesSkuTable";
 import { CsvDataPreviewTable } from "./CsvDataPreviewTable";
 import { CsvRangePicker } from "./CsvRangePicker";
 import { buildCsvTable, defaultCsvRange, guessColumnMapping, guessFieldForHeader, parseCsvGrid, type CsvRange } from "@/lib/csv-grid";
@@ -124,6 +125,12 @@ export function ProductUploadClient({
   // Technical Documents (PDF / Excel)
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const documentFileInputRef = useRef<HTMLInputElement>(null);
+
+  // The product's SKUs (edit mode), kept in step with edits and deletes made in this form.
+  const [variants, setVariants] = useState<ProductVariant[]>(() => (initialProduct?.variants ?? []).filter((v) => !v.is_archived));
+  const saveVariant = (v: ProductVariant) => setVariants((prev) => prev.map((x) => (x.id === v.id ? v : x)));
+  const removeVariant = (id: string) => setVariants((prev) => prev.filter((x) => x.id !== id));
+  const seriesOf = (v: ProductVariant) => (v.specifications?.Attribute || v.specifications?.Tag || null) as string | null;
 
   const [isSavingWithUpload, setIsSavingWithUpload] = useState(false);
   const [uploadProgressText, setUploadProgressText] = useState("");
@@ -1343,13 +1350,7 @@ export function ProductUploadClient({
               if (!upload) return null;
 
               // Existing variant count for this attribute in edit mode
-              const existingVariantsForAttr =
-                initialProduct?.variants?.filter(
-                  (v) =>
-                    !v.is_archived &&
-                    (v.specifications?.Attribute === upload.attributeName ||
-                      v.specifications?.Tag === upload.attributeName)
-                ) || [];
+              const existingVariantsForAttr = variants.filter((v) => seriesOf(v) === upload.attributeName);
 
               // Attribute specific images
               const attrImages = images.filter(
@@ -1623,6 +1624,24 @@ export function ProductUploadClient({
                       </div>
                     </div>
 
+                    {/* Existing SKUs of this series: edit or delete in place */}
+                    {existingVariantsForAttr.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-slate-800">
+                            Existing {upload.attributeName} SKUs ({existingVariantsForAttr.length})
+                          </span>
+                          <span className="text-[11px] text-slate-500">Edits and deletes save immediately</span>
+                        </div>
+                        <SeriesSkuTable
+                          variants={existingVariantsForAttr}
+                          attributes={activeAttributes}
+                          onSaved={saveVariant}
+                          onRemoved={removeVariant}
+                        />
+                      </div>
+                    )}
+
                     {/* CSV File Upload Section */}
                     {!upload.csvData ? (
                       <div className="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:bg-slate-50/60 transition-colors">
@@ -1725,6 +1744,26 @@ export function ProductUploadClient({
                 </Card>
               );
             })}
+
+            {/* SKUs with no series, or in a series not selected above */}
+            {mode === "edit" && (() => {
+              const shown = new Set<string>(selectedAttributeIds.flatMap((id) => attributeUploads[id]?.attributeName ?? []));
+              const rest = variants.filter((v) => !shown.has(seriesOf(v) ?? ""));
+              if (rest.length === 0) return null;
+              return (
+                <Card className="border border-slate-200 bg-white shadow-xs overflow-hidden rounded-xl">
+                  <CardHeader className="bg-slate-50/75 pb-3 border-b border-slate-100">
+                    <CardTitle className="text-sm font-bold text-slate-900">
+                      {selectedAttributeIds.length > 0 ? "SKUs outside the selected series" : "SKUs"} ({rest.length})
+                    </CardTitle>
+                    <p className="text-[11px] text-slate-500">Edit a SKU to move it into a series. Edits and deletes save immediately.</p>
+                  </CardHeader>
+                  <CardContent className="p-4">
+                    <SeriesSkuTable variants={rest} attributes={activeAttributes} onSaved={saveVariant} onRemoved={removeVariant} />
+                  </CardContent>
+                </Card>
+              );
+            })()}
           </div>
 
           {/* Action Buttons */}

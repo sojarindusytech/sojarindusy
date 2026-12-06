@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { CATALOG_CONTAINER, CATALOG_HEADER_PAD, CATEGORY_GRID, PRODUCT_GRID } from "@/components/storefront/CatalogHeader";
 
 /** Placeholders shaped like the real catalogue cards, shown while a catalogue page loads. */
 
@@ -13,15 +14,35 @@ export function BreadcrumbSkeleton({ parts = 3, className = "mb-6" }: { parts?: 
   );
 }
 
-/** Section title row used above category and product grids (icon + text-xl title, bottom rule). */
-export function SectionHeadingSkeleton({ badge = false }: { badge?: boolean }) {
+/** Section title row above category and product grids (CatalogSectionHeading). */
+export function SectionHeadingSkeleton({ badge = true }: { badge?: boolean }) {
   return (
-    <div className="flex h-10 items-center justify-between border-b border-slate-200 pb-3">
+    <div className="flex h-9 items-center justify-between gap-3 border-b border-slate-200 pb-3 sm:h-10">
       <div className="flex items-center gap-2">
-        <Skeleton className="h-5 w-5 rounded" />
-        <Skeleton className="h-6 w-56" />
+        <Skeleton className="h-4 w-4 rounded sm:h-5 sm:w-5" />
+        <Skeleton className="h-5 w-40 sm:w-56" />
       </div>
-      {badge && <Skeleton className="h-6 w-28 bg-blue-100/70" />}
+      {badge && <Skeleton className="h-5 w-24 rounded-full bg-blue-100/70" />}
+    </div>
+  );
+}
+
+/** Header of a catalogue page (CatalogHeader): breadcrumb, optional eyebrow, title, intro. */
+export function CatalogHeaderSkeleton({ parts = 3, eyebrow = false, lines = 2 }: { parts?: number; eyebrow?: boolean; lines?: number }) {
+  return (
+    <div className="border-b border-slate-200 bg-white">
+      <div className={`${CATALOG_CONTAINER} ${CATALOG_HEADER_PAD}`}>
+        <BreadcrumbSkeleton parts={parts} className="mb-4 sm:mb-6" />
+        <div className="max-w-2xl">
+          {eyebrow && <Skeleton className="mb-3 h-[22px] w-48 rounded-full bg-blue-100/70" />}
+          <Skeleton className="h-8 w-3/4 sm:h-9 lg:h-10" />
+          <div className="mt-2 space-y-2 sm:mt-3">
+            {Array.from({ length: lines }).map((_, i) => (
+              <Skeleton key={i} className={`h-4 bg-slate-100 ${i === lines - 1 ? "w-2/3" : "w-full"}`} />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -31,7 +52,7 @@ export function CategoryCardSkeleton() {
   return (
     <div className="h-full rounded-xl border border-slate-200 bg-white overflow-hidden">
       <Skeleton className="w-full aspect-square rounded-none" />
-      <div className="p-3.5 flex flex-col items-center gap-2">
+      <div className="p-3 sm:p-3.5 flex flex-col items-center gap-2">
         <Skeleton className="h-3 w-2/3" />
         <Skeleton className="h-2.5 w-1/2 bg-slate-100" />
       </div>
@@ -42,9 +63,9 @@ export function CategoryCardSkeleton() {
 /** Same shape as a product card: square image, badges, title, description, footer. */
 export function ProductCardSkeleton() {
   return (
-    <div className="h-full rounded-2xl border border-slate-200/90 bg-white overflow-hidden">
+    <div className="h-full rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white overflow-hidden">
       <Skeleton className="w-full aspect-square rounded-none" />
-      <div className="p-5 space-y-3">
+      <div className="p-3 sm:p-5 space-y-3">
         <div className="flex gap-1.5">
           <Skeleton className="h-4 w-14 bg-blue-100/70" />
           <Skeleton className="h-4 w-12 bg-blue-100/70" />
@@ -63,7 +84,7 @@ export function ProductCardSkeleton() {
 
 export function CategoryGridSkeleton({ count = 10 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+    <div className={CATEGORY_GRID}>
       {Array.from({ length: count }).map((_, i) => <CategoryCardSkeleton key={i} />)}
     </div>
   );
@@ -71,7 +92,7 @@ export function CategoryGridSkeleton({ count = 10 }: { count?: number }) {
 
 export function ProductGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className={PRODUCT_GRID}>
       {Array.from({ length: count }).map((_, i) => <ProductCardSkeleton key={i} />)}
     </div>
   );

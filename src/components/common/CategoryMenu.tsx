@@ -7,6 +7,7 @@ import { ArrowRight, ChevronRight, Folder, Package } from "lucide-react";
 import type { CategoryNode } from "@/types/database.types";
 import { fetchMenuProducts, type MenuProduct } from "@/actions/catalog-menu";
 import { cn } from "@/lib/utils";
+import { ENQUIRY_PRODUCTS } from "@/lib/enquiry-products";
 
 /** Products per category, kept for the whole visit: each category is fetched at most once. */
 const productCache = new Map<string, Promise<{ products: MenuProduct[]; total: number }>>();
@@ -136,7 +137,7 @@ export function CategoryMenu({ categories, onNavigate }: { categories: CategoryN
     if (kids.length) columns.push({ level: i + 1, parent: node, items: kids });
   });
   const last = path[path.length - 1];
-  const showProducts = last && visible(last.children).length === 0;
+  const showProducts = last && visible(last.children).length === 0 && !ENQUIRY_PRODUCTS[last.slug];
 
   return (
     <div
@@ -163,14 +164,15 @@ export function CategoryMenu({ categories, onNavigate }: { categories: CategoryN
           {items.map((node) => {
             const active = path[level]?.id === node.id;
             const hasKids = visible(node.children).length > 0;
+            const isEnquiry = !!ENQUIRY_PRODUCTS[node.slug];
             return (
               <li key={node.id}>
                 <Link
                   href={`/products/${pathOf(level, node)}`}
                   prefetch={false}
                   data-skeleton={hasKids ? "categories" : "products"}
-                  aria-haspopup="menu"
-                  aria-expanded={active}
+                  aria-haspopup={isEnquiry ? undefined : "menu"}
+                  aria-expanded={isEnquiry ? undefined : active}
                   onMouseEnter={() => openAt(level, node)}
                   onMouseLeave={cancelPending}
                   onFocus={() => openAt(level, node, true)}
@@ -184,7 +186,7 @@ export function CategoryMenu({ categories, onNavigate }: { categories: CategoryN
                     <Folder className={cn("h-4 w-4 shrink-0", active ? "text-[#024AE5]" : "text-slate-400")} />
                     <span className="truncate" title={node.name}>{node.name}</span>
                   </span>
-                  <ChevronRight className={cn("h-4 w-4 shrink-0", active ? "text-[#024AE5]" : "text-slate-300")} />
+                  {!isEnquiry && <ChevronRight className={cn("h-4 w-4 shrink-0", active ? "text-[#024AE5]" : "text-slate-300")} />}
                 </Link>
               </li>
             );

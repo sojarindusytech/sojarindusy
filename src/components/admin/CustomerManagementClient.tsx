@@ -1282,9 +1282,9 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
       {/* ADD CUSTOMER MODAL (Compact 2-Step Wizard with Text Inputs & Offline Credit Fields) */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 my-8 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+          <div className="relative flex flex-col w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 max-h-[90vh] animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 pb-3.5 mb-4 pr-8">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80">
                   <UserPlus className="h-4 w-4 text-slate-600" />
@@ -1303,11 +1303,13 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                   setIsAddModalOpen(false);
                   resetAddForm();
                 }}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className="absolute right-3.5 top-4 rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
+
+            <div className="flex-1 min-h-0 overflow-y-auto -mr-2.5 pr-2.5">
 
             {/* Error & Success Messages */}
             {formError && (
@@ -1623,6 +1625,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
                 </div>
               )}
             </form>
+            </div>
           </div>
         </div>
       )}
@@ -1632,7 +1635,7 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
           <div className="relative flex flex-col w-full max-w-3xl h-[85vh] max-h-[calc(100vh-2rem)] rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 pb-4 mb-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 pb-4 mb-4 pr-8">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700 font-bold text-sm border border-slate-200/80">
                   {viewingCustomer.first_name?.[0]}
@@ -1650,13 +1653,13 @@ export function CustomerManagementClient({ initialCustomers }: CustomerManagemen
               <button
                 type="button"
                 onClick={() => setViewingCustomer(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className="absolute right-3.5 top-4 rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto pr-1">
+            <div className="flex-1 min-h-0 overflow-y-auto -mr-2.5 pr-2.5">
             {/* Approval & Type Status Row */}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-4">
               <div className="flex items-center gap-2">

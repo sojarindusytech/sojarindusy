@@ -30,8 +30,8 @@ export function CouponFormDialog({ open, onOpenChange, initial, options, hasUses
   const isEdit = !!initial?.id;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl bg-white p-0">
-        <DialogHeader className="px-6 pt-6 pb-3">
+      <DialogContent className="max-w-3xl bg-white">
+        <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-bold text-slate-900">
             <TicketPercent className="h-5 w-5 text-[#024AE5]" />
             {isEdit ? `Edit coupon ${initial?.code}` : "Create coupon"}
@@ -137,7 +137,7 @@ function CouponForm({
   const isPercent = form.discountType === "percent";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 px-6 pb-6">
+    <form onSubmit={handleSubmit} className="space-y-6">
       <div ref={topRef} />
       {formError && (
         <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
@@ -389,7 +389,7 @@ function CouponForm({
         />
       </Section>
 
-      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+      <div className="modal-actions flex justify-end gap-2 border-t border-slate-100 pt-4">
         <Button type="button" variant="outline" size="sm" onClick={onCancel} disabled={isPending}>
           Cancel
         </Button>
