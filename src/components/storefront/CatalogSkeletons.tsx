@@ -193,3 +193,27 @@ export function ProductDetailSkeleton() {
     </div>
   );
 }
+
+/** Same shape as EnquiryProductPage: header, square image, paragraphs, Enquiry Now button. */
+export function EnquiryPageSkeleton() {
+  return (
+    <div className="min-h-screen bg-white">
+      <CatalogHeaderSkeleton parts={3} lines={1} />
+      <div className={`${CATALOG_CONTAINER} py-6 sm:py-10 lg:py-12`}>
+        <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+          <Skeleton className="aspect-square w-full rounded-sm" />
+          <div className="space-y-4 sm:space-y-5">
+            {[0, 1, 2].map((p) => (
+              <div key={p} className="space-y-2">
+                <Skeleton className="h-4 w-full bg-slate-100" />
+                <Skeleton className="h-4 w-full bg-slate-100" />
+                <Skeleton className="h-4 w-2/3 bg-slate-100" />
+              </div>
+            ))}
+            <Skeleton className="h-11 w-40 rounded-sm bg-blue-100/70" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

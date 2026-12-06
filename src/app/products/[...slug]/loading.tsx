@@ -1,16 +1,19 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { CATALOG_BODY } from "@/components/storefront/CatalogHeader";
 import {
   CatalogHeaderSkeleton,
   CategoryGridSkeleton,
+  EnquiryPageSkeleton,
   LoadingAnnouncement,
   ProductDetailSkeleton,
   ProductGridSkeleton,
   SectionHeadingSkeleton,
 } from "@/components/storefront/CatalogSkeletons";
 import { useSkeletonHint } from "@/lib/skeleton-hint";
+import { usePathname } from "next/navigation";
+import { ENQUIRY_PRODUCTS } from "@/lib/enquiry-products";
 
 /**
  * /products/... while it loads. The address alone can't say whether it is a category with
@@ -20,12 +23,23 @@ import { useSkeletonHint } from "@/lib/skeleton-hint";
  */
 export default function CatalogPathLoading() {
   const hint = useSkeletonHint();
+  const pathname = usePathname() ?? "";
   // The placeholder is about one screen tall. If the old page was scrolled down, the browser keeps
   // that scroll, the page is now short, so the view lands on the footer. Next.js only scrolls up on
   // some link clicks, never on Back / Forward. Start the placeholder at the top.
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  // Back / Forward and typed addresses carry no hint; enquiry pages are known by their address.
+  if (hint === "enquiry" || ENQUIRY_PRODUCTS[pathname.replace(/\/+$/, "").split("/").pop()!]) {
+    return (
+      <>
+        <LoadingAnnouncement label="Loading…" />
+        <div aria-hidden="true"><EnquiryPageSkeleton /></div>
+      </>
+    );
+  }
 
   if (hint === "product") {
     return (

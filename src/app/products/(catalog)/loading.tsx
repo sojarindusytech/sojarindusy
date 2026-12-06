@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { CatalogHeaderSkeleton, CategoryGridSkeleton, LoadingAnnouncement, SectionHeadingSkeleton } from "@/components/storefront/CatalogSkeletons";
 import { CATALOG_BODY } from "@/components/storefront/CatalogHeader";
 
@@ -9,7 +9,7 @@ export default function ProductsLoading() {
   // The placeholder is about one screen tall. If the old page was scrolled down, the browser keeps
   // that scroll, the page is now short, so the view lands on the footer. Next.js only scrolls up on
   // some link clicks, never on Back / Forward. Start the placeholder at the top.
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, []);
   return (
