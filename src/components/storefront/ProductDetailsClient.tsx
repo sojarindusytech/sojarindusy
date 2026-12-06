@@ -749,7 +749,7 @@ export function ProductDetailsClient({
 
         {/* Tab Content: Overview */}
         {activeTab === "overview" && (
-          <div className="text-slate-700 leading-relaxed max-w-4xl min-h-[300px]">
+          <div className="text-slate-700 leading-relaxed max-w-4xl min-h-[300px] whitespace-pre-line">
             {product.description ||
               (!product.short_description?.trim().startsWith("{") &&
                 product.short_description) ||

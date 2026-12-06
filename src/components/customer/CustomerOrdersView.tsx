@@ -354,6 +354,9 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                     <span className="font-mono font-bold text-sm text-slate-900">
                       ₹{Number(ord.total_amount).toLocaleString("en-IN")}
                     </span>
+                    {ord.payment_mode === "online" && (
+                      <span className="text-[12px] font-semibold text-emerald-700">Paid online</span>
+                    )}
                   </div>
                 </div>
 

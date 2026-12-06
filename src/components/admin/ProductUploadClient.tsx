@@ -1,6 +1,7 @@
 "use client";
 import { pressable } from "@/lib/a11y";
 import { describeSkipped } from "@/lib/sku-dedupe";
+import { MAX_SLUG_LENGTH, toSlug } from "@/lib/slug";
 
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useRef, useTransition, useEffect } from "react";
@@ -106,6 +107,10 @@ export function ProductUploadClient({
 
   // STEP 1 STATE: Product Family & Media
   const [title, setTitle] = useState(initialProduct?.title || "");
+  // URL slug (/products/<slug>). New products follow the title until the slug is edited by hand.
+  const [slug, setSlug] = useState(initialProduct?.slug || "");
+  const [slugEdited, setSlugEdited] = useState(!!initialProduct);
+  const shownSlug = slugEdited ? slug : toSlug(title);
   // Brochure series number (lowest shows first in the shop). Kept as text so the field can be blank.
   const [seriesNo, setSeriesNo] = useState(
     initialProduct?.series_no !== null && initialProduct?.series_no !== undefined ? String(initialProduct.series_no) : ""
@@ -712,6 +717,7 @@ export function ProductUploadClient({
       if (mode === "edit" && initialProduct) {
         const res = await updateFullProduct(initialProduct.id, {
           title: title.trim(),
+          slug: shownSlug,
           seriesNo: seriesNo.trim(),
           shortDescription: Object.keys(shortDescMap).length > 0 ? JSON.stringify(shortDescMap) : "",
           description: fullDescription,
@@ -739,6 +745,7 @@ export function ProductUploadClient({
       } else {
         const res = await createFullProduct({
           title: title.trim(),
+          slug: shownSlug || undefined,
           seriesNo: seriesNo.trim(),
           shortDescription: Object.keys(shortDescMap).length > 0 ? JSON.stringify(shortDescMap) : "",
           description: fullDescription,
@@ -917,6 +924,34 @@ export function ProductUploadClient({
                         Shop order, like the brochure: lowest first. Blank = after numbered products.
                       </p>
                     </div>
+                  </div>
+
+                  {/* URL slug */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="product-slug" className="text-xs font-semibold text-slate-800">
+                      URL Slug
+                    </Label>
+                    <div className="flex h-9 items-center rounded-md border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-[#024AE5]/30">
+                      <span className="pl-3 pr-1 text-sm text-slate-400 select-none whitespace-nowrap">/products/</span>
+                      <input
+                        id="product-slug"
+                        value={shownSlug}
+                        onChange={(e) => {
+                          setSlugEdited(true);
+                          // Typing: spaces become hyphens, other symbols are dropped.
+                          setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9_-]/g, "").slice(0, MAX_SLUG_LENGTH));
+                        }}
+                        onBlur={() => setSlug((s) => toSlug(s))}
+                        placeholder="4-flute-solid-carbide-end-mill"
+                        aria-describedby="product-slug-help"
+                        className="h-full min-w-0 flex-1 bg-transparent pr-3 text-sm font-mono text-slate-800 outline-none placeholder:text-slate-400"
+                      />
+                    </div>
+                    <p id="product-slug-help" className="text-[11px] text-slate-500 leading-snug">
+                      {mode === "edit" && initialProduct?.slug && shownSlug !== initialProduct.slug
+                        ? `Changing it breaks old links to /products/${initialProduct.slug} (shared links, bookmarks, search results).`
+                        : "The product page address. Letters, numbers and hyphens."}
+                    </p>
                   </div>
 
                   {/* Overview Description (Shown in Overview tab on Product Page) */}

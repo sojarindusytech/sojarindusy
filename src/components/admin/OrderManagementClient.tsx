@@ -1,5 +1,6 @@
 "use client";
 import { useProgressRouter } from "@/lib/progress";
+import { OrderPaymentPanel } from "@/components/admin/OrderPaymentPanel";
 import { DateRangeFilter, useDateRangeFilter } from "@/components/common/DateRangeFilter";
 import { isWithinDateRange } from "@/lib/date-range";
 import { useUrlState } from "@/lib/use-url-state";
@@ -340,7 +341,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                           ₹{Number(ord.total_amount).toLocaleString("en-IN")}
                         </div>
                         <div className="text-[11px] text-slate-400">
-                          Incl. GST
+                          Incl. GST{ord.payment_mode === "online" && <span className="ml-1 font-semibold text-emerald-700">· Paid online</span>}
                         </div>
                       </TableCell>
 
@@ -623,6 +624,8 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                   </div>
                 </div>
               </div>
+
+              {viewOrder.payment_mode === "online" && <OrderPaymentPanel orderId={viewOrder.id} />}
 
               <div className="modal-actions flex justify-end pt-2 border-t border-slate-100">
                 <Button

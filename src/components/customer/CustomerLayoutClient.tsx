@@ -10,6 +10,7 @@ interface CustomerLayoutClientProps {
   userEmail?: string;
   companyName: string;
   children: React.ReactNode;
+  sidebarCollapsed?: boolean;
 }
 
 export function CustomerLayoutClient({
@@ -17,6 +18,7 @@ export function CustomerLayoutClient({
   userEmail,
   companyName,
   children,
+  sidebarCollapsed,
 }: CustomerLayoutClientProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
@@ -30,6 +32,7 @@ export function CustomerLayoutClient({
     <div className="flex min-h-screen bg-white">
       {/* Sidebar Navigation: Desktop persistent sidebar + Mobile slide-out drawer */}
       <CustomerSidebar
+        initialCollapsed={sidebarCollapsed}
         companyName={companyName}
         isMobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}

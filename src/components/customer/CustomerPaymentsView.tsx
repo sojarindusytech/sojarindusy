@@ -4,6 +4,7 @@ import { DocumentViewer } from "@/components/common/DocumentViewer";
 import { useMemo, useState } from "react";
 import { Download, Eye, Search, Wallet } from "lucide-react";
 import type { Payment } from "@/types/database.types";
+import type { RefundRow } from "@/actions/refund";
 import { PAYMENT_MODES, allocationLabel, modeLabel } from "@/lib/payments";
 
 import { Card } from "@/components/ui/card";
@@ -26,7 +27,7 @@ function appliedTo(p: Payment): string {
 }
 
 /** The signed-in customer's receipts, with the same PDF the admin issues. */
-export function CustomerPaymentsView({ payments }: { payments: Payment[] }) {
+export function CustomerPaymentsView({ payments, refunds = [] }: { payments: Payment[]; refunds?: RefundRow[] }) {
   const [viewing, setViewing] = useState<Payment | null>(null);
 
   const [search, setSearch] = useUrlState("q");
@@ -137,6 +138,41 @@ export function CustomerPaymentsView({ payments }: { payments: Payment[] }) {
           </Table>
         </div>
       </Card>
+
+      {refunds.length > 0 && (
+        <Card className="border border-slate-200 shadow-none rounded-xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-100">
+            <h2 className="text-sm font-bold text-slate-900">Refunds</h2>
+            <p className="text-[12px] text-slate-500">Money sent back to you. Online refunds reach your card or UPI in 5-7 working days.</p>
+          </div>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-slate-50">
+                <TableRow className="text-xs">
+                  <TableHead className="font-bold text-slate-700 pl-4">Refund No.</TableHead>
+                  <TableHead className="font-bold text-slate-700">Date</TableHead>
+                  <TableHead className="font-bold text-slate-700">Reason</TableHead>
+                  <TableHead className="font-bold text-slate-700">Status</TableHead>
+                  <TableHead className="font-bold text-slate-700 text-right pr-4">Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {refunds.map((r) => (
+                  <TableRow key={r.id} className="text-xs whitespace-nowrap">
+                    <TableCell className="font-mono font-bold text-slate-800 pl-4">{r.refund_number}</TableCell>
+                    <TableCell className="text-slate-500">{fmtDate(r.refund_date)}</TableCell>
+                    <TableCell className="text-slate-600 max-w-[260px] truncate" title={r.reason}>{r.reason}</TableCell>
+                    <TableCell className={r.status === "processed" ? "text-emerald-700 font-semibold" : "text-amber-700 font-semibold"}>
+                      {r.status === "processed" ? "Refunded" : "In progress"}
+                    </TableCell>
+                    <TableCell className="font-mono font-bold text-slate-900 text-right pr-4">{inr(Number(r.amount))}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </Card>
+      )}
 
       <DocumentViewer doc={viewing ? { key: viewing.id, title: viewing.receipt_number, subtitle: fmtDate(viewing.payment_date), src: `/api/payments/${viewing.id}/pdf` } : null} onClose={() => setViewing(null)} />
     </div>

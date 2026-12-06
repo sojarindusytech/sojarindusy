@@ -232,6 +232,8 @@ export interface Order {
   user_id: string;
   order_number: string;
   status: OrderStatus;
+  /** credit = pay later on terms (default); online = paid through Razorpay at checkout. */
+  payment_mode?: "credit" | "online";
   subtotal?: number;
   gst_amount?: number;
   total_amount: number;

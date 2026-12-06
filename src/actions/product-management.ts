@@ -11,6 +11,29 @@ import { ProductImage, ProductDocument } from "@/types/database.types";
 import { recordStockMovement } from "@/lib/server/inventory";
 import { checkAndGeneratePurchaseOrder } from "@/lib/server/purchase-orders";
 import { normalizeHsn } from "@/lib/invoice";
+import { MAX_SLUG_LENGTH, toSlug } from "@/lib/slug";
+import { updateTag } from "next/cache";
+
+/**
+ * A product's URL slug (/products/<slug>): cleaned, not empty, and not taken by another product
+ * or by a category (the shop resolves the last URL segment as a product first, so a clash would
+ * hide that category).
+ */
+async function checkProductSlug(
+  supabase: ReturnType<typeof createAdminClient>,
+  raw: string,
+  productId: string | null
+): Promise<{ slug: string } | { error: string }> {
+  const slug = toSlug(raw).slice(0, MAX_SLUG_LENGTH).replace(/-+$/, "");
+  if (!slug) return { error: "Enter a URL slug (letters, numbers and hyphens)." };
+  const [{ data: product }, { data: category }] = await Promise.all([
+    (supabase.from("products") as any).select("id").eq("slug", slug).neq("id", productId ?? "00000000-0000-0000-0000-000000000000").maybeSingle(),
+    (supabase.from("categories") as any).select("id").eq("slug", slug).maybeSingle(),
+  ]);
+  if (product) return { error: `Another product already uses the slug "${slug}".` };
+  if (category) return { error: `"${slug}" is a category's slug. Choose a different one.` };
+  return { slug };
+}
 
 /** Rejects out-of-range GST % or malformed HSN before anything is written. */
 function validateTaxFields(f: { gst_rate?: number | null; hsn_code?: string | null }): string | null {
@@ -40,6 +63,8 @@ function cleanHsn(v: string | null | undefined): string | null {
 
 export interface UpdateFullProductPayload {
   title: string;
+  /** New URL slug. undefined leaves it unchanged. Old links to the previous slug stop working. */
+  slug?: string;
   /** Brochure series number: lowest shows first. Blank clears it; undefined leaves it unchanged. */
   seriesNo?: number | string | null;
   shortDescription?: string;
@@ -83,10 +108,18 @@ export async function updateFullProduct(
     seriesValue = series.value;
   }
 
+  let slugValue: string | undefined;
+  if (payload.slug !== undefined) {
+    const checked = await checkProductSlug(supabase, payload.slug, productId);
+    if ("error" in checked) return { error: checked.error };
+    slugValue = checked.slug;
+  }
+
   try {
     // 1. Update Core Product Metadata, Images, Documents, Overview Description
     const core = {
       title: payload.title.trim(),
+      ...(slugValue !== undefined ? { slug: slugValue } : {}),
       short_description: payload.shortDescription || null,
       description: payload.description || null,
       images: payload.images || [],
@@ -194,7 +227,8 @@ export async function updateFullProduct(
     }
 
     revalidatePath("/admin/products");
-    revalidatePath("/products");
+    revalidatePath("/products", "layout"); // every product URL, including the old slug
+    if (slugValue !== undefined) updateTag("catalog-menu"); // header menu links use the slug
     await recordAudit({ action: "product.update", entity: "product", entityId: productId, summary: `Edited product ${payload.title ?? ""}`.trim(), metadata: skipped.length ? { skipped_skus: skipped.slice(0, 50) } : null });
     return { success: true, skipped };
   } catch (err: any) {

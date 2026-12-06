@@ -2,6 +2,8 @@ import { AdminLayoutClient } from "@/components/admin/AdminLayoutClient";
 import { getCurrentUserProfile } from "@/actions/auth";
 import { isAdminRole } from "@/lib/auth-guard";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { SIDEBAR_COOKIE } from "@/lib/sidebar-state";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +27,11 @@ export default async function AdminLayout({
   const fullName = profile ? `${profile.first_name} ${profile.last_name}` : "Admin User";
 
   return (
-    <AdminLayoutClient userName={fullName} userEmail={user.email}>
+    <AdminLayoutClient
+      userName={fullName}
+      userEmail={user.email}
+      sidebarCollapsed={(await cookies()).get(SIDEBAR_COOKIE.admin)?.value === "1"}
+    >
       {children}
     </AdminLayoutClient>
   );

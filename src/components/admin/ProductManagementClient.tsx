@@ -44,6 +44,7 @@ import {
   CheckCircle2,
   Trash2,
   Edit2,
+  ExternalLink,
   ShoppingCart,
   Minus,
   Download,
@@ -486,7 +487,20 @@ export function ProductManagementClient({
                             #{product.series_no}
                           </span>
                         )}
-                        <span className={cn(archived && "text-slate-400")}><Highlight text={product.title} query={searchQuery} /></span>
+                        {archived ? (
+                          <span className="text-slate-400"><Highlight text={product.title} query={searchQuery} /></span>
+                        ) : (
+                          <a
+                            href={`/products/${product.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            title="Open the product page"
+                            className="hover:text-[#024AE5] hover:underline underline-offset-2"
+                          >
+                            <Highlight text={product.title} query={searchQuery} />
+                          </a>
+                        )}
                         {archived && (
                           <Badge variant="outline" className="ml-2 text-[11px] text-amber-700 bg-amber-50 border-amber-200 font-semibold shadow-none">
                             Archived
@@ -521,6 +535,7 @@ export function ProductManagementClient({
                             <IconAction label="Restore product" tone="primary" loading={restoringId === product.id} disabled={!!restoringId} onClick={() => handleRestore(product.id)}><RotateCcw /></IconAction>
                           ) : (
                             <>
+                              <IconAction label="View on site" href={`/products/${product.slug}`} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}><ExternalLink /></IconAction>
                               <IconAction label="Import SKUs" onClick={(e) => { e.stopPropagation(); setAppendingSkuProductId({ id: product.id, attributes: activeAttributes }); }}><FileSpreadsheet /></IconAction>
                               <IconAction label="Edit product" tone="primary" onClick={(e) => { e.stopPropagation(); setEditingProduct(product); }}><Edit2 /></IconAction>
                               <IconAction label="Delete or archive product" tone="danger" onClick={() => setConfirmDelete({ kind: "product", id: product.id, name: product.title })}><Trash2 /></IconAction>

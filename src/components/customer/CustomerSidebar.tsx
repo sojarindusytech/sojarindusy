@@ -20,7 +20,9 @@ import {
   LogOut,
   BookOpenText,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { SIDEBAR_COOKIE, saveSidebarCollapsed } from "@/lib/sidebar-state";
+import { useIsClient } from "@/lib/use-is-client";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 
@@ -28,29 +30,24 @@ interface CustomerSidebarProps {
   companyName?: string;
   isMobileOpen?: boolean;
   onMobileClose?: () => void;
+  /** Saved desktop state, read from the cookie by the server layout. */
+  initialCollapsed?: boolean;
 }
 
 export function CustomerSidebar({
   companyName = "Enterprise Portal",
   isMobileOpen,
   onMobileClose,
+  initialCollapsed = false,
 }: CustomerSidebarProps) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const saved = localStorage.getItem("customer_sidebar_collapsed");
-    if (saved !== null) {
-      setCollapsed(saved === "true");
-    }
-  }, []);
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
+  const mounted = useIsClient();
 
   const toggleSidebar = () => {
     const next = !collapsed;
     setCollapsed(next);
-    localStorage.setItem("customer_sidebar_collapsed", String(next));
+    saveSidebarCollapsed(SIDEBAR_COOKIE.customer, next);
   };
 
   const navItems = [
@@ -124,26 +121,26 @@ export function CustomerSidebar({
       {/* Desktop Sidebar (lg screens and up) */}
       <aside
         className={cn(
-          "relative hidden lg:flex flex-col border-r border-slate-200 bg-white transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] z-30 shrink-0 select-none",
+          "sticky top-0 h-screen hidden lg:flex flex-col border-r border-slate-200 bg-white transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] z-30 shrink-0 select-none",
           collapsed ? "w-16" : "w-64"
         )}
       >
       {/* Sidebar Top Brand Header */}
-      <div className="flex h-16 items-center justify-between px-4 border-b border-slate-100">
-        <Link href="/" className="flex items-center overflow-hidden py-1" title="Sojar Solutions Home">
+      <div className={cn("flex h-16 shrink-0 items-center border-b border-slate-100", collapsed ? "justify-center" : "px-4")}>
+        <Link href="/" className={cn("flex items-center overflow-hidden py-1 transition-[width] duration-300", collapsed ? "w-[30px]" : "w-[190px]")} title="Sojar Solutions Home">
           <Image
             src="/assets/sojar-logo.svg"
             alt="Sojar Solutions"
             width={180}
             height={48}
-            className={cn("h-8 w-auto object-contain transition-all duration-300", collapsed ? "h-7 w-7 object-left" : "max-w-[190px]")}
+            className="h-8 w-auto max-w-none object-contain object-left"
             priority
           />
         </Link>
       </div>
 
       {/* Scrollable Nav List */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1.5">
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = item.matchExact
@@ -194,10 +191,11 @@ export function CustomerSidebar({
       </div>
 
       {/* Collapse Toggle Footer (Admin Dashboard Layout Standard) */}
-      <div className="border-t border-slate-100 p-3">
+      <div className="shrink-0 border-t border-slate-100 p-3">
         <button
           type="button"
           onClick={toggleSidebar}
+          aria-expanded={!collapsed}
           className={cn(
             "group flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all duration-200 cursor-pointer",
             collapsed && "justify-center px-0"

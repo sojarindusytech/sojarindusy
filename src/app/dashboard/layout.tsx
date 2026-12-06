@@ -1,5 +1,7 @@
 import { getCurrentUserProfile } from "@/actions/auth";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { SIDEBAR_COOKIE } from "@/lib/sidebar-state";
 import { CustomerLayoutClient } from "@/components/customer/CustomerLayoutClient";
 import { accountHome } from "@/lib/account-home";
 
@@ -27,6 +29,7 @@ export default async function CustomerDashboardLayout({
       userName={fullName}
       userEmail={user.email}
       companyName={profile?.company_name || "Enterprise Partner"}
+      sidebarCollapsed={(await cookies()).get(SIDEBAR_COOKIE.customer)?.value === "1"}
     >
       {children}
     </CustomerLayoutClient>
