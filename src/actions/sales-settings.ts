@@ -60,6 +60,17 @@ export async function updateSalesSettings(
       return { success: false, error: "The credit note counter changed. Reload Sales Settings before editing it." };
     }
     const { credit_note_next_number, ...allValues } = parsed.data;
+    // Before its migration the column doesn't exist: leave it out, but never drop an entered amount silently.
+    if (!("min_order_value" in current)) {
+      if (allValues.min_order_value) {
+        return {
+          success: false,
+          error: "Please fix the highlighted fields.",
+          fieldErrors: { min_order_value: "Run the 20261207_min_order_value.sql migration first." },
+        };
+      }
+      delete allValues.min_order_value;
+    }
     // Before the ledger migration (20261024) these columns don't exist yet: leave them out.
     const ledgerReady = "journal_prefix" in current;
     const values = ledgerReady

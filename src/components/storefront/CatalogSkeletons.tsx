@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { CATALOG_CONTAINER, CATALOG_HEADER_PAD, CATEGORY_GRID, PRODUCT_GRID } from "@/components/storefront/CatalogHeader";
+import { CATALOG_CONTAINER, CATALOG_HEADER_PAD, CATALOG_HEADER_ROW, CATEGORY_GRID, PRODUCT_GRID } from "@/components/storefront/CatalogHeader";
 
 /** Placeholders shaped like the real catalogue cards, shown while a catalogue page loads. */
 
@@ -15,67 +15,68 @@ export function BreadcrumbSkeleton({ parts = 3, className = "mb-6" }: { parts?: 
 }
 
 /** Section title row above category and product grids (CatalogSectionHeading). */
-export function SectionHeadingSkeleton({ badge = true }: { badge?: boolean }) {
+export function SectionHeadingSkeleton() {
   return (
-    <div className="flex h-9 items-center justify-between gap-3 border-b border-slate-200 pb-3 sm:h-10">
-      <div className="flex items-center gap-2">
-        <Skeleton className="h-4 w-4 rounded sm:h-5 sm:w-5" />
-        <Skeleton className="h-5 w-40 sm:w-56" />
-      </div>
-      {badge && <Skeleton className="h-5 w-24 rounded-full bg-blue-100/70" />}
+    <div className="flex h-7 items-center justify-between gap-3">
+      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-4 w-14 bg-slate-100" />
     </div>
   );
 }
 
-/** Header of a catalogue page (CatalogHeader): breadcrumb, optional eyebrow, title, intro. */
-export function CatalogHeaderSkeleton({ parts = 3, eyebrow = false, lines = 2 }: { parts?: number; eyebrow?: boolean; lines?: number }) {
+/** Header of a catalogue page (CatalogHeader): breadcrumb, title, intro and, when it has one, the search box. */
+export function CatalogHeaderSkeleton({ parts = 3, lines = 1, search = false }: { parts?: number; lines?: number; search?: boolean }) {
   return (
     <div className="border-b border-slate-200 bg-white">
       <div className={`${CATALOG_CONTAINER} ${CATALOG_HEADER_PAD}`}>
-        <BreadcrumbSkeleton parts={parts} className="mb-4 sm:mb-6" />
-        <div className="max-w-2xl">
-          {eyebrow && <Skeleton className="mb-3 h-[22px] w-48 rounded-full bg-blue-100/70" />}
-          <Skeleton className="h-8 w-3/4 sm:h-9 lg:h-10" />
-          <div className="mt-2 space-y-2 sm:mt-3">
-            {Array.from({ length: lines }).map((_, i) => (
-              <Skeleton key={i} className={`h-4 bg-slate-100 ${i === lines - 1 ? "w-2/3" : "w-full"}`} />
-            ))}
+        <BreadcrumbSkeleton parts={parts} className="mb-3 sm:mb-4 sm:h-5" />
+        <div className={CATALOG_HEADER_ROW}>
+          <div className="w-full max-w-2xl">
+            <Skeleton className="h-8 w-1/2 sm:h-9" />
+            <div className="mt-2 space-y-2">
+              {Array.from({ length: lines }).map((_, i) => (
+                <Skeleton key={i} className={`h-4 bg-slate-100 sm:h-5 ${i === lines - 1 ? "w-3/4" : "w-full"}`} />
+              ))}
+            </div>
           </div>
+          {search && <Skeleton className="h-11 w-full rounded-lg bg-slate-100 lg:w-96 lg:shrink-0" />}
         </div>
       </div>
     </div>
   );
 }
 
-/** Same shape as a category card: square image, centred name and one line of text. */
+/** Same shape as a category card: square image, name and, from tablets up, a line of text. */
 export function CategoryCardSkeleton() {
   return (
-    <div className="h-full rounded-xl border border-slate-200 bg-white overflow-hidden">
-      <Skeleton className="w-full aspect-square rounded-none" />
-      <div className="p-3 sm:p-3.5 flex flex-col items-center gap-2">
-        <Skeleton className="h-3 w-2/3" />
-        <Skeleton className="h-2.5 w-1/2 bg-slate-100" />
+    <div className="h-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <Skeleton className="aspect-square w-full rounded-none" />
+      <div className="space-y-2 p-3 sm:p-4">
+        <Skeleton className="h-4 w-2/3 sm:h-5" />
+        <Skeleton className="hidden h-3 w-full bg-slate-100 sm:block" />
       </div>
     </div>
   );
 }
 
-/** Same shape as a product card: square image, badges, title, description, footer. */
+/** Same shape as a product card: square image, title, description, series chips, footer. */
 export function ProductCardSkeleton() {
   return (
-    <div className="h-full rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white overflow-hidden">
-      <Skeleton className="w-full aspect-square rounded-none" />
-      <div className="p-3 sm:p-5 space-y-3">
-        <div className="flex gap-1.5">
-          <Skeleton className="h-4 w-14 bg-blue-100/70" />
-          <Skeleton className="h-4 w-12 bg-blue-100/70" />
+    <div className="h-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <Skeleton className="aspect-square w-full rounded-none" />
+      <div className="p-3 sm:p-4">
+        <Skeleton className="h-4 w-3/4 sm:h-5" />
+        <div className="mt-2 hidden space-y-1.5 sm:block">
+          <Skeleton className="h-3 w-full bg-slate-100" />
+          <Skeleton className="h-3 w-5/6 bg-slate-100" />
         </div>
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-full bg-slate-100" />
-        <Skeleton className="h-3 w-5/6 bg-slate-100" />
-        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="h-3 w-20" />
+        <div className="mb-3 mt-2 flex gap-1">
+          <Skeleton className="h-5 w-12 bg-slate-100" />
+          <Skeleton className="h-5 w-12 bg-slate-100" />
+        </div>
+        <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+          <Skeleton className="h-4 w-12 bg-slate-100" />
+          <Skeleton className="h-4 w-14 bg-blue-100/70" />
         </div>
       </div>
     </div>

@@ -20,6 +20,7 @@ import {
   HelpCircle,
   PhoneCall,
   LayoutDashboard,
+  Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CategoryNode } from "@/types/database.types";
@@ -28,6 +29,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { NotificationBell } from "@/components/common/NotificationBell";
 import { HeaderSearch } from "@/components/common/HeaderSearch";
+import { CatalogSearch } from "@/components/storefront/CatalogSearch";
 import { CategoryMenu } from "@/components/common/CategoryMenu";
 
 interface NavbarProps {
@@ -65,6 +67,8 @@ export function Navbar({
     productsCloseTimer.current = window.setTimeout(() => setProductsOpen(false), 180);
   };
   const [mounted, setMounted] = useState(false);
+  // Below xl there is no room beside the links: a button opens the search in its own row.
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const effectiveCompanyName =
     companyName || user?.user_metadata?.company_name || "Enterprise Partner";
@@ -82,6 +86,7 @@ export function Navbar({
   // Automatically close mobile menu on route change
   useEffect(() => {
     setIsMobileMenuOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
 
   // Lock body scroll when mobile drawer is active
@@ -220,8 +225,21 @@ export function Navbar({
           </nav>
           )}
 
-          {/* Action Buttons: Notifications, Profile, Cart & Mobile Hamburger */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {!portalSearch && <CatalogSearch className="mx-4 hidden max-w-xs flex-1 font-sans xl:block" />}
+
+          {/* Action Buttons: Search, Notifications, Profile, Cart & Mobile Hamburger */}
+          <div className="flex items-center gap-0.5 sm:gap-2.5">
+            {!portalSearch && (
+              <button
+                type="button"
+                onClick={() => setSearchOpen((o) => !o)}
+                aria-label={searchOpen ? "Close search" : "Search products"}
+                aria-expanded={searchOpen}
+                className="flex cursor-pointer items-center justify-center rounded-full p-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#024AE5] xl:hidden"
+              >
+                {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+              </button>
+            )}
             {user && (
               <NotificationBell align="right" />
             )}
@@ -358,6 +376,11 @@ export function Navbar({
             </button>
           </div>
         </div>
+        {searchOpen && !portalSearch && (
+          <div className="border-t border-slate-100 px-4 py-2.5 font-sans sm:px-6 xl:hidden">
+            <CatalogSearch autoFocus className="mx-auto max-w-2xl" onNavigate={() => setSearchOpen(false)} />
+          </div>
+        )}
         {portalSearch && (
           <div className="md:hidden px-4 pb-2.5">
             <HeaderSearch placeholder="Search PO #, SKU or product…" />

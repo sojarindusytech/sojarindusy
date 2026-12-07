@@ -56,6 +56,7 @@ function toForm(s: SalesSettings): Form {
     invoice_reduces_stock: s.invoice_reduces_stock !== false,
     credit_note_restores_stock: s.credit_note_restores_stock !== false,
     default_gst_rate: String(s.default_gst_rate),
+    min_order_value: String(s.min_order_value ?? 0),
     invoice_next_number: String(s.invoice_next_number),
     invoice_pad: String(s.invoice_pad),
     po_next_number: String(s.po_next_number ?? 1),
@@ -274,6 +275,18 @@ export function SalesSettingsClient({
               </SelectContent>
             </Select>
             {errors.default_gst_rate && <p className="text-[12px] text-red-600">{errors.default_gst_rate}</p>}
+          </div>
+        </div>
+      </Card>
+
+      <Card className="p-5 space-y-4 shadow-none border-slate-200 rounded-xl">
+        <h2 className="text-sm font-bold text-slate-900">Online Orders</h2>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div className="space-y-1">
+            {field("min_order_value", "Minimum order value (₹)", { type: "number", min: 0, step: "0.01" })}
+            <p className="text-[12px] text-slate-500">
+              Customers can&apos;t place an order below this total. GST is included; coupon discounts are ignored. Set 0 for no minimum.
+            </p>
           </div>
         </div>
       </Card>

@@ -1,6 +1,7 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { placeCustomerOrder, type PlaceOrderInput } from "@/lib/server/checkout/place-order";
+import { checkoutRequestError, placeCustomerOrder, type PlaceOrderInput } from "@/lib/server/checkout/place-order";
 import { previewCheckout, sanitizePreviewItems, MAX_CHECKOUT_LINES } from "@/lib/server/checkout/preview";
 import { orderErrorMessage } from "@/lib/server/checkout/messages";
 import type { PriceChange } from "@/lib/server/checkout/cart";
@@ -26,7 +27,10 @@ import {
  *   confirm  (browser callback or webhook, whichever comes first; both are safe)
  *            checks the payment with Razorpay, stores the receipt, then places the order with
  *            the checkout attempt id, so a repeat returns the same order. If the order can't be
- *            placed any more (price, stock or coupon changed meanwhile) the money goes straight back.
+ *            placed any more (price, GST or coupon changed meanwhile) the money goes straight back.
+ *
+ * One intent = one cart = one Razorpay order, never rewritten: money paid for a cart can only become
+ * an order for that cart. A payment becomes an order or a refund, never both (20261208_checkout_guards).
  */
 
 type Db = ReturnType<typeof createAdminClient>;
@@ -47,7 +51,9 @@ export interface PaymentIntentRow {
 }
 
 /** Whether the customer pays online, and whether they may still choose to pay later on credit terms. */
-export async function paymentOptionsFor(userId: string): Promise<{ online: boolean; mustPayOnline: boolean; hasCredit: boolean }> {
+export async function paymentOptionsFor(
+  userId: string
+): Promise<{ online: boolean; mustPayOnline: boolean; hasCredit: boolean; enforceCreditLimit: boolean }> {
   const online = razorpayEnabled();
   const { data } = await (createAdminClient().from("profiles") as any)
     .select("credit_limit, role")
@@ -55,8 +61,10 @@ export async function paymentOptionsFor(userId: string): Promise<{ online: boole
     .maybeSingle();
   const row = data as { credit_limit: number | null; role: string } | null;
   // Staff placing a test order are never forced through the gateway.
-  const hasCredit = Number(row?.credit_limit ?? 0) > 0 || row?.role === "admin" || row?.role === "platform_owner";
-  return { online, mustPayOnline: online && !hasCredit, hasCredit };
+  const isStaff = row?.role === "admin" || row?.role === "platform_owner";
+  const hasCredit = Number(row?.credit_limit ?? 0) > 0 || isStaff;
+  // While online payment is off every order is a pay-later purchase order, with no limit to fall back from.
+  return { online, mustPayOnline: online && !hasCredit, hasCredit, enforceCreditLimit: online && !isStaff };
 }
 
 export interface StartPaymentInput {
@@ -79,16 +87,46 @@ export type StartPaymentOutcome =
     }
   | { ok: false; code: string; message: string; priceChanges?: PriceChange[] };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export async function startOnlinePayment(user: { id: string; email: string }, input: StartPaymentInput): Promise<StartPaymentOutcome> {
   if (!razorpayEnabled()) return { ok: false, code: "ONLINE_PAYMENT_OFF", message: "Online payment is not available right now." };
-  if (!UUID.test(input.idempotencyKey ?? "")) return { ok: false, code: "INVALID_REQUEST", message: orderErrorMessage("INVALID_REQUEST") };
-  const address = (input.shippingAddress ?? "").trim();
-  if (address.length < 5) return { ok: false, code: "INVALID_REQUEST", message: "Please enter a valid delivery address." };
+  const checkout: PaymentIntentRow["checkout"] = {
+    items: (Array.isArray(input.items) ? input.items : []).map((i) => ({
+      variantId: i?.variantId,
+      quantity: i?.quantity,
+      unitPrice: i?.unitPrice,
+      specifications: i?.specifications,
+    })),
+    shippingAddress: String(input.shippingAddress ?? "").trim(),
+    notes: input.notes?.trim() || null,
+    couponCode: input.couponCode?.trim() || null,
+    email: user.email,
+  };
+  // The exact rules the order will be checked with after payment.
+  const invalid = checkoutRequestError({ ...checkout, idempotencyKey: input.idempotencyKey });
+  if (invalid) return { ok: false, code: "INVALID_REQUEST", message: invalid };
 
-  const items = sanitizePreviewItems(input.items);
-  if (items.length === 0) return { ok: false, code: "INVALID_REQUEST", message: "Your cart is empty." };
+  const db = createAdminClient();
+  const newAttempt = { ok: false, code: "NEW_ATTEMPT_NEEDED", message: "Your order changed. Please try again." } as const;
+  const { data: found } = await intents(db).select("*").eq("idempotency_key", input.idempotencyKey).maybeSingle();
+  let intent = found as PaymentIntentRow | null;
+  if (intent && intent.user_id !== user.id) return { ok: false, code: "INVALID_REQUEST", message: orderErrorMessage("INVALID_REQUEST") };
+  if (intent?.status === "refunded") return newAttempt;
+
+  // Already paid or placed: checked before the cart, whose coupon may now be used up by this very order.
+  if (intent?.order_id) {
+    const { data: order } = await (db.from("orders") as any).select("order_number").eq("id", intent.order_id).single();
+    return { ok: true, orderNumber: order?.order_number, intentId: intent.id, rzpOrderId: intent.rzp_order_id ?? "", amountPaise: 0, keyId: "" };
+  }
+  if (intent?.payment_id) {
+    // Money is in but the order isn't yet (the callback was lost): finish it now.
+    const done = await confirmOnlinePayment({ rzpOrderId: intent.rzp_order_id ?? "", rzpPaymentId: intent.rzp_payment_id ?? "", trusted: true });
+    if (!done.ok) return { ok: false, code: done.code, message: done.message };
+    return { ok: true, orderNumber: done.orderNumber, intentId: intent.id, rzpOrderId: intent.rzp_order_id ?? "", amountPaise: 0, keyId: "" };
+  }
+
+  const items = sanitizePreviewItems(checkout.items);
+  // A line the pricing would skip must not be in the order either.
+  if (items.length !== checkout.items.length) return { ok: false, code: "INVALID_REQUEST", message: orderErrorMessage("INVALID_REQUEST") };
   if (items.length > MAX_CHECKOUT_LINES) return { ok: false, code: "INVALID_REQUEST", message: "Your cart has too many lines." };
 
   // Same checks place_order makes, before any money is taken.
@@ -102,47 +140,24 @@ export async function startOnlinePayment(user: { id: string; email: string }, in
   if (preview.belowMinimum.length > 0) {
     return { ok: false, code: "BELOW_MIN_ORDER_QUANTITY", message: orderErrorMessage("BELOW_MIN_ORDER_QUANTITY", preview.belowMinimum[0]) };
   }
+  if (preview.orderValue < preview.minOrderValue) {
+    return { ok: false, code: "BELOW_MIN_ORDER_VALUE", message: orderErrorMessage("BELOW_MIN_ORDER_VALUE", { min: preview.minOrderValue }) };
+  }
   if (preview.couponError) return { ok: false, code: preview.couponError.code, message: preview.couponError.message };
 
   const amount = preview.totals.total;
   if (!(amount > 0)) return { ok: false, code: "INVALID_REQUEST", message: "Nothing to pay for this order." };
 
-  const checkout: PaymentIntentRow["checkout"] = {
-    items: input.items.map((i) => ({ variantId: i.variantId, quantity: i.quantity, unitPrice: i.unitPrice, specifications: i.specifications })),
-    shippingAddress: address,
-    notes: input.notes?.trim() || null,
-    couponCode: input.couponCode?.trim() || null,
-    email: user.email,
-  };
-
-  const db = createAdminClient();
-  const { data: found } = await intents(db).select("*").eq("idempotency_key", input.idempotencyKey).maybeSingle();
-  let intent = found as PaymentIntentRow | null;
-  if (intent && intent.user_id !== user.id) return { ok: false, code: "INVALID_REQUEST", message: orderErrorMessage("INVALID_REQUEST") };
-
-  if (intent?.order_id) {
-    const { data: order } = await (db.from("orders") as any).select("order_number").eq("id", intent.order_id).single();
-    return { ok: true, orderNumber: order?.order_number, intentId: intent.id, rzpOrderId: intent.rzp_order_id ?? "", amountPaise: 0, keyId: "" };
+  // Same attempt with another cart or amount: the earlier Razorpay order may still be paid, so its cart
+  // is kept and the browser starts a new attempt. (Round trip: jsonb drops undefined and reorders keys.)
+  if (intent && (Number(intent.amount) !== amount || !isDeepStrictEqual(intent.checkout, JSON.parse(JSON.stringify(checkout))))) {
+    return newAttempt;
   }
-  if (intent && (intent.status === "paid" || intent.payment_id)) {
-    // Money is in but the order isn't yet (the callback was lost): finish it now.
-    const done = await confirmOnlinePayment({ rzpOrderId: intent.rzp_order_id ?? "", rzpPaymentId: intent.rzp_payment_id ?? "", trusted: true });
-    if (!done.ok) return { ok: false, code: done.code, message: done.message };
-    return { ok: true, orderNumber: done.orderNumber, intentId: intent.id, rzpOrderId: intent.rzp_order_id ?? "", amountPaise: 0, keyId: "" };
-  }
-
-  // Same cart and amount as last time: reuse the Razorpay order (retry after closing the popup).
-  if (intent?.rzp_order_id && Number(intent.amount) === amount && JSON.stringify(intent.checkout) === JSON.stringify(checkout)) {
+  if (intent?.rzp_order_id) {
     return { ok: true, intentId: intent.id, rzpOrderId: intent.rzp_order_id, amountPaise: toPaise(amount), keyId: razorpayKeyId() };
   }
 
-  if (intent) {
-    const { error } = await intents(db)
-      .update({ checkout, amount, status: "created", error: null, rzp_order_id: null, updated_at: new Date().toISOString() })
-      .eq("id", intent.id)
-      .is("payment_id", null);
-    if (error) throw error;
-  } else {
+  if (!intent) {
     const { data: created, error } = await intents(db)
       .insert({ user_id: user.id, idempotency_key: input.idempotencyKey, checkout, amount })
       .select("*")
@@ -152,8 +167,13 @@ export async function startOnlinePayment(user: { id: string; email: string }, in
   }
 
   const rzpOrder = await createRzpOrder(amount, intent.id, { intent_id: intent.id, user_id: user.id });
-  const { error: linkErr } = await intents(db).update({ rzp_order_id: rzpOrder.id, updated_at: new Date().toISOString() }).eq("id", intent.id);
+  const { data: linked, error: linkErr } = await intents(db)
+    .update({ rzp_order_id: rzpOrder.id, updated_at: new Date().toISOString() })
+    .eq("id", intent.id)
+    .is("rzp_order_id", null)
+    .select("id");
   if (linkErr) throw linkErr;
+  if (!linked?.length) throw new Error("Another request already opened this payment."); // double click: the other one is shown
 
   return { ok: true, intentId: intent.id, rzpOrderId: rzpOrder.id, amountPaise: rzpOrder.amount, keyId: razorpayKeyId() };
 }
@@ -192,6 +212,8 @@ export async function confirmOnlinePayment(params: {
     return { ok: true, orderId: intent.order_id, orderNumber: order?.order_number ?? "" };
   }
   if (intent.status === "refunded") {
+    // Normally done already; sends it if the server stopped between deciding to refund and refunding.
+    if (intent.payment_id) await refundUnplaced(intent, intent.payment_id, rzpPaymentId, "Order could not be placed.");
     return { ok: false, code: "REFUNDED", message: intent.error ?? "This payment was refunded.", refunded: true };
   }
 
@@ -222,7 +244,7 @@ export async function confirmOnlinePayment(params: {
     notes: checkout.notes,
     couponCode: checkout.couponCode,
     idempotencyKey: intent.idempotency_key,
-  });
+  }, { paidAmount: fromPaise(payment.amount) });
 
   if (placed.ok) {
     await (db.from("orders") as any).update({ payment_mode: "online" }).eq("id", placed.orderId);
@@ -230,30 +252,61 @@ export async function confirmOnlinePayment(params: {
     return { ok: true, orderId: placed.orderId, orderNumber: placed.orderNumber };
   }
 
-  // Paid, but the order can't be placed any more: send the money straight back.
-  const amount = fromPaise(payment.amount);
+  // Paid, but the order can't be placed. The webhook and the browser both get here, and the other one may
+  // have just placed it (which can be why this one was refused, e.g. a one-use coupon): an existing order wins.
+  // Otherwise the payment is claimed for refund; from then on the database refuses an order for it.
+  const { data: orderRow } = await (db.from("orders") as any)
+    .select("id, order_number, total_amount")
+    .eq("idempotency_key", intent.idempotency_key)
+    .eq("user_id", intent.user_id)
+    .maybeSingle();
+  if (orderRow && toPaise(Number(orderRow.total_amount)) === payment.amount) {
+    await intents(db).update({ status: "order_placed", order_id: orderRow.id, error: null, updated_at: new Date().toISOString() }).eq("id", intent.id);
+    return { ok: true, orderId: orderRow.id, orderNumber: orderRow.order_number };
+  }
+  const { data: claimed, error: claimErr } = await intents(db)
+    .update({ status: "refunded", error: placed.message, updated_at: new Date().toISOString() })
+    .eq("id", intent.id)
+    .is("order_id", null)
+    .select("id");
+  if (claimErr) throw claimErr;
+  if (!claimed?.length) {
+    const { data: now } = await intents(db).select("order_id").eq("id", intent.id).single();
+    const { data: order } = await (db.from("orders") as any).select("order_number").eq("id", now?.order_id).single();
+    return { ok: true, orderId: now?.order_id, orderNumber: order?.order_number ?? "" };
+  }
+
+  const message = await refundUnplaced(intent, receipt.data.id, payment.id, placed.message);
+  return { ok: false, code: placed.code, message, refunded: true };
+}
+
+/** Sends back the whole payment of an intent that can't become an order. Safe to repeat. Returns the customer's message. */
+async function refundUnplaced(intent: PaymentIntentRow, paymentId: string, rzpPaymentId: string, reason: string): Promise<string> {
+  const db = createAdminClient();
+  const amount = Number(intent.amount);
   const refund = await issueRefund(
-    { request_id: intent.id, payment_id: receipt.data.id, amount, reason: `Order could not be placed: ${placed.message}`, method: "razorpay" },
+    { request_id: intent.id, payment_id: paymentId, amount, reason: `Order could not be placed: ${reason}`, method: "razorpay" },
     null
   );
-  const message = refund.ok
-    ? `${placed.message} Your payment of ₹${amount.toLocaleString("en-IN")} is being refunded to the original payment method.`
-    : `${placed.message} Your payment of ₹${amount.toLocaleString("en-IN")} will be refunded; our team has been notified.`;
-  await intents(db).update({ status: "refunded", error: message, updated_at: new Date().toISOString() }).eq("id", intent.id);
-  if (!refund.ok || refund.created) {
-    await notifyAll([
-      {
-        role: "admin",
-        title: "Online payment refunded",
-        message: refund.ok
-          ? `An online payment of ₹${amount.toLocaleString("en-IN")} (${payment.id}) was refunded: ${placed.message}`
-          : `Refund NEEDED by hand: online payment ₹${amount.toLocaleString("en-IN")} (${payment.id}) could not become an order (${placed.message}) and the automatic refund failed: ${refund.message}`,
-        type: "payment",
-        link: "/admin/payments",
-        metadata: { intent_id: intent.id, refund_id: refund.ok ? refund.refund.id : null },
-      },
-      { userId: intent.user_id, title: "Payment refunded", message, type: "payment", link: "/dashboard/payments", metadata: { intent_id: intent.id } },
-    ]);
-  }
-  return { ok: false, code: placed.code, message, refunded: true };
+  // Razorpay can refuse a refund that was recorded fine.
+  const sent = refund.ok && refund.refund.status !== "failed";
+  const message = sent
+    ? `${reason} Your payment of ₹${amount.toLocaleString("en-IN")} is being refunded to the original payment method.`
+    : `${reason} Your payment of ₹${amount.toLocaleString("en-IN")} will be refunded; our team has been notified.`;
+  if (refund.ok && !refund.created) return intent.error ?? message;
+  await intents(db).update({ error: message, updated_at: new Date().toISOString() }).eq("id", intent.id);
+  await notifyAll([
+    {
+      role: "admin",
+      title: sent ? "Online payment refunded" : "Refund needed by hand",
+      message: sent
+        ? `An online payment of ₹${amount.toLocaleString("en-IN")} (${rzpPaymentId}) was refunded: ${reason}`
+        : `Online payment ₹${amount.toLocaleString("en-IN")} (${rzpPaymentId}) could not become an order (${reason}) and the automatic refund failed: ${refund.ok ? refund.refund.error ?? "declined by Razorpay" : refund.message}`,
+      type: "payment",
+      link: "/admin/payments",
+      metadata: { intent_id: intent.id, refund_id: refund.ok ? refund.refund.id : null },
+    },
+    { userId: intent.user_id, title: sent ? "Payment refunded" : "Payment will be refunded", message, type: "payment", link: "/dashboard/payments", metadata: { intent_id: intent.id } },
+  ]);
+  return message;
 }

@@ -14,8 +14,10 @@ export const dynamic = "force-dynamic";
 
 export default async function CatchAllProductPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string[] | string }>;
+  searchParams: Promise<{ sku?: string | string[] }>;
 }) {
   const { slug: rawSlug } = await params;
   const slugSegments = Array.isArray(rawSlug) ? rawSlug : [rawSlug];
@@ -63,8 +65,14 @@ export default async function CatchAllProductPage({
       breadcrumb = deepestPath;
     }
 
+    // ?sku= (from the store search) filters the SKU table to that code.
+    const { sku } = await searchParams;
+    const initialSku = typeof sku === "string" ? sku : "";
+
     return (
       <ProductDetailsClient
+        key={`${product.id}:${initialSku}`}
+        initialSku={initialSku}
         product={product}
         breadcrumb={breadcrumb}
         isLoggedIn={viewer.isLoggedIn}

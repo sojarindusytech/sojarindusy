@@ -6,32 +6,23 @@ import { createCustomerOrder } from "@/actions/order";
 import { confirmCheckoutPayment, getCheckoutPaymentOptions, startCheckoutPayment } from "@/actions/online-payment";
 import { getCurrentUserProfile } from "@/actions/auth";
 import { Profile } from "@/types/database.types";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  ShoppingBag,
-  Building2,
-  MapPin,
-  Phone,
-  Mail,
-  ShieldCheck,
-  CheckCircle2,
-  ArrowLeft,
-  Loader2,
-  Lock,
-} from "lucide-react";
+import { ArrowLeft, CreditCard, FileText, Loader2, Lock, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { MinOrderNotice } from "@/components/checkout/MinOrderNotice";
+import { CartLineItem } from "@/components/checkout/CartLineItem";
 import { CouponBox } from "@/components/checkout/CouponBox";
 import { useCheckoutCoupon } from "@/components/checkout/useCheckoutCoupon";
 import { useCheckoutPreview } from "@/components/checkout/useCheckoutPreview";
 import { gstLabel } from "@/lib/order-pricing";
 import { formatInr } from "@/lib/pricing";
+import { cn } from "@/lib/utils";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -62,7 +53,10 @@ export default function CheckoutPage() {
   const serverTotals = coupon.applied ?? preview.data;
   const totals = serverTotals?.totals ?? { subtotal, discount: 0, taxable: subtotal, gst: gstAmount, total: totalAmount };
   const isEstimate = !serverTotals;
-  const canSubmit = isApproved && !isSubmitting && !coupon.isApplying && !coupon.isRefreshing;
+  // The server checks this again when the order is placed.
+  const belowMinOrder = !!serverTotals && serverTotals.orderValue < serverTotals.minOrderValue;
+  // Only the server's exact total can be confirmed or paid, never the cart's estimate.
+  const canSubmit = isApproved && !!serverTotals && !belowMinOrder && !isSubmitting && !coupon.isApplying && !coupon.isRefreshing;
 
   useEffect(() => {
     async function loadUser() {
@@ -170,7 +164,7 @@ export default function CheckoutPage() {
       coupon.apply(coupon.appliedCode);
     } else if (code?.startsWith("COUPON_")) {
       coupon.reject(error || "This coupon can no longer be used.");
-    } else if (code === "PAYMENT_REQUIRED") {
+    } else if (code === "PAYMENT_REQUIRED" || (code === "CREDIT_LIMIT_EXCEEDED" && payOptions.online)) {
       setPayMethod("online");
     }
     toast.error(error || "We couldn't place your order. Please try again.");
@@ -178,20 +172,24 @@ export default function CheckoutPage() {
 
   /** Razorpay: open a gateway order for the cart, then place the order once the payment is confirmed. */
   const payOnline = async (orderItems: { variantId: string; quantity: number; unit_price: number; specifications?: Record<string, unknown> }[], notes: string) => {
-    const attemptId = checkoutAttemptId;
+    let attemptId = checkoutAttemptId;
+    const start = () =>
+      startCheckoutPayment({
+        items: orderItems.map((i) => ({ variantId: i.variantId, quantity: i.quantity, unitPrice: i.unit_price, specifications: i.specifications })),
+        shippingAddress: deliveryAddress,
+        notes: notes || null,
+        couponCode: coupon.appliedCode,
+        idempotencyKey: attemptId,
+      });
     let started: Awaited<ReturnType<typeof startCheckoutPayment>>;
     try {
-      const [res] = await Promise.all([
-        startCheckoutPayment({
-          items: orderItems.map((i) => ({ variantId: i.variantId, quantity: i.quantity, unitPrice: i.unit_price, specifications: i.specifications })),
-          shippingAddress: deliveryAddress,
-          notes: notes || null,
-          couponCode: coupon.appliedCode,
-          idempotencyKey: attemptId,
-        }),
-        loadRazorpayScript(),
-      ]);
-      started = res;
+      [started] = await Promise.all([start(), loadRazorpayScript()]);
+      if (!started.ok && started.code === "NEW_ATTEMPT_NEEDED") {
+        // The cart changed after the payment window was first opened: pay for this cart as a new attempt.
+        attemptId = crypto.randomUUID();
+        setCheckoutAttemptId(attemptId);
+        started = await start();
+      }
     } catch {
       setIsSubmitting(false);
       toast.error("Connection problem. Please try again; you will not be charged twice.");
@@ -255,51 +253,43 @@ export default function CheckoutPage() {
   };
 
   // Same layout as the page below, so nothing jumps when it fills in. Also covers the first
-  // render before the saved cart is read, which would otherwise flash "Your Cart is Empty".
+  // render before the saved cart is read, which would otherwise flash "Your cart is empty".
   if (isLoadingProfile || !isLoaded) {
     return (
-      <div className="min-h-screen bg-slate-50/50 py-8 px-4 sm:px-6" role="status" aria-label="Loading checkout">
-        <div className="container mx-auto max-w-5xl" aria-hidden="true">
-          <div className="flex h-4 items-center mb-6"><Skeleton className="h-3 w-28" /></div>
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
-            <div className="space-y-2">
-              <Skeleton className="h-8 sm:h-9 w-72 max-w-[70vw]" />
-              <Skeleton className="h-3 w-80 max-w-[80vw] bg-slate-100" />
-            </div>
-            <Skeleton className="hidden sm:block h-7 w-36 rounded-full bg-emerald-50" />
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-7 space-y-6">
-              {[4, 3].map((rows, i) => (
-                <div key={i} className="p-5 border border-slate-200 bg-white rounded-xl space-y-3">
-                  <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                    <Skeleton className="h-4 w-4" />
-                    <Skeleton className="h-4 w-48" />
+      <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 sm:py-10" role="status" aria-label="Loading checkout">
+        <div className="container mx-auto max-w-6xl" aria-hidden="true">
+          <Skeleton className="mb-4 h-4 w-32" />
+          <Skeleton className="mb-6 h-8 w-40 sm:mb-8 sm:h-9" />
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+            <div className="space-y-5">
+              {[2, 3, 1].map((rows, i) => (
+                <div key={i} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-7 w-7 rounded-full" />
+                    <Skeleton className="h-5 w-40" />
                   </div>
                   {Array.from({ length: rows }).map((_, r) => (
-                    <Skeleton key={r} className={`h-9 ${r % 2 ? "w-full" : "w-5/6"} bg-slate-100`} />
+                    <Skeleton key={r} className="h-10 w-full bg-slate-100" />
                   ))}
                 </div>
               ))}
             </div>
-            <div className="lg:col-span-5">
-              <div className="p-5 border border-slate-200 bg-white rounded-xl space-y-4">
-                <Skeleton className="h-4 w-36" />
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="flex gap-3">
-                    <Skeleton className="h-12 w-12 rounded-lg bg-slate-100" />
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-3 w-3/4" />
-                      <Skeleton className="h-3 w-1/3 bg-slate-100" />
-                    </div>
+            <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+              <Skeleton className="h-5 w-36" />
+              {[0, 1].map((i) => (
+                <div key={i} className="flex gap-3">
+                  <Skeleton className="h-16 w-16 rounded-lg bg-slate-100" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2 bg-slate-100" />
                   </div>
-                ))}
-                <div className="space-y-2 border-t border-slate-100 pt-4">
-                  {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-3 w-full bg-slate-100" />)}
-                  <Skeleton className="h-5 w-full" />
                 </div>
-                <Skeleton className="h-10 w-full rounded-lg bg-blue-100/70" />
+              ))}
+              <div className="space-y-3 border-t border-slate-100 pt-4">
+                {[0, 1, 2].map((i) => <Skeleton key={i} className="h-4 w-full bg-slate-100" />)}
+                <Skeleton className="h-6 w-full" />
               </div>
+              <Skeleton className="h-12 w-full rounded-lg bg-blue-100/70" />
             </div>
           </div>
         </div>
@@ -309,52 +299,57 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
-        <div className="h-16 w-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+      <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-400">
           <ShoppingBag className="h-8 w-8" />
         </div>
-        <h2 className="text-xl font-bold text-slate-900 mb-2">Your Cart is Empty</h2>
-        <p className="text-xs text-slate-500 max-w-sm mb-6">
-          You haven&apos;t added any SKUs to your order yet. Browse our tooling catalog to select products.
-        </p>
-        <Link href="/products">
-          <Button className="bg-[#024AE5] hover:bg-[#024AE5]/90 text-white text-xs h-9 shadow-none">
-            Browse Product Catalog
-          </Button>
-        </Link>
+        <h1 className="mb-2 text-xl font-bold text-slate-900">Your cart is empty</h1>
+        <p className="mb-6 max-w-sm text-sm text-slate-500">Add products to your cart to place an order.</p>
+        <Button asChild className="h-10 bg-[#024AE5] text-sm text-white shadow-none hover:bg-[#024AE5]/90">
+          <Link href="/products">Browse products</Link>
+        </Button>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-slate-50/50 py-8 px-4 sm:px-6">
-      <div className="container mx-auto max-w-5xl">
-        {/* Header Navigation */}
-        <div className="flex items-center gap-2 mb-6">
-          <Link
-            href="/products"
-            className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#024AE5] transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Products
-          </Link>
-        </div>
+  const contactName = [profile?.title, profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
 
-        <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-              B2B Purchase Order Checkout
-            </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Verify registered billing details, delivery location, and confirm order placement.
-            </p>
-          </div>
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" /> GST Tax Invoice
-          </span>
-        </div>
+  // Shown in the summary on desktop and in the bottom bar on phones.
+  const submitButton = (className: string) => (
+    <Button
+      type="submit"
+      disabled={!canSubmit}
+      className={cn("h-12 cursor-pointer gap-2 bg-[#024AE5] text-sm font-bold text-white shadow-none hover:bg-[#024AE5]/90", className)}
+    >
+      {isSubmitting ? (
+        <>
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <span>{isConfirming ? "Confirming payment…" : payMethod === "online" ? "Opening payment…" : "Placing order…"}</span>
+        </>
+      ) : payMethod === "online" ? (
+        <>
+          <Lock className="h-4 w-4" />
+          <span>Pay {formatInr(totals.total)}</span>
+        </>
+      ) : (
+        <span>Place order</span>
+      )}
+    </Button>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 px-4 pt-6 sm:px-6 sm:pt-10 lg:pb-12">
+      <div className="container mx-auto max-w-6xl">
+        <Link
+          href="/products"
+          className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-[#024AE5]"
+        >
+          <ArrowLeft className="h-4 w-4" /> Continue shopping
+        </Link>
+        <h1 className="mb-6 text-2xl font-bold tracking-tight text-slate-900 sm:mb-8 sm:text-3xl">Checkout</h1>
 
         {!isApproved && (
-          <div role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <p className="font-bold">Your account is awaiting approval</p>
             <p className="mt-1">
               You can place orders once an administrator approves your business account.{" "}
@@ -365,129 +360,129 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Column: Delivery & Client Info */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Registered Company Card */}
-            <Card className="p-5 border border-slate-200 shadow-none bg-white rounded-xl space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-[#024AE5]" />
-                  <h3 className="font-bold text-sm text-slate-900">
-                    Registered Enterprise Details
-                  </h3>
-                </div>
-                {profile?.gstin && (
-                  <span className="text-[11px] font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
-                    GSTIN: {profile.gstin}
-                  </span>
-                )}
-              </div>
+        <form onSubmit={handlePlaceOrder}>
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+            <div className="min-w-0 space-y-5">
+              <CheckoutSection
+                step={1}
+                title="Billing details"
+                action={
+                  <Link href="/dashboard/profile" className="text-sm font-semibold text-[#024AE5] hover:underline">
+                    View profile
+                  </Link>
+                }
+              >
+                <dl className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+                  {[
+                    ["Company", profile?.company_name],
+                    ["GSTIN", profile?.gstin],
+                    ["Contact person", contactName],
+                    ["Mobile", profile?.mobile],
+                    ["Email", userEmail],
+                  ].map(([label, value]) =>
+                    value ? (
+                      <div key={label} className="min-w-0">
+                        <dt className="text-xs text-slate-500">{label}</dt>
+                        <dd className="mt-0.5 break-words font-semibold text-slate-900">{value}</dd>
+                      </div>
+                    ) : null
+                  )}
+                </dl>
+              </CheckoutSection>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <span className="text-slate-400 block text-[12px]">Company Name</span>
-                  <span className="font-semibold text-slate-800">
-                    {profile?.company_name || "Industrial Client"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-400 block text-[12px]">Authorized Contact</span>
-                  <span className="font-semibold text-slate-800">
-                    {profile ? `${profile.title} ${profile.first_name} ${profile.last_name}` : "Purchasing Agent"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 text-slate-600">
-                  <Mail className="h-3.5 w-3.5 text-slate-400" />
-                  <span>{userEmail}</span>
-                </div>
-                <div className="flex items-center gap-1 text-slate-600">
-                  <Phone className="h-3.5 w-3.5 text-slate-400" />
-                  <span>{profile?.mobile || "-"}</span>
-                </div>
-              </div>
-            </Card>
-
-            {/* Delivery Location & Reference Details */}
-            <Card className="p-5 border border-slate-200 shadow-none bg-white rounded-xl space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <MapPin className="h-4 w-4 text-[#024AE5]" />
-                <h3 className="font-bold text-sm text-slate-900">Delivery & Site Destination</h3>
-              </div>
-
-              <div className="space-y-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-slate-700">
-                    Factory / Warehouse Shipping Address *
-                  </Label>
-                  <Textarea
-                    required
-                    value={deliveryAddress}
-                    onChange={(e) => setDeliveryAddress(e.target.value)}
-                    placeholder="Enter complete delivery address with PIN code, landmark, and gate number..."
-                    className="min-h-[85px] text-xs border-slate-200 bg-slate-50/50 focus-visible:bg-white"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <CheckoutSection step={2} title="Delivery details">
+                <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">
-                      Client PO / Work Order # (Optional)
+                    <Label htmlFor="delivery-address" className={FIELD_LABEL}>
+                      Delivery address <span className="text-rose-600">*</span>
                     </Label>
-                    <Input
-                      type="text"
-                      value={poNumber}
-                      onChange={(e) => setPoNumber(e.target.value)}
-                      placeholder="e.g. PO-2026-9812"
-                      className="h-9 text-xs border-slate-200 bg-slate-50/50 focus-visible:bg-white"
+                    <Textarea
+                      id="delivery-address"
+                      required
+                      maxLength={1000}
+                      value={deliveryAddress}
+                      onChange={(e) => setDeliveryAddress(e.target.value)}
+                      placeholder="Building, street, landmark, city, state and PIN code"
+                      className="min-h-[88px] border-slate-200 bg-white text-sm"
                     />
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">
-                      Delivery Instructions (Optional)
-                    </Label>
-                    <Input
-                      type="text"
-                      value={orderNotes}
-                      onChange={(e) => setOrderNotes(e.target.value)}
-                      placeholder="e.g. Urgent dispatch via Blue Dart"
-                      className="h-9 text-xs border-slate-200 bg-slate-50/50 focus-visible:bg-white"
-                    />
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="po-number" className={FIELD_LABEL}>
+                        Your PO number <span className="font-normal text-slate-400">(optional)</span>
+                      </Label>
+                      <Input
+                        id="po-number"
+                        value={poNumber}
+                        onChange={(e) => setPoNumber(e.target.value)}
+                        maxLength={100}
+                        placeholder="e.g. PO-2026-9812"
+                        className="h-10 border-slate-200 bg-white text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="order-notes" className={FIELD_LABEL}>
+                        Delivery instructions <span className="font-normal text-slate-400">(optional)</span>
+                      </Label>
+                      <Input
+                        id="order-notes"
+                        value={orderNotes}
+                        onChange={(e) => setOrderNotes(e.target.value)}
+                        maxLength={1000}
+                        placeholder="e.g. Deliver at gate 2"
+                        className="h-10 border-slate-200 bg-white text-sm"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Card>
-          </div>
+              </CheckoutSection>
 
-          {/* Right Column: Order Summary & Placement */}
-          <div className="lg:col-span-5 space-y-6">
-            <Card className="p-5 border border-slate-200 shadow-none bg-white rounded-xl space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <ShoppingBag className="h-4 w-4 text-[#024AE5]" />
-                  Order Summary ({items.length} SKUs)
-                </h3>
+              <CheckoutSection step={3} title="Payment">
+                <fieldset disabled={isSubmitting} className="space-y-3">
+                  <legend className="sr-only">Payment method</legend>
+                  {PAY_METHODS.filter((m) =>
+                    m.value === "online" ? payOptions.online : !payOptions.mustPayOnline
+                  ).map(({ value, title, hint, icon: Icon }) => (
+                    <label
+                      key={value}
+                      className={cn(
+                        "flex cursor-pointer items-center gap-3 rounded-lg border p-4 transition-colors",
+                        payMethod === value ? "border-[#024AE5] bg-blue-50/50" : "border-slate-200 hover:border-slate-300"
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="payMethod"
+                        value={value}
+                        checked={payMethod === value}
+                        onChange={() => setPayMethod(value)}
+                        className="h-4 w-4 shrink-0 accent-[#024AE5]"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-slate-900">{title}</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">{hint}</span>
+                      </span>
+                      <Icon className="h-5 w-5 shrink-0 text-slate-400" />
+                    </label>
+                  ))}
+                </fieldset>
+              </CheckoutSection>
+            </div>
+
+            {/* Order summary: stays in view on desktop */}
+            <aside aria-label="Order summary" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 lg:sticky lg:top-24">
+              <div className="mb-4 flex items-baseline justify-between gap-3">
+                <h2 className="text-lg font-bold text-slate-900">Order summary</h2>
+                <span className="text-sm text-slate-500">
+                  {items.length} {items.length === 1 ? "item" : "items"}
+                </span>
               </div>
 
-              {/* Items List */}
-              <div className="space-y-3 max-h-60 overflow-y-auto divide-y divide-slate-100 pr-1">
+              <ul className="-mr-2 max-h-72 divide-y divide-slate-100 overflow-y-auto pr-2">
                 {items.map((item) => (
-                  <div key={item.variantId} className="pt-3 first:pt-0 flex justify-between gap-3 text-xs">
-                    <div className="min-w-0">
-                      <p className="font-bold text-slate-900 truncate">{item.title}</p>
-                      <p className="font-mono text-[12px] font-semibold text-[#024AE5] mt-0.5">
-                        {item.sku}
-                      </p>
-                      <p className="text-[12px] text-slate-500 mt-0.5">
-                        Qty: <span className="font-bold text-slate-700">{item.quantity} units</span> × ₹{item.unitPrice.toFixed(2)}
-                      </p>
-                    </div>
-                    <div className="text-right font-mono font-bold text-slate-900 shrink-0">
-                      ₹{(item.unitPrice * item.quantity).toFixed(2)}
-                    </div>
-                  </div>
+                  <CartLineItem key={item.variantId} item={item} stock={preview.stock[item.variantId]} disabled={isSubmitting} />
                 ))}
-              </div>
+              </ul>
 
               <CouponBox
                 applied={coupon.applied}
@@ -499,109 +494,89 @@ export default function CheckoutPage() {
                 onRemove={coupon.remove}
               />
 
-              {/* Price Breakdown */}
-              <div className="space-y-2 pt-3 border-t border-slate-100 text-xs">
-                <div className="flex items-center justify-between text-slate-600">
-                  <span>Subtotal (Excl. Tax)</span>
-                  <span className="font-mono font-medium">{formatInr(totals.subtotal)}</span>
+              <dl className="mt-4 space-y-2.5 border-t border-slate-100 pt-4 text-sm text-slate-600">
+                <div className="flex justify-between gap-3">
+                  <dt>Subtotal</dt>
+                  <dd className="tabular-nums text-slate-900">{formatInr(totals.subtotal)}</dd>
                 </div>
                 {coupon.applied && totals.discount > 0 && (
-                  <div className="flex items-center justify-between text-emerald-700">
-                    <span>
-                      Discount (<span className="font-mono font-semibold">{coupon.applied.code}</span>)
-                    </span>
-                    <span className="font-mono font-semibold">−{formatInr(totals.discount)}</span>
+                  <div className="flex justify-between gap-3 text-[#3C8B4F]">
+                    <dt>Discount ({coupon.applied.code})</dt>
+                    <dd className="font-semibold tabular-nums">−{formatInr(totals.discount)}</dd>
                   </div>
                 )}
                 {serverTotals?.gstMode !== "none" && (
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>
-                      {isEstimate ? "GST (estimated at 18%)" : gstLabel(serverTotals.gstMode)}
-                      {totals.discount > 0 && <span className="block text-[11px] text-slate-400">on {formatInr(totals.taxable)}</span>}
-                    </span>
-                    <span className="font-mono font-medium">{formatInr(totals.gst)}</span>
+                  <div className="flex justify-between gap-3">
+                    <dt>{isEstimate ? "GST (estimated at 18%)" : gstLabel(serverTotals.gstMode)}</dt>
+                    <dd className="tabular-nums text-slate-900">{formatInr(totals.gst)}</dd>
                   </div>
                 )}
-                <div className="flex items-center justify-between text-slate-600">
-                  <span>Shipping & Factory Handling</span>
-                  <span className="font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[11px]">
-                    To Be Billed / Freight Collect
-                  </span>
+                <div className="flex justify-between gap-3">
+                  <dt>Shipping</dt>
+                  <dd className="text-right text-slate-900">Billed separately</dd>
                 </div>
-                <div className="flex items-center justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
-                  <span>Total Payable</span>
-                  <span className="flex items-center gap-1.5 font-mono text-lg text-[#024AE5]">
+                <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3.5 text-base font-bold text-slate-900">
+                  <dt>Total</dt>
+                  <dd className="flex items-center gap-2 text-xl tabular-nums">
                     {preview.isLoading && !coupon.applied && (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" aria-label="Updating totals" />
+                      <Loader2 className="h-4 w-4 animate-spin text-slate-400" aria-label="Updating totals" />
                     )}
                     {formatInr(totals.total)}
-                  </span>
+                  </dd>
                 </div>
-              </div>
+              </dl>
 
-              {/* How to pay: only when the customer has a choice */}
-              {payOptions.online && !payOptions.mustPayOnline && (
-                <fieldset className="space-y-2 pt-3 border-t border-slate-100" disabled={isSubmitting}>
-                  <legend className="text-xs font-semibold text-slate-900 mb-2">Payment</legend>
-                  {([
-                    ["online", "Pay now", "UPI, cards or net banking via Razorpay"],
-                    ["credit", "Pay later on credit terms", "Billed with the invoice as per your credit terms"],
-                  ] as const).map(([value, title, hint]) => (
-                    <label
-                      key={value}
-                      className={`flex items-start gap-2.5 rounded-lg border p-3 cursor-pointer ${payMethod === value ? "border-[#024AE5] bg-blue-50/40" : "border-slate-200"}`}
-                    >
-                      <input
-                        type="radio"
-                        name="payMethod"
-                        value={value}
-                        checked={payMethod === value}
-                        onChange={() => setPayMethod(value)}
-                        className="mt-0.5"
-                      />
-                      <span>
-                        <span className="block text-xs font-semibold text-slate-900">{title}</span>
-                        <span className="block text-[11px] text-slate-500">{hint}</span>
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
-              )}
-
-              {/* Place Order Button */}
-              <Button
-                type="submit"
-                disabled={!canSubmit}
-                className="w-full bg-[#024AE5] hover:bg-[#024AE5]/90 text-white font-bold text-sm h-11 shadow-none gap-2 cursor-pointer mt-2"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>{isConfirming ? "Confirming payment..." : payMethod === "online" ? "Opening payment..." : "Processing Order..."}</span>
-                  </>
-                ) : payMethod === "online" ? (
-                  <>
-                    <Lock className="h-4 w-4" />
-                    <span>Pay {formatInr(totals.total)} securely</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>{payOptions.online ? "Place Order on Credit Terms" : "Confirm & Place Order"}</span>
-                  </>
+              <div className="mt-4 space-y-3">
+                {serverTotals && <MinOrderNotice min={serverTotals.minOrderValue} value={serverTotals.orderValue} />}
+                {isApproved && !serverTotals && !preview.isLoading && !coupon.isRefreshing && (
+                  <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+                    We couldn&apos;t confirm your total. Check your connection and refresh the page to continue.
+                  </p>
                 )}
-              </Button>
+                {submitButton("hidden w-full lg:flex")}
+                <p className="text-center text-xs leading-relaxed text-slate-500">
+                  {payMethod === "online"
+                    ? "Payments are processed securely by Razorpay. If the order can't be placed after payment, the amount is refunded."
+                    : "By placing this order, you authorise Sojar Solutions to process it and allocate stock."}
+                </p>
+              </div>
+            </aside>
+          </div>
 
-              <p className="text-[11px] text-slate-400 text-center leading-relaxed">
-                {payMethod === "online"
-                  ? "Payments are processed securely by Razorpay. If an order can't be placed after payment, the amount is refunded automatically."
-                  : "By placing this order, you authorize Sojar Solutions to process and allocate inventory as per B2B procurement terms."}
-              </p>
-            </Card>
+          {/* Phones and tablets: total and button stay at the bottom until the footer */}
+          <div className="sticky bottom-0 z-20 -mx-4 mt-5 flex items-center justify-between gap-4 border-t border-slate-200 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:hidden">
+            <div className="shrink-0">
+              <p className="text-xs text-slate-500">Total</p>
+              <p className="text-lg font-bold tabular-nums text-slate-900">{formatInr(totals.total)}</p>
+            </div>
+            {submitButton("min-w-0 max-w-xs flex-1")}
           </div>
         </form>
       </div>
     </div>
+  );
+}
+
+const FIELD_LABEL = "text-sm font-medium normal-case tracking-normal text-slate-700";
+
+const PAY_METHODS = [
+  { value: "online", title: "Pay now", hint: "UPI, cards or net banking via Razorpay", icon: CreditCard },
+  { value: "credit", title: "Pay later", hint: "Billed with your invoice, as per your agreed terms", icon: FileText },
+] as const;
+
+/** One numbered step of the checkout form. */
+function CheckoutSection({ step, title, action, children }: { step: number; title: string; action?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+      <div className="mb-5 flex items-center gap-3">
+        <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#024AE5] text-sm font-bold text-white">
+          {step}
+        </span>
+        <h2 className="min-w-0 flex-1 text-lg font-bold text-slate-900">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
   );
 }
 

@@ -9,12 +9,15 @@ import { fetchCustomerPayments } from "@/actions/payment";
 import { fetchCustomerRfqsList } from "@/actions/rfq";
 import { fetchCustomerDebitNotes } from "@/actions/debit-note";
 import { listCreditNotes } from "@/actions/credit-note";
+import { cleanCatalogQuery, findInCatalog } from "@/lib/server/catalog-search";
 
 export interface SearchHit {
   group: string;
   label: string;
   sub?: string | null;
   href: string;
+  /** Loading placeholder for the page it opens (lib/skeleton-hint.ts). */
+  skeleton?: string;
 }
 
 const PER_GROUP = 5;
@@ -40,6 +43,23 @@ export async function globalSearch(raw: string): Promise<SearchHit[]> {
   if (ctx.role === "manufacturer") return manufacturerSearch(q);
   if (ctx.approvalStatus !== APPROVAL_STATUSES.APPROVED) return [];
   return customerSearch(q);
+}
+
+/** Store search, open to everyone: active categories, products and SKUs (no prices or stock). */
+export async function catalogSearch(raw: string): Promise<SearchHit[]> {
+  const { categories, products, skus } = await findInCatalog(cleanCatalogQuery(raw), PER_GROUP);
+  return [
+    ...categories.map(({ category, path }) => ({ group: "Categories", label: category.name, href: `/products/${path}` })),
+    ...products.map((p) => ({ group: "Products", label: p.title, href: `/products/${p.slug}`, skeleton: "product" })),
+    ...skus.map((s) => ({
+      group: "SKUs",
+      label: s.sku,
+      sub: s.product.title,
+      // Opens the product with its SKU table filtered to this code.
+      href: `/products/${s.product.slug}?sku=${encodeURIComponent(s.sku)}`,
+      skeleton: "product",
+    })),
+  ];
 }
 
 async function adminSearch(q: string): Promise<SearchHit[]> {

@@ -1,12 +1,12 @@
 import React from "react";
 import { CategoryCard } from "@/components/storefront/CategoryCard";
-import { Package, FolderOpen } from "lucide-react";
 import { Category, Product } from "@/types/database.types";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import {
   CATALOG_BODY,
   CATEGORY_GRID,
   PRODUCT_GRID,
+  CatalogEmpty,
   CatalogHeader,
   CatalogSectionHeading,
 } from "@/components/storefront/CatalogHeader";
@@ -26,9 +26,9 @@ export function CategoryView({ category, subCategories, subCounts = {}, products
   return (
     <div className="min-h-screen bg-slate-50">
       <CatalogHeader
-        image={category.image_url}
         title={category.name}
         description={category.description}
+        search=""
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Products", href: "/products" },
@@ -43,12 +43,8 @@ export function CategoryView({ category, subCategories, subCounts = {}, products
       <div className={CATALOG_BODY}>
         {/* Sub-categories: a section of its own, so it never blends into the product grid */}
         {subCategories.length > 0 && (
-          <section className="space-y-4">
-            <CatalogSectionHeading
-              icon={FolderOpen}
-              title={`Categories${products.length > 0 ? ` in ${category.name}` : ""}`}
-              count={`${subCategories.length} ${subCategories.length === 1 ? "Category" : "Categories"}`}
-            />
+          <section className="space-y-4 sm:space-y-5">
+            <CatalogSectionHeading title="Shop by category" count={subCategories.length} />
             <div className={CATEGORY_GRID}>
               {subCategories.map((sub) => (
                 <CategoryCard
@@ -64,14 +60,8 @@ export function CategoryView({ category, subCategories, subCounts = {}, products
 
         {/* Products Section */}
         {(products.length > 0 || subCategories.length === 0) && (
-          <section className="space-y-4 sm:space-y-6">
-            {products.length > 0 && (
-              <CatalogSectionHeading
-                icon={Package}
-                title={`Products${subCategories.length > 0 ? ` in ${category.name}` : ""}`}
-                count={`${products.length} ${products.length === 1 ? "Product Family" : "Product Families"}`}
-              />
-            )}
+          <section className="space-y-4 sm:space-y-5">
+            {products.length > 0 && <CatalogSectionHeading title="Products" count={products.length} />}
 
             {products.length > 0 ? (
               <div className={PRODUCT_GRID}>
@@ -80,10 +70,7 @@ export function CategoryView({ category, subCategories, subCounts = {}, products
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white px-4 py-16 text-center sm:py-20">
-                <Package className="mb-2 h-10 w-10 text-slate-300" />
-                <p className="text-sm font-medium text-slate-600">No products found for this category.</p>
-              </div>
+              <CatalogEmpty title="No products in this category yet" />
             )}
           </section>
         )}

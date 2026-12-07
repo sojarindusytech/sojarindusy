@@ -57,16 +57,16 @@ export default function CatalogPathLoading() {
     <div className="min-h-screen bg-slate-50">
       <LoadingAnnouncement label="Loading…" />
       <div aria-hidden="true">
-        <CatalogHeaderSkeleton parts={4} />
+        <CatalogHeaderSkeleton parts={4} search />
         <div className={CATALOG_BODY}>
           {showCategories && (
-            <div className="space-y-4">
+            <div className="space-y-4 sm:space-y-5">
               <SectionHeadingSkeleton />
               <CategoryGridSkeleton count={hint === "categories" ? 10 : 5} />
             </div>
           )}
           {showProducts && (
-            <div className="space-y-4 sm:space-y-6">
+            <div className="space-y-4 sm:space-y-5">
               <SectionHeadingSkeleton />
               <ProductGridSkeleton count={6} />
             </div>

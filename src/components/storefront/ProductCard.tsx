@@ -3,8 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import { ImagePlaceholder } from "@/components/common/ImagePlaceholder";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Product } from "@/types/database.types";
 
 interface ProductCardProps {
@@ -65,100 +63,59 @@ export function ProductCard({ product, categoryPath }: ProductCardProps) {
     productHref = `/products/${product.categories[0].slug}/${product.slug}`;
   }
 
-  // 5. Category label
   // Only live SKUs count (archived ones are hidden from the store).
   const skuCount = (product.variants ?? []).filter((v) => !v.is_archived).length;
 
-  const primaryCategory =
-    product.categories && product.categories.length > 0
-      ? product.categories[0].name
-      : null;
-
   return (
-    <Link href={productHref} data-skeleton="product" className="block h-full group">
-      <Card className="h-full flex flex-col justify-between rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/5 hover:border-[#024AE5]/50 overflow-hidden">
-        {/* 1:1 Square Image Container */}
-        <div className="relative aspect-square w-full bg-slate-50/70 border-b border-slate-100 overflow-hidden">
-          {/* Subtle Ambient Radial Glow */}
-          <div className="absolute inset-0 bg-radial from-white via-transparent to-slate-100/50 opacity-60 pointer-events-none" />
-
-          {/* Floating Badges Overlay */}
-          <div className="absolute top-2 inset-x-2 sm:top-3 sm:inset-x-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
-            {primaryCategory ? (
-              <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-semibold bg-white/95 backdrop-blur-xs text-slate-700 border border-slate-200/80 shadow-2xs truncate max-w-[60%]">
-                {primaryCategory}
-              </span>
-            ) : (
-              <span />
-            )}
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#024AE5] px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-white shadow-2xs">
-              <Package className="h-3 w-3" /> Product
-            </span>
-          </div>
-
-          {/* Image */}
+    <Link
+      href={productHref}
+      data-skeleton="product"
+      className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024AE5]"
+    >
+      <div className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-all group-hover:border-[#024AE5]/50 group-hover:shadow-md">
+        <div className="relative aspect-square w-full overflow-hidden border-b border-slate-100 bg-slate-50">
           {imageUrl ? (
-            <div className="relative w-full h-full">
-              <Image
-                src={imageUrl}
-                alt={product.title}
-                fill
-                sizes="(max-width: 1024px) 50vw, 380px"
-                className="object-contain transition-transform duration-500 ease-out group-hover:scale-105"
-              />
-            </div>
+            <Image
+              src={imageUrl}
+              alt={product.title}
+              fill
+              sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 300px"
+              className="object-contain transition-transform duration-500 group-hover:scale-105"
+            />
           ) : (
             <ImagePlaceholder icon={Package} label="No Image" />
           )}
         </div>
 
-        {/* Card Content */}
-        <div className="flex flex-col justify-between flex-1 p-3 sm:p-5 space-y-3 sm:space-y-3.5">
-          <div>
-            {/* Attribute Badges Row */}
-            {chips.length > 0 && (
-              <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap mb-2">
-                {chips.slice(0, 3).map((chip, idx) => (
-                  <Badge
-                    key={idx}
-                    variant="outline"
-                    className={`${idx === 2 ? "hidden sm:inline-flex" : ""} text-[10px] sm:text-[11px] font-semibold tracking-wide bg-blue-50/70 text-[#024AE5] border-blue-200/80 px-1.5 sm:px-2 py-0.5 rounded-md`}
-                  >
-                    {chip}
-                  </Badge>
-                ))}
-              </div>
-            )}
-
-            {/* Product Title */}
-            <h3
-              className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#024AE5] transition-colors line-clamp-2 leading-snug tracking-tight"
-              title={product.title}
-            >
-              {product.title}
-            </h3>
-
-            {/* Short Description */}
-            {displayDescription && (
-              <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2 leading-relaxed mt-1.5 sm:mt-2">
-                {displayDescription}
-              </p>
-            )}
-          </div>
-
-
-          {/* Card Footer with CTA */}
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-500">
+        <div className="flex flex-1 flex-col p-3 sm:p-4">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 transition-colors group-hover:text-[#024AE5] sm:text-base" title={product.title}>
+            {product.title}
+          </h3>
+          {displayDescription && (
+            <p className="mt-1 hidden text-xs leading-relaxed text-slate-500 sm:line-clamp-2">{displayDescription}</p>
+          )}
+          {chips.length > 0 && (
+            <div className="mb-3 mt-2 flex flex-wrap gap-1">
+              {chips.slice(0, 3).map((chip) => (
+                <span key={chip} className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+                  {chip}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
+            <span className="text-slate-500">
               {skuCount} {skuCount === 1 ? "SKU" : "SKUs"}
             </span>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#024AE5] group-hover:bg-[#023ecc] px-2 sm:px-3.5 py-1.5 rounded-lg transition-all shadow-xs group-hover:shadow-md">
-              <span className="hidden sm:inline">View Details</span>
+            <span className="inline-flex items-center gap-1 font-semibold text-[#024AE5]">
+              <span>
+                View<span className="hidden sm:inline"> details</span>
+              </span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-            </div>
+            </span>
           </div>
         </div>
-      </Card>
+      </div>
     </Link>
   );
 }

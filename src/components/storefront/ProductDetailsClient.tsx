@@ -33,7 +33,9 @@ import {
   FileText,
   FileSpreadsheet,
   ExternalLink,
+  Package,
 } from "lucide-react";
+import { ImagePlaceholder } from "@/components/common/ImagePlaceholder";
 import {
   Dialog,
   DialogContent,
@@ -66,6 +68,7 @@ export function ProductDetailsClient({
   isLoggedIn = false,
   canViewPrices = false,
   isPendingApproval = false,
+  initialSku = "",
 }: {
   product: Product;
   breadcrumb?: Category[];
@@ -74,6 +77,8 @@ export function ProductDetailsClient({
   canViewPrices?: boolean;
   /** Signed in, but the customer account is not approved yet. */
   isPendingApproval?: boolean;
+  /** Starts with the SKU table filtered to this code. */
+  initialSku?: string;
 }) {
   const router = useRouter();
   const { addItem } = useCart();
@@ -103,7 +108,7 @@ export function ProductDetailsClient({
   const [isDatasheetModalOpen, setIsDatasheetModalOpen] = useState(false);
 
   // Search & Filter State
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialSku);
   const [filterDia, setFilterDia] = useState("ALL");
   const [filterFluteLength, setFilterFluteLength] = useState("ALL");
   const [filterShank, setFilterShank] = useState("ALL");
@@ -528,13 +533,7 @@ export function ProductDetailsClient({
     // Absolute fallback — show all images if nothing matched
     if (filtered.length === 0) filtered = allImages;
 
-    return filtered.length > 0
-      ? filtered.map((img) => img.url)
-      : [
-        "https://images.unsplash.com/photo-1530983823122-3bea349e5251?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?q=80&w=600&auto=format&fit=crop",
-      ];
+    return filtered.map((img) => img.url);
   }, [allImages, activeAttributeId, activeAttributeName]);
 
   return (
@@ -591,12 +590,16 @@ export function ProductDetailsClient({
           {/* Left: Image Gallery */}
           <div className="space-y-6">
             <div className="relative aspect-square w-full rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
-              <Image
-                src={gallery[activeImageIdx]}
-                alt={product.title}
-                fill sizes="(max-width: 1024px) 100vw, 640px"
-                className="object-contain transition-transform duration-300"
-              />
+              {gallery[activeImageIdx] ? (
+                <Image
+                  src={gallery[activeImageIdx]}
+                  alt={product.title}
+                  fill sizes="(max-width: 1024px) 100vw, 640px"
+                  className="object-contain transition-transform duration-300"
+                />
+              ) : (
+                <ImagePlaceholder icon={Package} label="No Image" />
+              )}
               {badgeText && (
                 <div className="absolute top-4 left-4">
                   <Badge
@@ -1328,6 +1331,7 @@ export function ProductDetailsClient({
                                         sku: v.sku,
                                         title: product.title,
                                         unitPrice: v.list_price || 0,
+                                        image: gallery[0],
                                         specifications: itemSpecs,
                                       },
                                       qty

@@ -61,6 +61,8 @@ export function useCheckoutCoupon(
         discount: preview.coupon.discount,
         totals: preview.totals,
         gstMode: preview.gstMode,
+        minOrderValue: preview.minOrderValue,
+        orderValue: preview.orderValue,
         cartKey: cartKeyOf(forItems),
       });
     },
@@ -108,6 +110,8 @@ export function useCheckoutCoupon(
           discount: res.preview.coupon.discount,
           totals: res.preview.totals,
           gstMode: res.preview.gstMode,
+          minOrderValue: res.preview.minOrderValue,
+          orderValue: res.preview.orderValue,
           cartKey,
         });
       })

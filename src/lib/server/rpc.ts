@@ -81,6 +81,10 @@ export interface PlaceOrderResult {
 export const placeOrder = (payload: PlaceOrderPayload) =>
   callRpc<PlaceOrderResult>("place_order", { p_order: payload });
 
+/** place_order for a pay-later order, refused when it takes the customer over their credit limit. */
+export const placeCreditOrder = (payload: PlaceOrderPayload) =>
+  callRpc<PlaceOrderResult>("place_credit_order", { p_order: payload });
+
 export interface OrderStatusChanges {
   courier_partner?: string;
   awb_number?: string;

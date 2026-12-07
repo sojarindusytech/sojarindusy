@@ -56,7 +56,8 @@ export async function createCustomerOrder(payload: CreateOrderPayload): Promise<
   }
 
   // Pay-later orders are for customers with credit terms; the rest pay online (when it is switched on).
-  if ((await paymentOptionsFor(guard.ctx.userId)).mustPayOnline) {
+  const options = await paymentOptionsFor(guard.ctx.userId);
+  if (options.mustPayOnline) {
     return { success: false, code: "PAYMENT_REQUIRED", error: "Please pay online to place this order." };
   }
 
@@ -73,7 +74,7 @@ export async function createCustomerOrder(payload: CreateOrderPayload): Promise<
       notes: payload.notes,
       idempotencyKey: payload.idempotencyKey,
       couponCode: payload.couponCode ?? null,
-    });
+    }, { enforceCreditLimit: options.enforceCreditLimit });
 
     if (!outcome.ok) {
       return { success: false, code: outcome.code, error: outcome.message, priceChanges: outcome.priceChanges };

@@ -44,6 +44,8 @@ export interface PricedCart {
   unavailable: string[];
   /** Lines below the SKU's minimum order quantity. */
   belowMinimum: { sku: string; min: number }[];
+  /** Units free to sell per variant (on hand minus reserved). More can be ordered: the rest is a backorder. */
+  stock: Record<string, number>;
 }
 
 interface VariantRow {
@@ -51,6 +53,8 @@ interface VariantRow {
   sku: string;
   list_price: number | string;
   min_order_quantity: number | null;
+  stock_quantity: number | null;
+  reserved_quantity: number | null;
   gst_rate: number | string | null;
   is_archived: boolean | null;
   product_id: string;
@@ -78,7 +82,7 @@ export async function loadPricedCart(input: CartLineInput[]): Promise<PricedCart
 
   const { data: variantData, error } = await adminDb
     .from("product_variants")
-    .select("id, sku, list_price, min_order_quantity, gst_rate, is_archived, product_id, products(id, title, is_active)")
+    .select("id, sku, list_price, min_order_quantity, stock_quantity, reserved_quantity, gst_rate, is_archived, product_id, products(id, title, is_active)")
     .in("id", lines.map((l) => l.variantId));
   if (error) throw new Error(`Could not load cart SKUs: ${error.message}`);
 
@@ -98,7 +102,7 @@ export async function loadPricedCart(input: CartLineInput[]): Promise<PricedCart
     }
   }
 
-  const result: PricedCart = { lines: [], subtotal: 0, priceChanges: [], unavailable: [], belowMinimum: [] };
+  const result: PricedCart = { lines: [], subtotal: 0, priceChanges: [], unavailable: [], belowMinimum: [], stock: {} };
 
   for (const line of lines) {
     const v = variants.get(line.variantId);
@@ -107,6 +111,7 @@ export async function loadPricedCart(input: CartLineInput[]): Promise<PricedCart
       continue;
     }
 
+    result.stock[v.id] = Math.max(0, (Number(v.stock_quantity) || 0) - (Number(v.reserved_quantity) || 0));
     const unitPrice = Number(v.list_price);
     const minOrderQuantity = Math.max(1, Number(v.min_order_quantity) || 1);
 
