@@ -24,6 +24,12 @@ export interface CheckoutPreview {
   unavailable: string[];
   /** Lines under the SKU minimum order quantity (place_order refuses them). */
   belowMinimum: { sku: string; min: number }[];
+  /** Units free to sell per variant; ordering more is allowed (backorder) but the customer is told. */
+  stock: Record<string, number>;
+  /** Smallest orderValue that can be ordered. 0 = no minimum. */
+  minOrderValue: number;
+  /** Total including GST, before any coupon discount: what minOrderValue is compared with. */
+  orderValue: number;
 }
 
 /** The most lines a preview or an order may have. */
@@ -72,6 +78,9 @@ export async function previewCheckout(params: {
     priceChanges: cart.priceChanges,
     unavailable: cart.unavailable,
     belowMinimum: cart.belowMinimum,
+    stock: cart.stock,
+    minOrderValue: basis.minOrderValue,
+    orderValue: withoutCoupon.totals.total,
   };
 
   if (!params.couponCode?.trim()) return preview;

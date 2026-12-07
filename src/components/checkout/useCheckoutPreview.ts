@@ -10,6 +10,10 @@ import type { OrderTotals } from "@/lib/pricing";
 export interface ServerTotals {
   totals: OrderTotals;
   gstMode: GstMode;
+  /** Smallest orderValue that can be ordered. 0 = no minimum. */
+  minOrderValue: number;
+  /** Total including GST, before any coupon discount. */
+  orderValue: number;
 }
 
 export const cartKeyOf = (items: CartItem[]) => items.map((i) => `${i.variantId}:${i.quantity}:${i.unitPrice}`).join("|");
@@ -33,7 +37,9 @@ export function useCheckoutPreview(
   items: CartItem[],
   enabled: boolean,
   applyPriceChanges: (changes: { variantId: string; newPrice: number }[]) => void
-): { data: ServerTotals | null; isLoading: boolean } {
+): { data: ServerTotals | null; isLoading: boolean; stock: Record<string, number> } {
+  // Kept while totals reload: stock doesn't depend on the quantities, so its warning shouldn't flicker.
+  const [stock, setStock] = useState<Record<string, number>>({});
   const [result, setResult] = useState<{ key: string; data: ServerTotals | null } | null>(null);
   const cartKey = cartKeyOf(items);
   const active = enabled && items.length > 0;
@@ -50,13 +56,14 @@ export function useCheckoutPreview(
             return;
           }
           const { preview } = res;
+          setStock(preview.stock);
           if (preview.priceChanges.length > 0) {
             // Updating the cart changes its key, which fetches fresh totals.
             applyPriceChanges(preview.priceChanges);
             notifyPriceChanges();
             return;
           }
-          setResult({ key: cartKey, data: { totals: preview.totals, gstMode: preview.gstMode } });
+          setResult({ key: cartKey, data: { totals: preview.totals, gstMode: preview.gstMode, minOrderValue: preview.minOrderValue, orderValue: preview.orderValue } });
         })
         .catch(() => {
           if (!cancelled) setResult({ key: cartKey, data: null });
@@ -69,5 +76,5 @@ export function useCheckoutPreview(
   }, [active, cartKey, items, applyPriceChanges]);
 
   const current = active && result?.key === cartKey ? result : null;
-  return { data: current?.data ?? null, isLoading: active && !current };
+  return { data: current?.data ?? null, isLoading: active && !current, stock };
 }

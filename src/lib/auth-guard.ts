@@ -77,6 +77,7 @@ export async function requireUser(): Promise<AuthContext> {
 export async function requireApprovedCustomer(): Promise<AuthContext> {
   const ctx = await requireUser();
   if (isAdminRole(ctx.role)) return ctx;
+  if (ctx.role !== "customer") throw new AuthorizationError("Customer account required.");
   if (ctx.approvalStatus !== APPROVAL_STATUSES.APPROVED) {
     throw new AuthorizationError("Account pending approval.");
   }

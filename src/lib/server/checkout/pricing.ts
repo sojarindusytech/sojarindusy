@@ -11,8 +11,11 @@ import type { PricedCart } from "@/lib/server/checkout/cart";
  * invoices and quotes). Default rate and seller state come from Sales Settings; place of supply from the customer's profile state
  * (the same source the invoice uses). Null when Sales Settings can't be read:
  * checkout must not guess the tax.
+ *
+ * Also carries the minimum order value from the same settings row (0 = no minimum),
+ * compared with the total including GST, before any coupon discount.
  */
-export async function loadOrderTaxBasis(customerState: string | null | undefined): Promise<OrderTaxBasis | null> {
+export async function loadOrderTaxBasis(customerState: string | null | undefined): Promise<(OrderTaxBasis & { minOrderValue: number }) | null> {
   const settings = await loadSalesSettings();
   if (!settings) return null;
   return {
@@ -20,6 +23,7 @@ export async function loadOrderTaxBasis(customerState: string | null | undefined
     defaultGstRate: Number(settings.default_gst_rate),
     sellerStateCode: settings.state_code || null,
     placeOfSupply: placeOfSupplyFor(customerState),
+    minOrderValue: Number(settings.min_order_value) || 0,
   };
 }
 

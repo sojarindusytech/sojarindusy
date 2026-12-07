@@ -16,9 +16,9 @@ export default function ProductsLoading() {
     <div className="min-h-screen bg-slate-50">
       <LoadingAnnouncement label="Loading the product catalogue…" />
       <div aria-hidden="true">
-        <CatalogHeaderSkeleton parts={2} eyebrow lines={3} />
+        <CatalogHeaderSkeleton parts={2} search />
         <div className={CATALOG_BODY}>
-          <div className="space-y-4">
+          <div className="space-y-4 sm:space-y-5">
             <SectionHeadingSkeleton />
             <CategoryGridSkeleton count={10} />
           </div>

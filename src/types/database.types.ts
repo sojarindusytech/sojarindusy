@@ -338,6 +338,8 @@ export interface SalesSettings {
   quote_delivery_terms: string | null;
   /** Copies printed on the invoice PDF, one page set each. */
   invoice_copies: import("@/lib/invoice").InvoiceCopy[];
+  /** Smallest online order total, incl. GST and before coupon (20261207_min_order_value). 0 = no minimum. */
+  min_order_value?: number;
   /** Books closed up to and including this date (20261024_ledger). null = open. */
   books_locked_until?: string | null;
   /** Company name in Tally for the Tally export. null = the company open in Tally. */

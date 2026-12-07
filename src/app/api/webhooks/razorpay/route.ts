@@ -43,6 +43,8 @@ export async function POST(req: Request) {
         if (payment?.order_id) {
           const outcome = await confirmOnlinePayment({ rzpOrderId: payment.order_id, rzpPaymentId: payment.id, trusted: true });
           // Not ours (another integration on the same account) or already handled: nothing to retry.
+          // Paid, but the receipt wasn't stored: ask Razorpay to send it again, or the payment is lost.
+          if (!outcome.ok && outcome.code === "RECEIPT_FAILED") throw new Error(`receipt not stored for ${payment.id}`);
           if (!outcome.ok && outcome.code !== "INTENT_NOT_FOUND") {
             console.warn("[razorpay webhook]", body.event, payment.id, outcome.code);
           }

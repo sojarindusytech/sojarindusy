@@ -107,6 +107,17 @@ export async function getAllProducts(): Promise<Product[]> {
   }
 }
 
+/** Full products for these ids, in brochure order. */
+export async function getProductsByIds(ids: string[]): Promise<Product[]> {
+  if (ids.length === 0) return [];
+  try {
+    return await loadProducts(ids);
+  } catch (err) {
+    console.error("[catalog] getProductsByIds:", err);
+    return [];
+  }
+}
+
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
     const { data, error } = await createAdminClient()

@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { placeOrder } from "@/lib/server/rpc";
+import { placeCreditOrder, placeOrder } from "@/lib/server/rpc";
 import { notifyAll } from "@/lib/server/notifications";
 import { checkReorderForStock } from "@/lib/server/purchase-orders";
 import { loadPricedCart, type PriceChange } from "@/lib/server/checkout/cart";
@@ -53,6 +53,12 @@ export type PlaceOrderOutcome =
       priceChanges?: PriceChange[];
     };
 
+/** Why a checkout request can't be used as it is, or null. Run before taking money, so a paid order can't fail on it. */
+export function checkoutRequestError(input: Omit<PlaceOrderInput, "user">): string | null {
+  const parsed = placeOrderSchema.safeParse(input);
+  return parsed.success ? null : parsed.error.issues[0]?.message ?? orderErrorMessage("INVALID_REQUEST");
+}
+
 /**
  * Places a customer's order.
  *
@@ -64,8 +70,19 @@ export type PlaceOrderOutcome =
  * reservation and order insert happen in one locked database step (place_order).
  *
  * The caller must already have verified the user is an approved customer.
+ *
+ * `paidAmount`: the money already taken online. The order must cost exactly that (GST, a coupon or a
+ * setting may have changed since). The minimum order value was checked before payment and is not
+ * re-checked, so raising it in between doesn't turn a paid order into a refund.
+ * `enforceCreditLimit`: a pay-later order must fit in the customer's credit limit.
  */
-export async function placeCustomerOrder(input: PlaceOrderInput): Promise<PlaceOrderOutcome> {
+export async function placeCustomerOrder(
+  input: PlaceOrderInput,
+  { paidAmount, enforceCreditLimit = false }: { paidAmount?: number; enforceCreditLimit?: boolean } = {}
+): Promise<PlaceOrderOutcome> {
+  const differsFromPaid = (total: number) => paidAmount !== undefined && Math.round(total * 100) !== Math.round(paidAmount * 100);
+  const mismatch = { ok: false, code: "PAYMENT_TOTAL_MISMATCH", message: orderErrorMessage("PAYMENT_TOTAL_MISMATCH") } as const;
+
   const parsed = placeOrderSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, code: "INVALID_REQUEST", message: parsed.error.issues[0]?.message ?? orderErrorMessage("INVALID_REQUEST") };
@@ -78,6 +95,7 @@ export async function placeCustomerOrder(input: PlaceOrderInput): Promise<PlaceO
   // last use is the one this very order took) and wrongly report an error.
   const existing = await findOrderForAttempt(user.id, idempotencyKey);
   if (existing) {
+    if (differsFromPaid(Number(existing.total_amount))) return mismatch;
     return { ok: true, orderId: existing.id, orderNumber: existing.order_number, totalAmount: Number(existing.total_amount), replayed: true };
   }
 
@@ -121,8 +139,13 @@ export async function placeCustomerOrder(input: PlaceOrderInput): Promise<PlaceO
     return { ok: false, code: "CHECKOUT_UNAVAILABLE", message: orderErrorMessage("CHECKOUT_UNAVAILABLE") };
   }
   const priced = priceCart(cart, taxBasis, couponDiscount);
+  if (differsFromPaid(priced.totals.total)) return mismatch;
+  // Order value = total including GST, ignoring the coupon discount.
+  if (paidAmount === undefined && priceCart(cart, taxBasis, null).totals.total < taxBasis.minOrderValue) {
+    return { ok: false, code: "BELOW_MIN_ORDER_VALUE", message: orderErrorMessage("BELOW_MIN_ORDER_VALUE", { min: taxBasis.minOrderValue }) };
+  }
 
-  const { data, error } = await placeOrder({
+  const { data, error } = await (enforceCreditLimit ? placeCreditOrder : placeOrder)({
     user_id: user.id,
     idempotency_key: idempotencyKey,
     shipping_address: shippingAddress,

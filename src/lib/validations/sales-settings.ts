@@ -146,6 +146,12 @@ export const salesSettingsSchema = z.object({
     .optional(),
   supplier_payment_next_number: z.coerce.number().int("Must be a whole number.").min(1, "Counter must be at least 1.").optional(),
   supplier_payment_pad: z.coerce.number().int().min(1).max(8).optional(),
+  /** Smallest online order total, incl. GST and before coupon. Blank or 0 = no minimum. */
+  min_order_value: z.coerce
+    .number("Enter an amount.")
+    .min(0, "Minimum order value cannot be negative.")
+    .max(99_999_999, "Minimum order value is too large.")
+    .optional(),
   /** Books closed up to and including this date. Blank = open. */
   books_locked_until: z
     .string()

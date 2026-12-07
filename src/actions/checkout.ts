@@ -1,12 +1,18 @@
 "use server";
 
 import { guardOrError, requireApprovedCustomer } from "@/lib/auth-guard";
+import { loadSalesSettings } from "@/lib/sales-settings";
 import {
   MAX_CHECKOUT_LINES,
   previewCheckout,
   sanitizePreviewItems,
   type CheckoutPreview,
 } from "@/lib/server/checkout/preview";
+
+/** Minimum order value for the cart's warning (0 = none). Public: visitors can fill a cart before logging in. */
+export async function getMinOrderValue(): Promise<number> {
+  return Number((await loadSalesSettings())?.min_order_value) || 0;
+}
 
 /**
  * The cart's totals as the order will store them: current prices, GST per SKU

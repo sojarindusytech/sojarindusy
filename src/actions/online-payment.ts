@@ -14,7 +14,7 @@ import {
 /** What the checkout shows: pay online only, choose, or the pay-later purchase order (gateway off). */
 export async function getCheckoutPaymentOptions() {
   const guard = await guardOrError(requireApprovedCustomer);
-  if (!guard.ctx) return { online: false, mustPayOnline: false, hasCredit: false };
+  if (!guard.ctx) return { online: false, mustPayOnline: false, hasCredit: false, enforceCreditLimit: false };
   return paymentOptionsFor(guard.ctx.userId);
 }
 
