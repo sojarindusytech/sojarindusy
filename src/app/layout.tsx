@@ -24,6 +24,15 @@ export const metadata: Metadata = {
   title: "Sojar Solutions - Industrial Manufacturing & B2B Procurement Platform",
   description:
     "Next-generation B2B manufacturing marketplace for precision fasteners, valves, flanges, and engineered hardware.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/site.webmanifest",
 };
 
 import { CartProvider } from "@/context/CartContext";

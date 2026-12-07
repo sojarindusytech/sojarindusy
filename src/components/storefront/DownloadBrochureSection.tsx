@@ -1,21 +1,19 @@
 import React from "react";
 import Image from "next/image";
-import { Download } from "lucide-react";
+import { BrochureDownloadButton } from "@/components/storefront/BrochureDownloadButton";
 
 interface DownloadBrochureSectionProps {
   /**
    * Optional custom image URL. Defaults to an industrial precision tooling Unsplash image.
    */
   imageSrc?: string;
-  brochureUrl?: string;
 }
 
 export function DownloadBrochureSection({
   imageSrc = "/assets/images/brochure-cover.webp",
-  brochureUrl = "/assets/sojar-indusy-brochure.pdf",
 }: DownloadBrochureSectionProps) {
   return (
-    <section className="w-full bg-white py-10 sm:py-14 lg:py-16">
+    <section id="brochure" className="w-full scroll-mt-24 bg-white py-10 sm:py-14 lg:py-16">
       <div className="container mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Soft Off-White Panel */}
         <div className="bg-[#F8FAFC] border border-slate-100 rounded-3xl p-8 sm:p-12 lg:p-16">
@@ -47,14 +45,7 @@ export function DownloadBrochureSection({
               </p>
 
               <div className="pt-1 sm:pt-2">
-                <a
-                  href={brochureUrl}
-                  download="Sojar-Solutions-Brochure.pdf"
-                  className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-lg bg-[#024AE5] hover:bg-[#013bb8] text-white font-bold text-sm sm:text-base transition-all duration-200 shadow-md hover:shadow-lg active:scale-95 cursor-pointer font-skoda"
-                >
-                  <span>Download Brochure</span>
-                  <Download className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-                </a>
+                <BrochureDownloadButton />
               </div>
             </div>
           </div>

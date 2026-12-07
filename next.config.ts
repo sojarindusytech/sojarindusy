@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     "/api/invoices/[id]/pdf": ["./src/assets/fonts/**"],
     "/api/quotes/[id]/pdf": ["./src/assets/fonts/**"],
     "/api/payments/[id]/pdf": ["./src/assets/fonts/**"],
+    // Kept out of public/: served only after contact details are given.
+    "/api/brochure": ["./src/assets/docs/**"],
   },
   images: {
     remotePatterns: [
