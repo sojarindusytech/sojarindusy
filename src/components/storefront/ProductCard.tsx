@@ -5,6 +5,8 @@ import { ArrowRight, Package } from "lucide-react";
 import { ImagePlaceholder } from "@/components/common/ImagePlaceholder";
 import { Product } from "@/types/database.types";
 
+import { shortDescriptionText } from "@/lib/seo";
+
 interface ProductCardProps {
   product: Product;
   categoryPath?: string;
@@ -13,17 +15,7 @@ interface ProductCardProps {
 export function ProductCard({ product, categoryPath }: ProductCardProps) {
 
   // 1. Clean description parser (handles JSON stringified maps or plain text)
-  let displayDescription = product.short_description || "";
-  if (displayDescription.startsWith("{")) {
-    try {
-      const parsed = JSON.parse(displayDescription);
-      const values = Object.values(parsed);
-      const validVal = values.find((v) => typeof v === "string" && v.trim() !== "");
-      displayDescription = (validVal as string) || "";
-    } catch {
-      // Keep as-is if parse fails
-    }
-  }
+  const displayDescription = shortDescriptionText(product.short_description);
 
   // 2. Intelligent attribute & spec chip deduplication
   const chipSet = new Set<string>();

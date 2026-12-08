@@ -170,7 +170,7 @@ export function Navbar({
                 aria-expanded={productsOpen}
                 className={cn(
                   "rounded-md px-3.5 py-1.5 text-sm font-bold transition-colors flex items-center gap-1",
-                  pathname.startsWith("/products") || pathname.startsWith("/categories")
+                  pathname.startsWith("/products")
                     ? "bg-blue-50 text-[#024AE5]"
                     : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                 )}

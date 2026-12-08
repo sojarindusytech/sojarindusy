@@ -1,5 +1,13 @@
 import type { NextConfig } from "next";
 
+/** Product pages of the old website (sojarindusy.com/product/...) and where they are now. */
+const OLD_PRODUCTS = {
+  "end-mills": "/products/end-mills",
+  drills: "/products/drills",
+  "oscillating-blades": "/products/oscillating-blades",
+  "customized-carbide-wear-parts": "/products/carbide-parts",
+};
+
 const nextConfig: NextConfig = {
   // Invoice PDFs read Roboto from disk at render time; make sure it ships with the route.
   outputFileTracingIncludes: {
@@ -33,9 +41,27 @@ const nextConfig: NextConfig = {
         source: "/products/:category+/:slug",
         destination: "/products/:slug",
       },
+    ];
+  },
+  async redirects() {
+    return [
+      // /categories/... was a second copy of the /products/... category pages.
+      { source: "/categories/:path*", destination: "/products/:path*", permanent: true },
+      // Old website: /product/Drills and its ~9,900 "/product/city/drills-manufacturer-in-surat" pages.
+      ...Object.entries(OLD_PRODUCTS).flatMap(([slug, destination]) => [
+        { source: `/product/${slug}`, destination, permanent: true },
+        { source: `/product/:area(state|city|area)/:page(${slug}-manufacturer-in-.*)`, destination, permanent: true },
+      ]),
+      { source: "/product/:path*", destination: "/products", permanent: true },
+    ];
+  },
+  // Account, checkout and staff pages stay out of search results (see app/robots.ts).
+  async headers() {
+    return [
       {
-        source: "/categories/:path+/:slug",
-        destination: "/categories/:slug",
+        source:
+          "/:section(login|signup|forgot-password|reset-password|checkout|pending-approval|application-rejected|auth|admin|dashboard|manufacturer)/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
     ];
   },

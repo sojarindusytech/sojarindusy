@@ -8,6 +8,7 @@ import { Toaster } from "react-hot-toast";
 import { Suspense } from "react";
 import { TopProgressBar } from "@/components/common/TopProgressBar";
 import { CatalogLoadingBoundary } from "@/components/common/CatalogLoadingBoundary";
+import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -22,9 +23,14 @@ const skodaPro = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Sojar Solutions - Industrial Manufacturing & B2B Procurement Platform",
-  description:
-    "Next-generation B2B manufacturing marketplace for precision fasteners, valves, flanges, and engineered hardware.",
+  metadataBase: new URL(SITE_URL),
+  // Defaults for pages without their own (lib/seo.ts pageMetadata). No canonical here: every page would inherit it.
+  title: `${SITE_NAME} - Solid Carbide Tools & Custom Wear Parts`,
+  description: SITE_DESCRIPTION,
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image" },
+  // Google Search Console, "HTML tag" method: the content="..." value.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },

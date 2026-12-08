@@ -1,12 +1,14 @@
 import React from "react";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ContactSection } from "@/components/storefront/ContactSection";
 
-export const metadata: Metadata = {
-  title: "Contact Us | Sojar Solutions",
+export const metadata: Metadata = pageMetadata({
+  title: "Contact Us",
   description:
     "Get in touch with Sojar Solutions for precision carbide tooling, custom industrial wear parts, technical support, and partnership inquiries.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

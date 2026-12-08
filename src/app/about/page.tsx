@@ -1,13 +1,15 @@
 import React from "react";
 import Image from "next/image";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { CheckCircle2, Target, Handshake } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "About Us | Sojar Solutions",
+export const metadata: Metadata = pageMetadata({
+  title: "About Us",
   description:
     "Learn about Sojar Solutions - Industrial manufacturing leaders in precision engineering and high-performance tooling solutions.",
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   const cards = [
