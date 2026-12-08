@@ -118,7 +118,7 @@ export function SkuPicker({
               className={cn("w-full text-left px-3 py-2 hover:bg-blue-50 text-xs", i === 0 && "bg-slate-50")}
             >
               <span className="font-bold text-slate-900"><Highlight text={h.sku} query={query} /></span>
-              <span className="text-slate-500"> · {h.title} · {inr(h.list_price)}</span>
+              <span className="text-slate-500"> · {h.size}{h.size !== h.title && ` · ${h.title}`} · {inr(h.list_price)}</span>
               {showStock && <span className={h.available > 0 ? "text-emerald-700" : "text-rose-600"}> · {h.available} available</span>}
             </button>
           ))}
@@ -151,7 +151,7 @@ export const blankLine = (over: Partial<LineRow> = {}): LineRow => ({
 /** A catalogue SKU as a line: price, HSN and GST from the SKU. */
 export const lineFromSku = (hit: InvoiceSkuHit): LineRow =>
   blankLine({
-    name: hit.sku, sku: hit.sku, description: hit.title, hsn: hit.hsn_code ?? "",
+    name: hit.sku, sku: hit.sku, description: hit.size, hsn: hit.hsn_code ?? "",
     unitPrice: String(hit.list_price), gstRate: hit.gst_rate === null ? "" : String(hit.gst_rate), available: hit.available,
   });
 

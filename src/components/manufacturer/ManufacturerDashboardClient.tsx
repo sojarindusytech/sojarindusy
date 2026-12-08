@@ -4,6 +4,7 @@ import { useUrlState } from "@/lib/use-url-state";
 import { useState, useMemo } from "react";
 import { PurchaseOrder } from "@/types/database.types";
 import { Highlight } from "@/components/common/Highlight";
+import { toolSize } from "@/lib/tool-size";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -329,7 +330,7 @@ export function ManufacturerDashboardClient({
                       {/* Product & SKU */}
                       <TableCell className="whitespace-nowrap">
                         <div className="font-semibold text-slate-900">
-                          {po.product_title}
+                          {toolSize(po.variant && { ...po.variant, specifications: specs }, po.product_title)}
                         </div>
                         <div className="font-mono text-[12px] text-[#024AE5] font-bold">
                           <Highlight text={po.sku_code} query={searchQuery} />

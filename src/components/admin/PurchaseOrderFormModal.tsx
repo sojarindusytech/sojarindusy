@@ -59,7 +59,7 @@ export function PurchaseOrderFormModal({ onOpenChange, onCreated }: { onOpenChan
             <Label>SKU *</Label>
             {sku ? (
               <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
-                <span><span className="font-bold text-slate-900">{sku.sku}</span><span className="text-slate-500"> · {sku.title} · {sku.available} available</span></span>
+                <span><span className="font-bold text-slate-900">{sku.sku}</span><span className="text-slate-500"> · {sku.size} · {sku.available} available</span></span>
                 <button type="button" className="text-[#024AE5] font-semibold cursor-pointer" onClick={() => setSku(null)}>Change</button>
               </div>
             ) : (

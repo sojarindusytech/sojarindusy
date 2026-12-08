@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { resetProgress, startProgress, useProgressActive } from "@/lib/progress";
 import { setSkeletonHint } from "@/lib/skeleton-hint";
@@ -14,6 +14,15 @@ export function TopProgressBar() {
   const active = useProgressActive();
   const pathname = usePathname();
   const search = useSearchParams().toString();
+
+  // A clicked link starts at the top, even while the new page is still empty: Next.js scrolls only once
+  // there is content, and until then a page that was scrolled down would sit on the footer.
+  // Back / Forward are not clicks and keep the browser's own scroll position.
+  const scrollToTopFor = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (scrollToTopFor.current === pathname) window.scrollTo(0, 0);
+    scrollToTopFor.current = null;
+  }, [pathname]);
 
   // The new page rendered: the navigation is over.
   useEffect(() => {
@@ -33,6 +42,7 @@ export function TopProgressBar() {
       // Tell the next page's placeholder what it is about to show (see lib/skeleton-hint.ts).
       // Tied to this address, so it holds for the whole load (lib/skeleton-hint.ts).
       setSkeletonHint(a.getAttribute("data-skeleton"), url.href);
+      scrollToTopFor.current = url.hash || url.pathname === window.location.pathname ? null : url.pathname;
       const done = startProgress();
       // Safety net: never leave the bar stuck if the navigation was cancelled.
       window.setTimeout(done, 15000);

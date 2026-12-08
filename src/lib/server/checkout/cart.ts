@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { toolSize, type ToolDimensions } from "@/lib/tool-size";
 import { roundMoney } from "@/lib/pricing";
 
 /** A cart line as the browser sends it. Only variantId and quantity are trusted. */
@@ -16,7 +17,8 @@ export interface PricedCartLine {
   variantId: string;
   productId: string;
   sku: string;
-  productTitle: string;
+  /** Size code (lib/tool-size.ts), or the product title when the SKU has no sizes: the name on the order. */
+  name: string;
   quantity: number;
   unitPrice: number;
   lineTotal: number;
@@ -48,7 +50,7 @@ export interface PricedCart {
   stock: Record<string, number>;
 }
 
-interface VariantRow {
+interface VariantRow extends ToolDimensions {
   id: string;
   sku: string;
   list_price: number | string;
@@ -82,7 +84,7 @@ export async function loadPricedCart(input: CartLineInput[]): Promise<PricedCart
 
   const { data: variantData, error } = await adminDb
     .from("product_variants")
-    .select("id, sku, list_price, min_order_quantity, stock_quantity, reserved_quantity, gst_rate, is_archived, product_id, products(id, title, is_active)")
+    .select("id, sku, list_price, min_order_quantity, stock_quantity, reserved_quantity, gst_rate, is_archived, product_id, diameter, flute_length, overall_length, shank_diameter, specifications, products(id, title, is_active)")
     .in("id", lines.map((l) => l.variantId));
   if (error) throw new Error(`Could not load cart SKUs: ${error.message}`);
 
@@ -128,7 +130,7 @@ export async function loadPricedCart(input: CartLineInput[]): Promise<PricedCart
       variantId: v.id,
       productId: v.product_id,
       sku: v.sku,
-      productTitle: v.products.title,
+      name: toolSize(v, v.products.title),
       quantity: line.quantity,
       unitPrice,
       lineTotal,

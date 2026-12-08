@@ -34,6 +34,7 @@ import {
   FileSpreadsheet,
   ExternalLink,
   Package,
+  AlertTriangle,
 } from "lucide-react";
 import { ImagePlaceholder } from "@/components/common/ImagePlaceholder";
 import {
@@ -48,6 +49,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { cn } from "@/lib/utils";
+import { IconAction } from "@/components/common/IconAction";
+import { specLabel, toolSize } from "@/lib/tool-size";
 import toast from "react-hot-toast";
 
 type SortKey =
@@ -909,7 +912,7 @@ export function ProductDetailsClient({
                         </th>
                       )}
 
-                      {/* SHANK DIA (d) Filter Dropdown */}
+                      {/* SHANK DIA (D2) Filter Dropdown */}
                       {hasShankDiameter && (
                         <th className="px-2 py-2 text-center align-middle min-w-[95px]">
                           {availableShanks.length > 0 ? (
@@ -951,10 +954,10 @@ export function ProductDetailsClient({
                               }}
                             >
                               <SelectTrigger className="h-8 w-full text-xs font-semibold bg-white border-slate-200 shadow-none hover:border-slate-300 px-2.5">
-                                <SelectValue placeholder={`All ${spec}`} />
+                                <SelectValue placeholder={`All ${specLabel(spec)}`} />
                               </SelectTrigger>
                               <SelectContent className="bg-white border-slate-200 shadow-lg text-xs">
-                                <SelectItem value="ALL">All {spec}</SelectItem>
+                                <SelectItem value="ALL">All {specLabel(spec)}</SelectItem>
                                 {availableCustomSpecs[spec].map((v) => (
                                   <SelectItem key={v} value={v}>
                                     {v}
@@ -1083,7 +1086,7 @@ export function ProductDetailsClient({
                         </th>
                       )}
 
-                      {/* SHANK DIA (d) */}
+                      {/* SHANK DIA (D2) */}
                       {hasShankDiameter && (
                         <th
                           onClick={() => handleSortClick("shank_diameter")}
@@ -1091,7 +1094,7 @@ export function ProductDetailsClient({
                           title="Sort by Shank Diameter"
                         >
                           <div className="flex items-center justify-center gap-1.5">
-                            <span>SHANK DIA (d)</span>
+                            <span>SHANK DIA (D2)</span>
                             {sortKey === "shank_diameter" ? (
                               sortDir === "asc" ? (
                                 <ArrowUp className="h-3.5 w-3.5 text-blue-400" />
@@ -1113,7 +1116,7 @@ export function ProductDetailsClient({
                           className="px-2 py-3.5 text-center cursor-pointer hover:bg-slate-800/80 transition-colors whitespace-nowrap min-w-[95px]"
                         >
                           <div className="flex items-center justify-center gap-1.5">
-                            <span>{spec}</span>
+                            <span>{specLabel(spec)}</span>
                             {sortKey === spec ? (
                               sortDir === "asc" ? (
                                 <ArrowUp className="h-3.5 w-3.5 text-blue-400" />
@@ -1202,6 +1205,10 @@ export function ProductDetailsClient({
                         const qty = quantities[v.id] ?? minQty;
                         const availableStock = v.stock_quantity ?? 0;
                         const exceedsStock = qty > availableStock;
+                        const stockNotice =
+                          availableStock > 0
+                            ? `Only ${availableStock} in stock. Any additional quantity will take approximately 1 month to be delivered.`
+                            : "Out of stock. Delivery will take approximately 1 month.";
                         return (
                           <tr
                             key={v.id}
@@ -1273,24 +1280,20 @@ export function ProductDetailsClient({
                                     <Plus className="h-3 w-3" />
                                   </button>
                                 </div>
-                                {v.min_order_quantity && v.min_order_quantity > 0 ? (
-                                  <span
-                                    className="text-[11px] text-slate-400 font-medium whitespace-nowrap"
-                                    title="Minimum order quantity"
-                                  >
-                                    Min: {v.min_order_quantity}
-                                  </span>
-                                ) : null}
-                                {/* Backorder notice: ordering beyond stock is allowed, but the
-                                    customer is told the overflow ships on a longer lead time. */}
-                                {canViewPrices && exceedsStock ? (
-                                  <span
-                                    role="status"
-                                    className="block max-w-[200px] text-center text-[11px] font-medium leading-tight text-amber-700 whitespace-normal"
-                                  >
-                                    Only {availableStock} units are currently in stock. Any
-                                    additional quantity ordered will take approximately 1 month to
-                                    be delivered.
+                                {v.min_order_quantity || (canViewPrices && exceedsStock) ? (
+                                  <span className="flex h-4 items-center gap-1 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+                                    {v.min_order_quantity ? <span title="Minimum order quantity">Min: {v.min_order_quantity}</span> : null}
+                                    {/* Backorder notice: ordering beyond stock is allowed, but the rest ships
+                                        later. Hover for the message; a tap shows it on touch screens. */}
+                                    {canViewPrices && exceedsStock ? (
+                                      <IconAction
+                                        label={stockNotice}
+                                        onClick={() => toast(stockNotice, { id: "stock-notice" })}
+                                        className="h-5 w-5 text-amber-600 hover:text-amber-700 [&_svg]:h-3.5 [&_svg]:w-3.5"
+                                      >
+                                        <AlertTriangle />
+                                      </IconAction>
+                                    ) : null}
                                   </span>
                                 ) : null}
                               </div>
@@ -1322,14 +1325,14 @@ export function ProductDetailsClient({
                                       ...(v.diameter != null ? { "Dia (D)": `${v.diameter}mm` } : {}),
                                       ...(v.flute_length != null ? { "Flute Length (H)": `${v.flute_length}mm` } : {}),
                                       ...(v.overall_length != null ? { "Overall Length (L)": `${v.overall_length}mm` } : {}),
-                                      ...(v.shank_diameter != null ? { "Shank Dia (d)": `${v.shank_diameter}mm` } : {}),
+                                      ...(v.shank_diameter != null ? { "Shank Dia (D2)": `${v.shank_diameter}mm` } : {}),
                                     };
                                     addItem(
                                       {
                                         variantId: v.id,
                                         productId: product.id,
                                         sku: v.sku,
-                                        title: product.title,
+                                        title: toolSize(v, product.title),
                                         unitPrice: v.list_price || 0,
                                         image: gallery[0],
                                         specifications: itemSpecs,

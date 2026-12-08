@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Toaster } from "react-hot-toast";
 import { Suspense } from "react";
 import { TopProgressBar } from "@/components/common/TopProgressBar";
+import { CatalogLoadingBoundary } from "@/components/common/CatalogLoadingBoundary";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -64,7 +65,10 @@ export default function RootLayout({
         <ThemeProvider>
           <CartProvider>
             <GlobalHeader />
-            <main className="flex-1 bg-white">{children}</main>
+            {/* At least a screen tall (less the header), so the footer is never in view while a page loads. */}
+            <main className="min-h-[calc(100vh-65px)] flex-1 bg-white">
+              <CatalogLoadingBoundary>{children}</CatalogLoadingBoundary>
+            </main>
             <Footer />
             <CartDrawer />
           </CartProvider>

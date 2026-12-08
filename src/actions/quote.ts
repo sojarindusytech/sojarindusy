@@ -3,6 +3,7 @@ import { recordAudit } from "@/lib/server/audit";
 
 import { selectAll } from "@/lib/server/select-all";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { toolSize } from "@/lib/tool-size";
 import { AuthorizationError, requireAdmin, requireApprovedCustomer } from "@/lib/auth-guard";
 import { loadSalesSettings } from "@/lib/sales-settings";
 import { amountInWords, computeInvoice, stateCodeOf, type InvoiceLineInput } from "@/lib/invoice";
@@ -271,7 +272,7 @@ export async function createCartQuote(
     if (!settings) return { success: false, error: "Quotations are not available right now." };
 
     const { data: variantRows } = await (db.from("product_variants") as any)
-      .select("id, sku, list_price, gst_rate, hsn_code, is_archived, products(title)")
+      .select("id, sku, list_price, gst_rate, hsn_code, is_archived, diameter, flute_length, overall_length, shank_diameter, specifications, products(title)")
       .in("id", [...wanted.keys()]);
     const variants = new Map<string, any>(((variantRows as any[]) ?? []).map((v) => [v.id, v]));
     if ([...wanted.keys()].some((id) => !variants.get(id) || variants.get(id).is_archived)) {
@@ -323,7 +324,7 @@ export async function createCartQuote(
         return {
           name: v.sku,
           sku: v.sku,
-          description: v.products?.title ?? null,
+          description: toolSize(v, v.products?.title ?? "") || null,
           hsn: v.hsn_code ?? null,
           quantity: qty,
           unitPrice: Number(v.list_price) || 0,
