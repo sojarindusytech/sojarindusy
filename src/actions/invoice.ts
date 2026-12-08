@@ -4,6 +4,7 @@ import { recordAudit } from "@/lib/server/audit";
 
 import { selectAll } from "@/lib/server/select-all";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { toolSize, type ToolDimensions } from "@/lib/tool-size";
 import { requireAdmin, requireUser } from "@/lib/auth-guard";
 import { loadSalesSettings } from "@/lib/sales-settings";
 import { amountInWords, computeInvoice, stateCodeOf, type InvoiceLineInput } from "@/lib/invoice";
@@ -306,6 +307,8 @@ export interface InvoiceSkuHit {
   id: string;
   sku: string;
   title: string;
+  /** Size code printed under the SKU; the title when the SKU has no sizes. */
+  size: string;
   list_price: number;
   gst_rate: number | null;
   hsn_code: string | null;
@@ -313,13 +316,14 @@ export interface InvoiceSkuHit {
   available: number;
 }
 
-const SKU_SELECT = "id, sku, list_price, gst_rate, hsn_code, stock_quantity, reserved_quantity, products(title)";
+const SKU_SELECT = "id, sku, list_price, gst_rate, hsn_code, stock_quantity, reserved_quantity, diameter, flute_length, overall_length, shank_diameter, specifications, products(title)";
 
 function toSkuHit(v: any): InvoiceSkuHit {
   return {
     id: v.id,
     sku: v.sku,
     title: v.products?.title ?? "",
+    size: toolSize(v, v.products?.title ?? ""),
     list_price: Number(v.list_price) || 0,
     gst_rate: v.gst_rate === null || v.gst_rate === undefined ? null : Number(v.gst_rate),
     hsn_code: v.hsn_code ?? null,
@@ -566,9 +570,9 @@ export async function createInvoiceFromOrder(orderId: string): Promise<Result<{ 
 
     const skus = items.map((i) => i.sku).filter(Boolean);
     const { data: variants } = await (db.from("product_variants") as any)
-      .select("sku, gst_rate, hsn_code")
+      .select("sku, gst_rate, hsn_code, diameter, flute_length, overall_length, shank_diameter, specifications, products(title)")
       .in("sku", skus);
-    const bySku = new Map<string, { gst_rate: number | null; hsn_code: string | null }>(
+    const bySku = new Map<string, ToolDimensions & { gst_rate: number | null; hsn_code: string | null; products: { title: string } | null }>(
       ((variants as any[]) ?? []).map((v) => [v.sku, v])
     );
 
@@ -590,7 +594,8 @@ export async function createInvoiceFromOrder(orderId: string): Promise<Result<{ 
       return {
         name: i.sku || i.name,
         sku: i.sku,
-        description: i.sku ? i.name : null,
+        // Orders placed before size codes hold the product title; the SKU gives the code.
+        description: i.sku ? toolSize(v, v?.products?.title ?? i.name) : null,
         hsn: v?.hsn_code ?? null,
         quantity: i.quantity,
         unitPrice: i.unit_price,

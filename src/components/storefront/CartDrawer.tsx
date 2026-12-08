@@ -143,10 +143,6 @@ export function CartDrawer() {
                   key={item.variantId}
                   item={item}
                   stock={stock[item.variantId]}
-                  details={Object.entries(item.specifications ?? {})
-                    .filter(([k, v]) => v && k !== "ShortDescription" && k !== "Tag")
-                    .map(([k, v]) => `${k}: ${v}`)
-                    .join(" · ")}
                 />
               ))}
             </ul>

@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { getOrderAmounts } from "@/lib/order-amounts";
 import { safeHttpUrl } from "@/lib/url";
 import { Highlight } from "@/components/common/Highlight";
+import { itemSize } from "@/lib/tool-size";
 import { OrderDiscountRow } from "@/components/common/OrderDiscountRow";
 import { Order, Profile, OrderItem } from "@/types/database.types";
 import { ORDER_STATUSES, ORDER_STATUS_CONFIG, OrderStatus } from "@/lib/constants";
@@ -616,7 +617,7 @@ export function CustomerOrdersView({ orders }: CustomerOrdersViewProps) {
                       activeOrderDetails.items.map((item: OrderItem, idx: number) => (
                         <TableRow key={idx} className="text-xs">
                           <TableCell className="py-2.5">
-                            <div className="font-bold text-slate-900">{item.name}</div>
+                            <div className="font-bold text-slate-900">{itemSize(item.name, item.specifications)}</div>
                             <div className="font-mono text-[12px] font-bold text-[#024AE5]">
                               <Highlight text={item.sku} query={orderSearch} />
                             </div>

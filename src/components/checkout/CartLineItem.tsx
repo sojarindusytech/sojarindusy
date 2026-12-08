@@ -4,19 +4,18 @@ import Image from "next/image";
 import { Minus, Package, Plus } from "lucide-react";
 import { useCart, type CartItem } from "@/context/CartContext";
 import { formatInr } from "@/lib/pricing";
+import { itemSize } from "@/lib/tool-size";
 
 const STEP_BUTTON =
   "flex h-8 w-8 cursor-pointer items-center justify-center text-slate-600 hover:text-[#024AE5] disabled:pointer-events-none disabled:opacity-40";
 
-/** One cart line (photo, name, SKU, quantity, price), shared by the cart drawer and the checkout summary. */
+/** One cart line (photo, size code, SKU, quantity, price), shared by the cart drawer and the checkout summary. */
 export function CartLineItem({
   item,
-  details,
   stock,
   disabled = false,
 }: {
   item: CartItem;
-  details?: string;
   /** Units free to sell, when known. Ordering more is allowed; the line then says the rest ships later. */
   stock?: number;
   disabled?: boolean;
@@ -33,13 +32,12 @@ export function CartLineItem({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="line-clamp-2 text-sm font-semibold text-slate-900">{item.title}</p>
+          <p className="min-w-0 break-words text-sm font-semibold text-slate-900">{itemSize(item.title, item.specifications)}</p>
           <p className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">{formatInr(item.unitPrice * item.quantity)}</p>
         </div>
         <p className="mt-0.5 break-all text-xs text-slate-500">
           {item.sku} · {formatInr(item.unitPrice)} each
         </p>
-        {details && <p className="mt-1 line-clamp-2 text-xs text-slate-500">{details}</p>}
         <div className="mt-2 flex items-center gap-3">
           <div className="flex items-center rounded-md border border-slate-200 bg-white">
             <button

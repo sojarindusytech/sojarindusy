@@ -2,6 +2,7 @@
 import { useProgressRouter } from "@/lib/progress";
 
 import { Highlight } from "@/components/common/Highlight";
+import { toolSize } from "@/lib/tool-size";
 import { PageTitle } from "@/components/common/PageTitle";
 import { useEffect, useState, useMemo } from "react";
 import { prefetchFormData } from "@/lib/use-form-data";
@@ -504,7 +505,7 @@ export function AdminPurchaseOrdersClient({
                       {/* Product Title & SKU */}
                       <TableCell className="whitespace-nowrap">
                         <div className="font-semibold text-slate-900">
-                          {po.product_title}
+                          {toolSize(po.variant && { ...po.variant, specifications: specs }, po.product_title)}
                         </div>
                         <div className="font-mono text-[12px] text-[#024AE5] font-bold">
                           <Highlight text={po.sku_code} query={searchQuery} />

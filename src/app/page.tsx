@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/common/JsonLd";
+import { SOCIAL_LINKS } from "@/components/common/SocialLinks";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl, pageMetadata } from "@/lib/seo";
 import { HeroSlider } from "@/components/storefront/HeroSlider";
 import { ExploreCategories } from "@/components/storefront/ExploreCategories";
 import { IndustriesWeServe } from "@/components/storefront/IndustriesWeServe";
@@ -6,9 +10,46 @@ import { EngineeringSolutions } from "@/components/storefront/EngineeringSolutio
 import { ClientTestimonialsSlider } from "@/components/storefront/ClientTestimonialsSlider";
 import { DownloadBrochureSection } from "@/components/storefront/DownloadBrochureSection";
 
+export const metadata: Metadata = pageMetadata({
+  title: `${SITE_NAME} - Solid Carbide End Mills, Drills & Wear Parts`,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
+
+const COMPANY = [
+  {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+    alternateName: "Sojar Indusy",
+    url: SITE_URL,
+    logo: absoluteUrl("/android-chrome-512x512.png"),
+    description: SITE_DESCRIPTION,
+    email: "sojarindusy@gmail.com",
+    telephone: "+91-9820701219",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Plot No. 7, Behind Hotel La Carta, Near Silvassa Road lines, N.H. No. 8, GIDC Char Rasta",
+      addressLocality: "Vapi",
+      addressRegion: "Gujarat",
+      postalCode: "396191",
+      addressCountry: "IN",
+    },
+    sameAs: SOCIAL_LINKS.filter((l) => l.id !== "whatsapp").map((l) => l.href),
+  },
+  {
+    "@type": "WebSite",
+    name: SITE_NAME,
+    alternateName: "Sojar Indusy",
+    url: SITE_URL,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  },
+];
+
 export default function HomePage() {
   return (
     <div className="bg-white min-h-screen">
+      <JsonLd graph={COMPANY} />
       {/* Welcome Section */}
       <section className="container mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center justify-between">

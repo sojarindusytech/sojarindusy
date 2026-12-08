@@ -21,6 +21,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
+import { itemSize } from "@/lib/tool-size";
 import {
   Dialog,
   DialogContent,
@@ -368,7 +369,7 @@ export function CustomerOverviewView({
                       activeOrderDetails.items.map((item: OrderItem, idx: number) => (
                         <TableRow key={idx} className="text-xs">
                           <TableCell className="py-2.5">
-                            <div className="font-bold text-slate-900">{item.name}</div>
+                            <div className="font-bold text-slate-900">{itemSize(item.name, item.specifications)}</div>
                             <div className="font-mono text-[12px] font-bold text-[#024AE5]">
                               {item.sku}
                             </div>

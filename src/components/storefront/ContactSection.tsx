@@ -29,6 +29,8 @@ interface FormErrors {
  * `initialMessage` pre-fills the message, e.g. with the product being asked about.
  */
 export function ContactSection({ compact = false, initialMessage = "" }: { compact?: boolean; initialMessage?: string } = {}) {
+  // The page heading on /contact; the enquiry page already has its own.
+  const Heading = compact ? "h2" : "h1";
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [mobile, setMobile] = useState("");
@@ -320,9 +322,9 @@ export function ContactSection({ compact = false, initialMessage = "" }: { compa
         {/* Left Form: Connect With Us */}
         <div className={compact ? "space-y-6" : "lg:col-span-7 space-y-8"}>
           <div className={compact ? "hidden" : undefined}>
-            <h2 className="font-skoda text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            <Heading className="font-skoda text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
               Connect With Us
-            </h2>
+            </Heading>
             <p className="text-sm text-slate-500 mt-2">
               Have questions or need a quotation? Fill out the form below and our engineering team will get back to you promptly.
             </p>

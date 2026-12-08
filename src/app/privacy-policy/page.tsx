@@ -1,13 +1,15 @@
 import React from "react";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Mail, Phone, MapPin } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Sojar Solutions",
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy",
   description:
     "Learn how Sojar Solutions collects, protects, and handles your personal and commercial data when using our website and contacting our engineering team.",
-};
+  path: "/privacy-policy",
+});
 
 export default function PrivacyPolicyPage() {
   const lastUpdated = "September 21, 2026";

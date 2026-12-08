@@ -12,6 +12,7 @@ import { compareCategories } from "@/lib/category-order";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchCategoriesTree } from "@/actions/category";
+import { pageMetadata } from "@/lib/seo";
 import { withEnquiryCategories } from "@/lib/enquiry-products";
 import { getProductsByIds } from "@/lib/server/catalog";
 import { cleanCatalogQuery, findInCatalog } from "@/lib/server/catalog-search";
@@ -19,16 +20,24 @@ import { getStorefrontViewer, toStorefrontProducts } from "@/lib/server/storefro
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Industrial Product Catalog | Sojar Solutions",
-  description:
-    "Browse high-precision solid carbide cutting tools, CNC end mills, fasteners, and engineered tooling components by Sojar Solutions.",
-};
+type Props = { searchParams: Promise<{ q?: string | string[] }> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const q = cleanCatalogQuery((await searchParams).q);
+  return pageMetadata({
+    title: q ? `Results for “${q}”` : "Carbide Cutting Tools Catalogue",
+    description:
+      "Browse solid carbide end mills, drills, oscillating blades and custom carbide wear parts by Sojar Solutions. Compare sizes and request a quote.",
+    path: "/products",
+    // Search results are not pages of their own; the products they link to are.
+    noindex: !!q,
+  });
+}
 
 /** Most products (and SKU matches) a search lists. */
 const MAX_RESULTS = 60;
 
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+export default async function ProductsPage({ searchParams }: Props) {
   const q = cleanCatalogQuery((await searchParams).q);
   if (q) return <SearchResults q={q} />;
 

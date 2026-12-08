@@ -7,6 +7,7 @@ import { useUrlState } from "@/lib/use-url-state";
 
 import { safeHttpUrl } from "@/lib/url";
 import { Highlight } from "@/components/common/Highlight";
+import { itemSize } from "@/lib/tool-size";
 import { PageTitle } from "@/components/common/PageTitle";
 import { useState, useMemo, useEffect } from "react";
 import { getOrderAmounts } from "@/lib/order-amounts";
@@ -580,7 +581,7 @@ export function OrderManagementClient({ initialOrders }: OrderManagementClientPr
                       viewOrder.items.map((item: any, idx: number) => (
                         <TableRow key={idx} className="text-xs">
                           <TableCell className="py-2.5">
-                            <div className="font-bold text-slate-800">{item.name}</div>
+                            <div className="font-bold text-slate-800">{itemSize(item.name, item.specifications)}</div>
                             <div className="font-mono text-[12px] font-bold text-[#024AE5]">
                               <Highlight text={item.sku} query={searchQuery} />
                             </div>

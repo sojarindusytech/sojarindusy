@@ -1,12 +1,14 @@
 import React from "react";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { FAQAccordion } from "@/components/storefront/FAQAccordion";
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions | Sojar Solutions",
+export const metadata: Metadata = pageMetadata({
+  title: "Frequently Asked Questions",
   description:
     "Find answers to frequently asked questions regarding Sojar Solutions's precision tooling solutions, custom carbide components, quality assurance, and technical support.",
-};
+  path: "/faq",
+});
 
 export default function FAQPage() {
   return (

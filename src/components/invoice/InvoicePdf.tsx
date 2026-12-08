@@ -1,6 +1,7 @@
 import { Document, Image, Page, Text, View } from "@react-pdf/renderer";
 import type { Invoice, SalesSettings } from "@/types/database.types";
 import { normalizeCopies, round2, type InvoiceLine, type TaxSummaryRow } from "@/lib/invoice";
+import { wrapSizeCode } from "@/lib/tool-size";
 import { documentTerms, termsParagraphs as splitTerms } from "@/lib/document-terms";
 import { Money, SellerHeader, fmtDate, fmtPct, s } from "@/components/invoice/pdf-shared";
 
@@ -138,7 +139,7 @@ export function InvoicePdf({
         return (
           <View>
             <Text style={s.bold}>{l.name}</Text>
-            {l.description ? <Text>{l.description}</Text> : null}
+            {l.description ? <Text>{wrapSizeCode(l.description)}</Text> : null}
           </View>
         );
       case "hsn": return l.hsn ?? "";

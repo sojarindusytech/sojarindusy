@@ -4,6 +4,7 @@ import { compareProductSeries } from "@/lib/series-order";
 
 import { Highlight } from "@/components/common/Highlight";
 import { PageTitle } from "@/components/common/PageTitle";
+import { specLabel } from "@/lib/tool-size";
 import React, { useState, useTransition } from "react";
 import { Product, ProductVariant, CategoryNode, Attribute, Tag } from "@/types/database.types";
 import { deleteProduct, fetchProductsList, restoreArchivedProduct } from "@/actions/product";
@@ -713,7 +714,7 @@ export function ProductManagementClient({
                                     {hasOverallLength && <TableHead className="font-bold text-slate-800 h-9 text-center">OVERALL(L)</TableHead>}
                                     {hasShankDiameter && <TableHead className="font-bold text-slate-800 h-9 text-center">SHANK(D2)</TableHead>}
                                     {dynamicSpecs.map(spec => (
-                                      <TableHead key={spec} className="font-bold text-slate-800 h-9 text-center uppercase">{spec}</TableHead>
+                                      <TableHead key={spec} className="font-bold text-slate-800 h-9 text-center uppercase">{specLabel(spec)}</TableHead>
                                     ))}
                                     <TableHead className="font-bold text-slate-800 h-9 text-center">LIST PRICE</TableHead>
                                     <TableHead className="font-bold text-slate-800 h-9 text-center">STOCK</TableHead>

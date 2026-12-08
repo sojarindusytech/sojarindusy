@@ -156,7 +156,7 @@ export async function placeCustomerOrder(
       variant_id: l.variantId,
       quantity: l.quantity,
       unit_price: l.unitPrice,
-      name: l.productTitle,
+      name: l.name,
       specifications: l.specifications,
       discount_amount: priced.lines[i].discountAmount,
       gst_rate: priced.lines[i].gstRate,

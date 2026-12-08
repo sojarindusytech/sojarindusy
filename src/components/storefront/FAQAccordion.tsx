@@ -75,9 +75,9 @@ export function FAQAccordion({
   return (
     <div className="w-full max-w-4xl mx-auto space-y-4 sm:space-y-5">
       {title && (
-        <h2 className="font-skoda text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 text-center mb-8 lg:mb-10 tracking-tight">
+        <h1 className="font-skoda text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 text-center mb-8 lg:mb-10 tracking-tight">
           {title}
-        </h2>
+        </h1>
       )}
 
       <div className="space-y-3.5 sm:space-y-4">
@@ -109,14 +109,10 @@ export function FAQAccordion({
                 </span>
               </button>
 
-              {/* Collapsible Answer */}
-              {isOpen && (
-                <div className="bg-white px-5 sm:px-6 py-5 sm:py-6 border-t border-blue-100/80 animate-in fade-in-50 duration-150">
-                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-subheading">
-                    {item.answer}
-                  </p>
-                </div>
-              )}
+              {/* Closed answers stay in the page (hidden), so search engines can read them. */}
+              <div hidden={!isOpen} className="bg-white px-5 sm:px-6 py-5 sm:py-6 border-t border-blue-100/80 animate-in fade-in-50 duration-150">
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-subheading">{item.answer}</p>
+              </div>
             </div>
           );
         })}

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { compareProductSeries } from "@/lib/series-order";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Attribute, Category, Product, ProductVariant } from "@/types/database.types";
@@ -118,7 +119,8 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   }
 }
 
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+/** Read once per request: the page and its title / description both need it. */
+export const getProductBySlug = cache(async (slug: string): Promise<Product | null> => {
   try {
     const { data, error } = await createAdminClient()
       .from("products")
@@ -138,7 +140,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     console.error("[catalog] getProductBySlug:", err);
     return null;
   }
-}
+});
 
 /**
  * Products in a category or any of its sub-categories.
